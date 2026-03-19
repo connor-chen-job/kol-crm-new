@@ -67,14 +67,13 @@ function formatCurrency(val: number): string {
               <StatusBadge :status="row.status" />
             </template>
           </el-table-column>
-          <el-table-column prop="content_type" label="内容类型" width="120" />
           <el-table-column prop="agreed_price" label="价格" width="130">
             <template #default="{ row }">
               {{ row.agreed_price ? formatCurrency(row.agreed_price) : '-' }}
             </template>
           </el-table-column>
-          <el-table-column prop="publish_date" label="发布日期" width="120">
-            <template #default="{ row }">{{ row.publish_date || '-' }}</template>
+          <el-table-column prop="publish_deadline" label="发布截止" width="120">
+            <template #default="{ row }">{{ row.publish_deadline || '-' }}</template>
           </el-table-column>
           <el-table-column label="操作" width="100">
             <template #default="{ row }">

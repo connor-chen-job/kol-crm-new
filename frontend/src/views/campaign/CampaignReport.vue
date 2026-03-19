@@ -20,7 +20,7 @@ const route = useRoute()
 const router = useRouter()
 const store = useCampaignStore()
 const loading = ref(false)
-const campaignId = Number(route.params.id)
+const campaignId = route.params.id as string
 
 onMounted(async () => {
   loading.value = true
@@ -100,26 +100,15 @@ function formatCurrency(val: number): string {
         <VChart :option="dailyChartOption" style="height: 400px; width: 100%" autoresize />
       </el-card>
 
-      <!-- Link Performance Table -->
+      <!-- Daily Metrics Table -->
       <el-card shadow="never" style="margin-top: 16px">
-        <template #header><span style="font-weight: 600">链接效果</span></template>
-        <el-table :data="store.report.links" stripe>
-          <el-table-column prop="url" label="链接" min-width="250">
-            <template #default="{ row }">
-              <el-link :href="row.url" target="_blank" type="primary">{{ row.url }}</el-link>
-            </template>
-          </el-table-column>
-          <el-table-column prop="platform" label="平台" width="100" />
+        <template #header><span style="font-weight: 600">每日数据</span></template>
+        <el-table :data="store.report.daily_metrics" stripe>
+          <el-table-column prop="date" label="日期" width="120" />
           <el-table-column prop="clicks" label="点击" width="100" sortable />
           <el-table-column prop="conversions" label="转化" width="100" sortable />
           <el-table-column prop="revenue" label="收入" width="130" sortable>
             <template #default="{ row }">{{ formatCurrency(row.revenue) }}</template>
-          </el-table-column>
-          <el-table-column prop="conversion_rate" label="转化率" width="100">
-            <template #default="{ row }">{{ (row.conversion_rate * 100).toFixed(2) }}%</template>
-          </el-table-column>
-          <el-table-column prop="cost_per_click" label="CPC" width="100">
-            <template #default="{ row }">{{ formatCurrency(row.cost_per_click) }}</template>
           </el-table-column>
         </el-table>
       </el-card>

@@ -20,6 +20,7 @@ const columnLabels: Record<string, string> = {
   [CollaborationStatus.CONTENT_REVIEW]: '内容审核',
   [CollaborationStatus.PUBLISHED]: '已发布',
   [CollaborationStatus.PAID]: '已付款',
+  [CollaborationStatus.CANCELLED]: '已取消',
 }
 
 const columnColors: Record<string, string> = {
@@ -30,6 +31,7 @@ const columnColors: Record<string, string> = {
   [CollaborationStatus.CONTENT_REVIEW]: '#e6a23c',
   [CollaborationStatus.PUBLISHED]: '#67c23a',
   [CollaborationStatus.PAID]: '#67c23a',
+  [CollaborationStatus.CANCELLED]: '#f56c6c',
 }
 
 const statuses = Object.values(CollaborationStatus)
@@ -93,7 +95,6 @@ function formatCurrency(val: number | null): string {
             <div class="card-kol">{{ collab.kol_name }}</div>
             <div class="card-campaign">{{ collab.campaign_name }}</div>
             <div class="card-meta">
-              <el-tag size="small">{{ collab.content_type }}</el-tag>
               <span class="card-price">{{ formatCurrency(collab.agreed_price) }}</span>
             </div>
             <div class="card-actions" @click.stop>

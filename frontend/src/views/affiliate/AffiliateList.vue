@@ -4,7 +4,7 @@ import client from '@/api/client'
 import { usePagination } from '@/composables/usePagination'
 
 interface Affiliate {
-  id: number
+  id: string
   name: string
   platform: string
   region: string

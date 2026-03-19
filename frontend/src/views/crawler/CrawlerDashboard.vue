@@ -5,7 +5,7 @@ import { ElMessage } from 'element-plus'
 import { VideoPlay, Refresh } from '@element-plus/icons-vue'
 
 interface CrawlJob {
-  id: number
+  id: string
   platform: string
   status: string
   params: Record<string, unknown>

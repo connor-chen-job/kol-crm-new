@@ -11,7 +11,7 @@ const loading = ref(false)
 const users = ref<User[]>([])
 const dialogVisible = ref(false)
 const dialogTitle = ref('新建用户')
-const editingId = ref<number | null>(null)
+const editingId = ref<string | null>(null)
 const formRef = ref<FormInstance>()
 const submitting = ref(false)
 
@@ -19,7 +19,7 @@ const form = reactive({
   email: '',
   full_name: '',
   password: '',
-  role: UserRole.OPERATOR,
+  role: UserRole.BD_FULLTIME,
   is_active: true,
 })
 
@@ -35,9 +35,9 @@ const rules: FormRules = {
 
 const roleOptions = [
   { label: '管理员', value: UserRole.ADMIN },
-  { label: '经理', value: UserRole.MANAGER },
-  { label: '运营', value: UserRole.OPERATOR },
-  { label: '查看者', value: UserRole.VIEWER },
+  { label: '区域经理', value: UserRole.REGIONAL_MANAGER },
+  { label: 'BD全职', value: UserRole.BD_FULLTIME },
+  { label: 'BD兼职', value: UserRole.BD_PARTTIME },
 ]
 
 function roleLabel(role: string): string {
@@ -63,7 +63,7 @@ function openCreateDialog() {
   form.email = ''
   form.full_name = ''
   form.password = ''
-  form.role = UserRole.OPERATOR
+  form.role = UserRole.BD_FULLTIME
   form.is_active = true
   dialogVisible.value = true
 }
@@ -154,7 +154,7 @@ onMounted(() => fetchUsers())
         <el-table-column prop="role" label="角色" width="100">
           <template #default="{ row }">
             <el-tag
-              :type="row.role === 'admin' ? 'danger' : row.role === 'manager' ? 'warning' : 'info'"
+              :type="row.role === 'admin' ? 'danger' : row.role === 'regional_manager' ? 'warning' : 'info'"
               size="small"
             >
               {{ roleLabel(row.role) }}

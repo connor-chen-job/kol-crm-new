@@ -15,29 +15,16 @@ const formRef = ref<FormInstance>()
 const loading = ref(false)
 const submitting = ref(false)
 
-const collabId = computed(() => Number(route.params.id))
+const collabId = computed(() => route.params.id as string)
 const isNew = computed(() => route.path.includes('/new') || !route.params.id)
 
-const activeStep = ref(0)
-const steps = [
-  { title: '基本信息', status: [CollaborationStatus.IDENTIFIED, CollaborationStatus.CONTACTED] },
-  { title: '谈判', status: [CollaborationStatus.NEGOTIATING, CollaborationStatus.AGREED] },
-  { title: '内容审核', status: [CollaborationStatus.CONTENT_REVIEW] },
-  { title: '发布链接', status: [CollaborationStatus.PUBLISHED] },
-  { title: '付款', status: [CollaborationStatus.PAID] },
-]
-
 const form = ref({
-  kol_id: undefined as number | undefined,
-  campaign_id: undefined as number | undefined,
-  content_type: '',
-  content_brief: '',
+  kol_id: '' as string,
+  campaign_id: '' as string,
+  assigned_bd: '' as string,
   agreed_price: undefined as number | undefined,
-  currency: 'CNY',
-  content_url: '',
-  publish_date: '',
-  payment_date: '',
-  notes: '',
+  contract_notes: '',
+  publish_deadline: '',
 })
 
 // New link form
@@ -51,32 +38,16 @@ onMounted(async () => {
       if (collab) {
         form.value.kol_id = collab.kol_id
         form.value.campaign_id = collab.campaign_id
-        form.value.content_type = collab.content_type
-        form.value.content_brief = collab.content_brief
+        form.value.assigned_bd = collab.assigned_bd || ''
         form.value.agreed_price = collab.agreed_price ?? undefined
-        form.value.currency = collab.currency
-        form.value.content_url = collab.content_url || ''
-        form.value.publish_date = collab.publish_date || ''
-        form.value.payment_date = collab.payment_date || ''
-        form.value.notes = collab.notes
-
-        // Set active step based on status
-        const statusIdx = steps.findIndex((s) => s.status.includes(collab.status))
-        activeStep.value = statusIdx >= 0 ? statusIdx : 0
+        form.value.contract_notes = collab.contract_notes || ''
+        form.value.publish_deadline = collab.publish_deadline || ''
       }
     } finally {
       loading.value = false
     }
   }
 })
-
-const contentTypeOptions = [
-  { label: '视频', value: 'video' },
-  { label: '图文', value: 'post' },
-  { label: '直播', value: 'live' },
-  { label: '故事', value: 'story' },
-  { label: '短视频', value: 'short_video' },
-]
 
 const platformOptions = ['YouTube', 'Instagram', 'TikTok', 'Twitter', 'Bilibili', 'Xiaohongshu']
 
@@ -85,27 +56,18 @@ async function handleSave() {
   try {
     if (isNew.value) {
       const payload = {
-        kol_id: form.value.kol_id!,
-        campaign_id: form.value.campaign_id!,
-        content_type: form.value.content_type,
-        content_brief: form.value.content_brief,
-        agreed_price: form.value.agreed_price,
-        currency: form.value.currency,
-        notes: form.value.notes,
+        kol_id: form.value.kol_id,
+        campaign_id: form.value.campaign_id,
+        assigned_bd: form.value.assigned_bd || undefined,
       }
       const created = await store.createCollaboration(payload)
       ElMessage.success('创建成功')
       router.push(`/collaborations/${created.id}`)
     } else {
       await store.updateCollaboration(collabId.value, {
-        content_type: form.value.content_type,
-        content_brief: form.value.content_brief,
         agreed_price: form.value.agreed_price,
-        currency: form.value.currency,
-        content_url: form.value.content_url || undefined,
-        publish_date: form.value.publish_date || undefined,
-        payment_date: form.value.payment_date || undefined,
-        notes: form.value.notes,
+        contract_notes: form.value.contract_notes || undefined,
+        publish_deadline: form.value.publish_deadline || undefined,
       })
       ElMessage.success('保存成功')
     }
@@ -147,64 +109,38 @@ async function handleAddLink() {
       <StatusBadge v-if="store.currentCollaboration" :status="store.currentCollaboration.status" />
     </div>
 
-    <!-- Steps -->
-    <el-steps :active="activeStep" finish-status="success" style="margin-bottom: 24px">
-      <el-step v-for="step in steps" :key="step.title" :title="step.title" />
-    </el-steps>
-
     <el-form ref="formRef" :model="form" label-width="100px" style="max-width: 700px">
-      <!-- Step 0: Basic Info -->
-      <el-card v-show="activeStep === 0" shadow="never" style="margin-bottom: 16px">
+      <!-- Basic Info (for new collaborations) -->
+      <el-card v-if="isNew" shadow="never" style="margin-bottom: 16px">
         <template #header><span style="font-weight: 600">基本信息</span></template>
-        <el-form-item label="KOL ID" prop="kol_id" v-if="isNew">
-          <el-input-number v-model="form.kol_id" :min="1" placeholder="输入KOL ID" />
+        <el-form-item label="KOL ID" prop="kol_id">
+          <el-input v-model="form.kol_id" placeholder="输入KOL ID" />
         </el-form-item>
-        <el-form-item label="活动 ID" prop="campaign_id" v-if="isNew">
-          <el-input-number v-model="form.campaign_id" :min="1" placeholder="输入活动ID" />
+        <el-form-item label="活动 ID" prop="campaign_id">
+          <el-input v-model="form.campaign_id" placeholder="输入活动ID" />
         </el-form-item>
-        <el-form-item label="内容类型">
-          <el-select v-model="form.content_type" placeholder="选择内容类型">
-            <el-option v-for="t in contentTypeOptions" :key="t.value" :label="t.label" :value="t.value" />
-          </el-select>
-        </el-form-item>
-        <el-form-item label="内容摘要">
-          <el-input v-model="form.content_brief" type="textarea" :rows="3" placeholder="内容要求描述" />
-        </el-form-item>
-        <el-form-item label="备注">
-          <el-input v-model="form.notes" type="textarea" :rows="2" />
+        <el-form-item label="负责BD">
+          <el-input v-model="form.assigned_bd" placeholder="负责BD的用户ID（可选）" />
         </el-form-item>
       </el-card>
 
-      <!-- Step 1: Negotiation -->
-      <el-card v-show="activeStep === 1" shadow="never" style="margin-bottom: 16px">
-        <template #header><span style="font-weight: 600">谈判信息</span></template>
+      <!-- Detail Info (for existing collaborations) -->
+      <el-card v-if="!isNew" shadow="never" style="margin-bottom: 16px">
+        <template #header><span style="font-weight: 600">合作详情</span></template>
         <el-form-item label="协议价格">
           <el-input-number v-model="form.agreed_price" :min="0" :precision="2" placeholder="价格" style="width: 200px" />
         </el-form-item>
-        <el-form-item label="货币">
-          <el-select v-model="form.currency" style="width: 120px">
-            <el-option label="CNY" value="CNY" />
-            <el-option label="USD" value="USD" />
-            <el-option label="EUR" value="EUR" />
-          </el-select>
+        <el-form-item label="合同备注">
+          <el-input v-model="form.contract_notes" type="textarea" :rows="3" placeholder="合同备注信息" />
+        </el-form-item>
+        <el-form-item label="发布截止">
+          <el-date-picker v-model="form.publish_deadline" type="date" placeholder="选择发布截止日期" value-format="YYYY-MM-DD" />
         </el-form-item>
       </el-card>
 
-      <!-- Step 2: Content Review -->
-      <el-card v-show="activeStep === 2" shadow="never" style="margin-bottom: 16px">
-        <template #header><span style="font-weight: 600">内容审核</span></template>
-        <el-form-item label="内容链接">
-          <el-input v-model="form.content_url" placeholder="提交的内容链接" />
-        </el-form-item>
-      </el-card>
-
-      <!-- Step 3: Publish Link -->
-      <el-card v-show="activeStep === 3" shadow="never" style="margin-bottom: 16px">
-        <template #header><span style="font-weight: 600">发布信息</span></template>
-        <el-form-item label="发布日期">
-          <el-date-picker v-model="form.publish_date" type="date" placeholder="选择发布日期" value-format="YYYY-MM-DD" />
-        </el-form-item>
-        <el-divider>推广链接</el-divider>
+      <!-- Links (for existing collaborations) -->
+      <el-card v-if="!isNew" shadow="never" style="margin-bottom: 16px">
+        <template #header><span style="font-weight: 600">推广链接</span></template>
         <div v-if="store.currentCollaboration?.links?.length" style="margin-bottom: 16px">
           <el-table :data="store.currentCollaboration.links" stripe size="small">
             <el-table-column prop="platform" label="平台" width="100" />
@@ -213,8 +149,9 @@ async function handleAddLink() {
                 <el-link :href="row.url" target="_blank" type="primary">{{ row.url }}</el-link>
               </template>
             </el-table-column>
-            <el-table-column prop="clicks" label="点击" width="80" />
-            <el-table-column prop="conversions" label="转化" width="80" />
+            <el-table-column prop="published_at" label="发布时间" width="160">
+              <template #default="{ row }">{{ row.published_at || '-' }}</template>
+            </el-table-column>
           </el-table>
         </div>
         <div style="display: flex; gap: 8px; align-items: flex-start">
@@ -226,18 +163,7 @@ async function handleAddLink() {
         </div>
       </el-card>
 
-      <!-- Step 4: Payment -->
-      <el-card v-show="activeStep === 4" shadow="never" style="margin-bottom: 16px">
-        <template #header><span style="font-weight: 600">付款信息</span></template>
-        <el-form-item label="付款日期">
-          <el-date-picker v-model="form.payment_date" type="date" placeholder="选择付款日期" value-format="YYYY-MM-DD" />
-        </el-form-item>
-      </el-card>
-
-      <!-- Step Navigation -->
       <div class="step-nav">
-        <el-button v-if="activeStep > 0" @click="activeStep--">上一步</el-button>
-        <el-button v-if="activeStep < steps.length - 1" type="primary" @click="activeStep++">下一步</el-button>
         <el-button type="success" :loading="submitting" @click="handleSave">保存</el-button>
       </div>
 
