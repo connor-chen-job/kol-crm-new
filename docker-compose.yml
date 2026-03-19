@@ -61,9 +61,11 @@ services:
       target: dev
     command: npm run dev -- --host 0.0.0.0
     ports:
-      - "3000:5173"
+      - "3000:3000"
     volumes:
       - ./frontend/src:/app/src
+    environment:
+      - VITE_API_TARGET=http://backend:8000
 
 volumes:
   pgdata:
