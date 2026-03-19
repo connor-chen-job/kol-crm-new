@@ -12,7 +12,7 @@ const stats = ref({
 })
 
 const recentActivities = ref<
-  { id: number; type: string; description: string; time: string }[]
+  { id: string; type: string; description: string; time: string }[]
 >([])
 
 const loading = ref(false)

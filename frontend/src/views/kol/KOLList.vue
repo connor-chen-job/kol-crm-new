@@ -29,15 +29,15 @@ function handleFilterReset() {
   kolStore.fetchKOLs()
 }
 
-function handleView(id: number) {
+function handleView(id: string) {
   router.push(`/kols/${id}`)
 }
 
-function handleEdit(id: number) {
+function handleEdit(id: string) {
   router.push(`/kols/${id}/edit`)
 }
 
-async function handleDelete(id: number) {
+async function handleDelete(id: string) {
   await ElMessageBox.confirm('确认删除该KOL？', '提示', { type: 'warning' })
   try {
     await kolStore.deleteKOL(id)
@@ -89,17 +89,8 @@ function formatNumber(num: number): string {
             <el-link type="primary" @click="handleView(row.id)">{{ row.name }}</el-link>
           </template>
         </el-table-column>
-        <el-table-column prop="region" label="地区" width="80" />
-        <el-table-column prop="total_followers" label="粉丝数" width="120" sortable>
-          <template #default="{ row }">
-            {{ formatNumber(row.total_followers) }}
-          </template>
-        </el-table-column>
-        <el-table-column prop="avg_engagement_rate" label="互动率" width="100" sortable>
-          <template #default="{ row }">
-            {{ (row.avg_engagement_rate * 100).toFixed(2) }}%
-          </template>
-        </el-table-column>
+        <el-table-column prop="contact_person" label="联系人" width="120" />
+        <el-table-column prop="region_id" label="地区" width="80" />
         <el-table-column prop="quality_score" label="质量分" width="100" sortable>
           <template #default="{ row }">
             <el-tag v-if="row.quality_score !== null" :type="row.quality_score >= 80 ? 'success' : row.quality_score >= 60 ? 'warning' : 'danger'" size="small">

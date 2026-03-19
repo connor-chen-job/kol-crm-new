@@ -10,7 +10,7 @@ const router = useRouter()
 const kolStore = useKOLStore()
 const loading = ref(false)
 
-const kolId = Number(route.params.id)
+const kolId = route.params.id as string
 
 onMounted(async () => {
   loading.value = true
@@ -51,18 +51,11 @@ function scoreColor(score: number | null): string {
           <el-col :span="16">
             <h2 style="margin: 0 0 12px">{{ kolStore.currentKOL.name }}</h2>
             <el-descriptions :column="2" border>
-              <el-descriptions-item label="地区">{{ kolStore.currentKOL.region }}</el-descriptions-item>
-              <el-descriptions-item label="语言">{{ kolStore.currentKOL.language }}</el-descriptions-item>
+              <el-descriptions-item label="联系人">{{ kolStore.currentKOL.contact_person }}</el-descriptions-item>
+              <el-descriptions-item label="地区">{{ kolStore.currentKOL.region_id || '-' }}</el-descriptions-item>
               <el-descriptions-item label="来源">
                 <el-tag size="small" type="info">{{ kolStore.currentKOL.source }}</el-tag>
               </el-descriptions-item>
-              <el-descriptions-item label="状态">
-                <el-tag :type="kolStore.currentKOL.is_active ? 'success' : 'danger'" size="small">
-                  {{ kolStore.currentKOL.is_active ? '活跃' : '非活跃' }}
-                </el-tag>
-              </el-descriptions-item>
-              <el-descriptions-item label="总粉丝">{{ formatNumber(kolStore.currentKOL.total_followers) }}</el-descriptions-item>
-              <el-descriptions-item label="平均互动率">{{ (kolStore.currentKOL.avg_engagement_rate * 100).toFixed(2) }}%</el-descriptions-item>
               <el-descriptions-item label="标签" :span="2">
                 <el-tag v-for="tag in kolStore.currentKOL.tags" :key="tag" size="small" style="margin-right: 4px">{{ tag }}</el-tag>
               </el-descriptions-item>
@@ -120,20 +113,12 @@ function scoreColor(score: number | null): string {
         <template #header><span class="section-title">平台账号</span></template>
         <el-table :data="kolStore.currentKOL.platforms" stripe>
           <el-table-column prop="platform" label="平台" width="120" />
-          <el-table-column prop="username" label="用户名" width="160" />
+          <el-table-column prop="handle" label="账号" width="160" />
           <el-table-column prop="followers" label="粉丝数" width="120">
-            <template #default="{ row }">{{ formatNumber(row.followers) }}</template>
+            <template #default="{ row }">{{ row.followers != null ? formatNumber(row.followers) : '-' }}</template>
           </el-table-column>
           <el-table-column prop="engagement_rate" label="互动率" width="100">
-            <template #default="{ row }">{{ (row.engagement_rate * 100).toFixed(2) }}%</template>
-          </el-table-column>
-          <el-table-column prop="avg_views" label="平均浏览" width="120">
-            <template #default="{ row }">{{ formatNumber(row.avg_views) }}</template>
-          </el-table-column>
-          <el-table-column prop="content_tags" label="内容标签">
-            <template #default="{ row }">
-              <el-tag v-for="tag in (row.content_tags || []).slice(0, 5)" :key="tag" size="small" style="margin-right: 4px">{{ tag }}</el-tag>
-            </template>
+            <template #default="{ row }">{{ row.engagement_rate != null ? (row.engagement_rate * 100).toFixed(2) + '%' : '-' }}</template>
           </el-table-column>
           <el-table-column prop="url" label="链接" width="80">
             <template #default="{ row }">

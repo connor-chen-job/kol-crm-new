@@ -31,7 +31,7 @@ export const useCampaignStore = defineStore('campaign', () => {
     }
   }
 
-  async function fetchCampaign(id: number) {
+  async function fetchCampaign(id: string) {
     loading.value = true
     try {
       const { data } = await apiGetCampaign(id)
@@ -47,19 +47,19 @@ export const useCampaignStore = defineStore('campaign', () => {
     return data
   }
 
-  async function updateCampaign(id: number, payload: CampaignUpdatePayload) {
+  async function updateCampaign(id: string, payload: CampaignUpdatePayload) {
     const { data } = await apiUpdateCampaign(id, payload)
     currentCampaign.value = data
     return data
   }
 
-  async function deleteCampaign(id: number) {
+  async function deleteCampaign(id: string) {
     await apiDeleteCampaign(id)
     campaigns.value = campaigns.value.filter((c) => c.id !== id)
     total.value -= 1
   }
 
-  async function fetchReport(id: number) {
+  async function fetchReport(id: string) {
     loading.value = true
     try {
       const { data } = await apiGetReport(id)

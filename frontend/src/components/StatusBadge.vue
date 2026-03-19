@@ -14,6 +14,7 @@ const statusMap: Record<string, { label: string; type: 'success' | 'warning' | '
   [CollaborationStatus.CONTENT_REVIEW]: { label: '内容审核', type: 'warning' },
   [CollaborationStatus.PUBLISHED]: { label: '已发布', type: 'success' },
   [CollaborationStatus.PAID]: { label: '已付款', type: 'success' },
+  [CollaborationStatus.CANCELLED]: { label: '已取消', type: 'danger' },
   // Campaign statuses
   draft: { label: '草稿', type: 'info' },
   active: { label: '进行中', type: 'success' },

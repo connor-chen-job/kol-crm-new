@@ -14,17 +14,16 @@ const loading = ref(false)
 const submitting = ref(false)
 
 const isEdit = computed(() => !!route.params.id)
-const kolId = computed(() => Number(route.params.id))
+const kolId = computed(() => route.params.id as string)
 
 const form = reactive({
   name: '',
-  region: '',
-  language: '',
+  contact_person: '',
+  region_id: '',
   tags: [] as string[],
   contact_info: {} as Record<string, string>,
   pricing: {} as Record<string, string | number>,
   notes: '',
-  source: 'manual',
 })
 
 // Dynamic contact/pricing entries
@@ -32,13 +31,11 @@ const contactEntries = ref<{ key: string; value: string }[]>([])
 const pricingEntries = ref<{ key: string; value: string }[]>([])
 
 // Platform entries for new KOL
-const platformEntries = ref<{ platform: string; platform_id: string; username: string; url: string }[]>([])
+const platformEntries = ref<{ platform: string; handle: string; url: string }[]>([])
 
 const rules: FormRules = {
   name: [{ required: true, message: '请输入KOL名称', trigger: 'blur' }],
-  region: [{ required: true, message: '请选择地区', trigger: 'change' }],
-  language: [{ required: true, message: '请输入语言', trigger: 'blur' }],
-  source: [{ required: true, message: '请选择来源', trigger: 'change' }],
+  contact_person: [{ required: true, message: '请输入联系人', trigger: 'blur' }],
 }
 
 const regionOptions = [
@@ -60,11 +57,10 @@ onMounted(async () => {
       const kol = await kolStore.fetchKOL(kolId.value)
       if (kol) {
         form.name = kol.name
-        form.region = kol.region
-        form.language = kol.language
+        form.contact_person = kol.contact_person
+        form.region_id = kol.region_id || ''
         form.tags = [...kol.tags]
         form.notes = kol.notes
-        form.source = kol.source
         contactEntries.value = Object.entries(kol.contact_info || {}).map(([key, value]) => ({ key, value }))
         pricingEntries.value = Object.entries(kol.pricing || {}).map(([key, value]) => ({ key, value: String(value) }))
       }

@@ -5,7 +5,6 @@ import {
   getCollaboration as apiGetCollaboration,
   createCollaboration as apiCreateCollaboration,
   updateCollaboration as apiUpdateCollaboration,
-  deleteCollaboration as apiDeleteCollaboration,
   updateCollaborationStatus as apiUpdateStatus,
   addCollaborationLink as apiAddLink,
   getCollaborationLinks as apiGetLinks,
@@ -27,7 +26,7 @@ export const useCollaborationStore = defineStore('collaboration', () => {
   const page = ref(1)
   const pageSize = ref(100) // Larger page for board view
   const statusFilter = ref<string | undefined>(undefined)
-  const campaignFilter = ref<number | undefined>(undefined)
+  const campaignFilter = ref<string | undefined>(undefined)
 
   const boardColumns = computed(() => {
     const columns: Record<string, Collaboration[]> = {}
@@ -53,7 +52,7 @@ export const useCollaborationStore = defineStore('collaboration', () => {
     }
   }
 
-  async function fetchCollaboration(id: number) {
+  async function fetchCollaboration(id: string) {
     loading.value = true
     try {
       const { data } = await apiGetCollaboration(id)
@@ -70,7 +69,7 @@ export const useCollaborationStore = defineStore('collaboration', () => {
     return data
   }
 
-  async function updateCollaboration(id: number, payload: CollaborationUpdatePayload) {
+  async function updateCollaboration(id: string, payload: CollaborationUpdatePayload) {
     const { data } = await apiUpdateCollaboration(id, payload)
     currentCollaboration.value = data
     const idx = collaborations.value.findIndex((c) => c.id === id)
@@ -80,13 +79,7 @@ export const useCollaborationStore = defineStore('collaboration', () => {
     return data
   }
 
-  async function deleteCollaboration(id: number) {
-    await apiDeleteCollaboration(id)
-    collaborations.value = collaborations.value.filter((c) => c.id !== id)
-    total.value -= 1
-  }
-
-  async function updateStatus(id: number, status: CollaborationStatus) {
+  async function updateStatus(id: string, status: CollaborationStatus) {
     const { data } = await apiUpdateStatus(id, status)
     const idx = collaborations.value.findIndex((c) => c.id === id)
     if (idx !== -1) {
@@ -98,7 +91,7 @@ export const useCollaborationStore = defineStore('collaboration', () => {
     return data
   }
 
-  async function addLink(id: number, payload: CollaborationLinkPayload) {
+  async function addLink(id: string, payload: CollaborationLinkPayload) {
     const { data } = await apiAddLink(id, payload)
     if (currentCollaboration.value?.id === id) {
       currentCollaboration.value.links.push(data)
@@ -106,7 +99,7 @@ export const useCollaborationStore = defineStore('collaboration', () => {
     return data
   }
 
-  async function getLinks(id: number): Promise<CollaborationLink[]> {
+  async function getLinks(id: string): Promise<CollaborationLink[]> {
     const { data } = await apiGetLinks(id)
     return data
   }
@@ -125,7 +118,6 @@ export const useCollaborationStore = defineStore('collaboration', () => {
     fetchCollaboration,
     createCollaboration,
     updateCollaboration,
-    deleteCollaboration,
     updateStatus,
     addLink,
     getLinks,
