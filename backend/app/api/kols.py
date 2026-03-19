@@ -33,7 +33,7 @@ async def list_kols(
     current_user: Annotated[User, Depends(get_current_active_user)],
     page: int = Query(1, ge=1),
     page_size: int = Query(20, ge=1, le=100),
-    region_id: int | None = Query(None),
+    region_id: uuid.UUID | None = Query(None),
     tags: list[str] | None = Query(None),
     min_followers: int | None = Query(None, ge=0),
     max_followers: int | None = Query(None, ge=0),

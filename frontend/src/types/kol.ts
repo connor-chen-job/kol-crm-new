@@ -1,32 +1,27 @@
 export interface KOLPlatform {
-  id: number
-  kol_id: number
+  id: string
+  kol_id: string
   platform: string
-  platform_id: string
-  username: string
-  url: string
-  followers: number
-  engagement_rate: number
-  avg_views: number
-  content_tags: string[]
+  handle: string
+  url: string | null
+  followers: number | null
+  engagement_rate: number | null
   last_synced_at: string | null
   created_at: string
+  updated_at: string | null
 }
 
 export interface KOL {
-  id: number
+  id: string
   name: string
-  region: string
-  language: string
+  contact_person: string
+  region_id: string | null
   tags: string[]
   contact_info: Record<string, string>
   pricing: Record<string, number | string>
   notes: string
   quality_score: number | null
   source: string
-  total_followers: number
-  avg_engagement_rate: number
-  is_active: boolean
   created_at: string
   updated_at: string
   platforms: KOLPlatform[]
@@ -34,36 +29,33 @@ export interface KOL {
 
 export interface KOLFilter {
   keyword?: string
-  region?: string
+  region_id?: string
   tags?: string[]
-  followers_min?: number
-  followers_max?: number
-  engagement_min?: number
-  engagement_max?: number
-  score_min?: number
-  score_max?: number
+  min_followers?: number
+  max_followers?: number
+  min_engagement?: number
+  max_engagement?: number
+  min_score?: number
+  max_score?: number
   source?: string
-  is_active?: boolean
 }
 
 export interface KOLCreatePayload {
   name: string
-  region: string
-  language: string
-  tags: string[]
+  contact_person: string
   contact_info: Record<string, string>
+  region_id?: string
+  tags: string[]
   pricing: Record<string, number | string>
-  notes: string
-  source: string
+  notes?: string
 }
 
-export interface KOLUpdatePayload extends Partial<KOLCreatePayload> {}
+export type KOLUpdatePayload = Partial<KOLCreatePayload>
 
 export interface PlatformCreatePayload {
   platform: string
-  platform_id: string
-  username: string
-  url: string
+  handle: string
+  url?: string
 }
 
 export interface KOLListResponse {
