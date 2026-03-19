@@ -31,7 +31,7 @@ export const useKOLStore = defineStore('kol', () => {
     }
   }
 
-  async function fetchKOL(id: number) {
+  async function fetchKOL(id: string) {
     loading.value = true
     try {
       const { data } = await apiGetKOL(id)
@@ -47,19 +47,19 @@ export const useKOLStore = defineStore('kol', () => {
     return data
   }
 
-  async function updateKOL(id: number, payload: KOLUpdatePayload) {
+  async function updateKOL(id: string, payload: KOLUpdatePayload) {
     const { data } = await apiUpdateKOL(id, payload)
     currentKOL.value = data
     return data
   }
 
-  async function deleteKOL(id: number) {
+  async function deleteKOL(id: string) {
     await apiDeleteKOL(id)
     kols.value = kols.value.filter((k) => k.id !== id)
     total.value -= 1
   }
 
-  async function addPlatform(kolId: number, payload: PlatformCreatePayload) {
+  async function addPlatform(kolId: string, payload: PlatformCreatePayload) {
     const { data } = await apiAddPlatform(kolId, payload)
     if (currentKOL.value && currentKOL.value.id === kolId) {
       currentKOL.value.platforms.push(data)
