@@ -158,20 +158,12 @@ async function handleSubmit() {
         <el-form-item label="名称" prop="name">
           <el-input v-model="form.name" placeholder="输入KOL名称" />
         </el-form-item>
-        <el-form-item label="地区" prop="region">
-          <el-select v-model="form.region" placeholder="选择地区">
+        <el-form-item label="联系人" prop="contact_person">
+          <el-input v-model="form.contact_person" placeholder="输入联系人" />
+        </el-form-item>
+        <el-form-item label="地区">
+          <el-select v-model="form.region_id" placeholder="选择地区" clearable>
             <el-option v-for="r in regionOptions" :key="r.value" :label="r.label" :value="r.value" />
-          </el-select>
-        </el-form-item>
-        <el-form-item label="语言" prop="language">
-          <el-input v-model="form.language" placeholder="例如: zh-CN, en, ja" />
-        </el-form-item>
-        <el-form-item label="来源" prop="source">
-          <el-select v-model="form.source" placeholder="选择来源">
-            <el-option label="手动录入" value="manual" />
-            <el-option label="爬虫抓取" value="crawler" />
-            <el-option label="批量导入" value="import" />
-            <el-option label="API同步" value="api" />
           </el-select>
         </el-form-item>
         <el-form-item label="标签">
@@ -227,8 +219,7 @@ async function handleSubmit() {
           <el-select v-model="entry.platform" placeholder="平台" style="width: 140px">
             <el-option v-for="p in platformOptions" :key="p" :label="p" :value="p.toLowerCase()" />
           </el-select>
-          <el-input v-model="entry.username" placeholder="用户名" style="width: 150px; margin-left: 8px" />
-          <el-input v-model="entry.platform_id" placeholder="平台ID" style="width: 150px; margin-left: 8px" />
+          <el-input v-model="entry.handle" placeholder="账号" style="width: 150px; margin-left: 8px" />
           <el-input v-model="entry.url" placeholder="主页链接" style="flex: 1; margin: 0 8px" />
           <el-button :icon="Delete" circle type="danger" size="small" @click="removePlatformEntry(index)" />
         </div>
