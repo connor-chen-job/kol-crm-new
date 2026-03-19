@@ -27,15 +27,15 @@ const statusOptions = [
   { label: '已取消', value: 'cancelled' },
 ]
 
-function handleView(id: number) {
+function handleView(id: string) {
   router.push(`/campaigns/${id}`)
 }
 
-function handleReport(id: number) {
+function handleReport(id: string) {
   router.push(`/campaigns/${id}/report`)
 }
 
-async function handleDelete(id: number) {
+async function handleDelete(id: string) {
   await ElMessageBox.confirm('确认删除该活动？', '提示', { type: 'warning' })
   try {
     await store.deleteCampaign(id)
@@ -91,15 +91,7 @@ const showCreateDialog = () => {
         <el-table-column prop="budget" label="预算" width="130">
           <template #default="{ row }">{{ formatCurrency(row.budget) }}</template>
         </el-table-column>
-        <el-table-column prop="spent" label="已花费" width="130">
-          <template #default="{ row }">{{ formatCurrency(row.spent) }}</template>
-        </el-table-column>
         <el-table-column prop="collaboration_count" label="合作数" width="80" />
-        <el-table-column prop="target_regions" label="目标地区" min-width="150">
-          <template #default="{ row }">
-            <el-tag v-for="r in (row.target_regions || [])" :key="r" size="small" style="margin-right: 4px">{{ r }}</el-tag>
-          </template>
-        </el-table-column>
         <el-table-column label="操作" width="220" fixed="right">
           <template #default="{ row }">
             <el-button size="small" @click="handleView(row.id)">详情</el-button>

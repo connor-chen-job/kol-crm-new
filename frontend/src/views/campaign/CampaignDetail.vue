@@ -11,7 +11,7 @@ const route = useRoute()
 const router = useRouter()
 const store = useCampaignStore()
 const loading = ref(false)
-const campaignId = Number(route.params.id)
+const campaignId = route.params.id as string
 
 const collaborations = ref<Collaboration[]>([])
 
@@ -53,17 +53,7 @@ function formatCurrency(val: number): string {
           <el-descriptions-item label="开始日期">{{ store.currentCampaign.start_date }}</el-descriptions-item>
           <el-descriptions-item label="结束日期">{{ store.currentCampaign.end_date }}</el-descriptions-item>
           <el-descriptions-item label="预算">{{ formatCurrency(store.currentCampaign.budget) }}</el-descriptions-item>
-          <el-descriptions-item label="已花费">{{ formatCurrency(store.currentCampaign.spent) }}</el-descriptions-item>
           <el-descriptions-item label="合作数">{{ store.currentCampaign.collaboration_count }}</el-descriptions-item>
-          <el-descriptions-item label="总点击">{{ store.currentCampaign.total_clicks }}</el-descriptions-item>
-          <el-descriptions-item label="总转化">{{ store.currentCampaign.total_conversions }}</el-descriptions-item>
-          <el-descriptions-item label="总收入">{{ formatCurrency(store.currentCampaign.total_revenue) }}</el-descriptions-item>
-          <el-descriptions-item label="目标地区" :span="2">
-            <el-tag v-for="r in store.currentCampaign.target_regions" :key="r" size="small" style="margin-right: 4px">{{ r }}</el-tag>
-          </el-descriptions-item>
-          <el-descriptions-item label="目标标签" :span="2">
-            <el-tag v-for="t in store.currentCampaign.target_tags" :key="t" size="small" type="warning" style="margin-right: 4px">{{ t }}</el-tag>
-          </el-descriptions-item>
         </el-descriptions>
       </el-card>
 
