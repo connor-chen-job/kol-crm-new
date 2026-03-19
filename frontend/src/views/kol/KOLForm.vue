@@ -87,7 +87,7 @@ function removePricingEntry(index: number) {
 }
 
 function addPlatformEntry() {
-  platformEntries.value.push({ platform: '', platform_id: '', username: '', url: '' })
+  platformEntries.value.push({ platform: '', handle: '', url: '' })
 }
 
 function removePlatformEntry(index: number) {
@@ -114,13 +114,12 @@ async function handleSubmit() {
 
   const payload = {
     name: form.name,
-    region: form.region,
-    language: form.language,
+    contact_person: form.contact_person,
+    region_id: form.region_id || undefined,
     tags: form.tags,
     contact_info,
     pricing,
     notes: form.notes,
-    source: form.source,
   }
 
   submitting.value = true
@@ -133,7 +132,7 @@ async function handleSubmit() {
       const newKol = await kolStore.createKOL(payload)
       // Add platforms for new KOL
       for (const p of platformEntries.value) {
-        if (p.platform && p.username) {
+        if (p.platform && p.handle) {
           await kolStore.addPlatform(newKol.id, p)
         }
       }
