@@ -1,0 +1,69 @@
+"""Role- and region-based access control helpers."""
+
+from __future__ import annotations
+
+import uuid
+
+from fastapi import HTTPException, status
+from sqlalchemy import Select
+from sqlalchemy.ext.asyncio import AsyncSession
+
+from app.models.user import User, UserRole
+
+
+def region_filter(query: Select, model, current_user: User) -> Select:
+    """Scope *query* to the current user's region unless they are an admin.
+
+    Parameters
+    ----------
+    query:
+        An existing ``select()`` statement.
+    model:
+        The SQLAlchemy model class that has a ``region_id`` column.
+    current_user:
+        The authenticated user making the request.
+
+    Returns
+    -------
+    The (possibly filtered) ``select()`` statement.
+    """
+    if current_user.role == UserRole.admin:
+        return query
+    if current_user.region_id is not None:
+        return query.where(model.region_id == current_user.region_id)
+    return query
+
+
+async def check_data_access(
+    db: AsyncSession,
+    model,
+    record_id: uuid.UUID,
+    current_user: User,
+) -> object:
+    """Load a record and verify the current user is allowed to access it.
+
+    Admins may access any record.  Other roles may only access records whose
+    ``region_id`` matches their own.
+
+    Returns the loaded ORM instance, or raises ``404`` / ``403``.
+    """
+    from sqlalchemy import select
+
+    result = await db.execute(select(model).where(model.id == record_id))
+    record = result.scalar_one_or_none()
+
+    if record is None:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail=f"{model.__name__} not found",
+        )
+
+    if current_user.role != UserRole.admin:
+        record_region = getattr(record, "region_id", None)
+        if record_region is not None and record_region != current_user.region_id:
+            raise HTTPException(
+                status_code=status.HTTP_403_FORBIDDEN,
+                detail="You do not have access to this record",
+            )
+
+    return record
