@@ -1,0 +1,135 @@
+"""Collaboration management endpoints."""
+
+from __future__ import annotations
+
+import uuid
+from typing import Annotated
+
+from fastapi import APIRouter, Depends, Query
+from sqlalchemy.ext.asyncio import AsyncSession
+
+from app.database import get_db
+from app.deps import get_current_active_user
+from app.models.collaboration import CollaborationStatus as ModelCollabStatus
+from app.models.user import User
+from app.schemas.campaign import CampaignLinkCreate, CampaignLinkResponse
+from app.schemas.collaboration import (
+    CollaborationCreate,
+    CollaborationResponse,
+    CollaborationStatus,
+    CollaborationStatusUpdate,
+    CollaborationUpdate,
+)
+from app.schemas.common import PaginatedResponse
+from app.services import collaboration_service
+
+router = APIRouter()
+
+
+@router.get("/", response_model=PaginatedResponse[CollaborationResponse])
+async def list_collaborations(
+    db: Annotated[AsyncSession, Depends(get_db)],
+    current_user: Annotated[User, Depends(get_current_active_user)],
+    campaign_id: uuid.UUID | None = Query(None),
+    kol_id: uuid.UUID | None = Query(None),
+    status: str | None = Query(None),
+    assigned_bd: uuid.UUID | None = Query(None),
+    page: int = Query(1, ge=1),
+    page_size: int = Query(20, ge=1, le=100),
+) -> PaginatedResponse:
+    """List collaborations with optional filters."""
+    # Map the string status filter to the model enum if provided
+    status_filter = None
+    if status is not None:
+        try:
+            status_filter = ModelCollabStatus(status)
+        except ValueError:
+            pass  # ignore invalid status, return unfiltered
+
+    return await collaboration_service.get_collaborations(
+        db,
+        campaign_id=campaign_id,
+        kol_id=kol_id,
+        status_filter=status_filter,
+        assigned_bd=assigned_bd,
+        page=page,
+        page_size=page_size,
+    )
+
+
+@router.post("/", response_model=CollaborationResponse, status_code=201)
+async def create_collaboration(
+    data: CollaborationCreate,
+    db: Annotated[AsyncSession, Depends(get_db)],
+    current_user: Annotated[User, Depends(get_current_active_user)],
+) -> CollaborationResponse:
+    """Create a new collaboration."""
+    return await collaboration_service.create_collaboration(
+        db, data, current_user.id
+    )
+
+
+@router.get("/{collab_id}", response_model=CollaborationResponse)
+async def get_collaboration(
+    collab_id: uuid.UUID,
+    db: Annotated[AsyncSession, Depends(get_db)],
+    current_user: Annotated[User, Depends(get_current_active_user)],
+) -> CollaborationResponse:
+    """Get collaboration detail with campaign links."""
+    return await collaboration_service.get_collaboration(db, collab_id)
+
+
+@router.patch("/{collab_id}", response_model=CollaborationResponse)
+async def update_collaboration(
+    collab_id: uuid.UUID,
+    data: CollaborationUpdate,
+    db: Annotated[AsyncSession, Depends(get_db)],
+    current_user: Annotated[User, Depends(get_current_active_user)],
+) -> CollaborationResponse:
+    """Update collaboration fields (excluding status -- use the dedicated status endpoint)."""
+    return await collaboration_service.update_collaboration(db, collab_id, data)
+
+
+@router.patch("/{collab_id}/status", response_model=CollaborationResponse)
+async def transition_collaboration_status(
+    collab_id: uuid.UUID,
+    body: CollaborationStatusUpdate,
+    db: Annotated[AsyncSession, Depends(get_db)],
+    current_user: Annotated[User, Depends(get_current_active_user)],
+) -> CollaborationResponse:
+    """Transition collaboration status with validation of allowed transitions."""
+    # Map schema status to model status
+    try:
+        target = ModelCollabStatus(body.status.value)
+    except ValueError:
+        from fastapi import HTTPException, status as http_status
+        raise HTTPException(
+            status_code=http_status.HTTP_400_BAD_REQUEST,
+            detail=f"Invalid status: {body.status.value}",
+        )
+    return await collaboration_service.transition_status(db, collab_id, target)
+
+
+@router.post(
+    "/{collab_id}/links",
+    response_model=CampaignLinkResponse,
+    status_code=201,
+)
+async def add_campaign_link(
+    collab_id: uuid.UUID,
+    data: CampaignLinkCreate,
+    db: Annotated[AsyncSession, Depends(get_db)],
+    current_user: Annotated[User, Depends(get_current_active_user)],
+) -> CampaignLinkResponse:
+    """Attach a campaign link to a collaboration."""
+    return await collaboration_service.add_campaign_link(db, collab_id, data)
+
+
+@router.get("/{collab_id}/links", response_model=list[CampaignLinkResponse])
+async def list_campaign_links(
+    collab_id: uuid.UUID,
+    db: Annotated[AsyncSession, Depends(get_db)],
+    current_user: Annotated[User, Depends(get_current_active_user)],
+) -> list[CampaignLinkResponse]:
+    """List campaign links for a collaboration with their metrics."""
+    return await collaboration_service.get_campaign_links(db, collab_id)

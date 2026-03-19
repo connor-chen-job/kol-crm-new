@@ -31,6 +31,7 @@ from app.schemas.kol import (
     KOLUpdate,
     Platform,
 )
+from app.schemas.region import RegionCreate, RegionResponse
 from app.schemas.user import (
     Token,
     TokenPayload,
@@ -79,6 +80,9 @@ __all__ = [
     "AffiliateCreate",
     "AffiliateResponse",
     "AffiliateUpdate",
+    # Region
+    "RegionCreate",
+    "RegionResponse",
     # Crawl Job
     "CrawlJobCreate",
     "CrawlJobList",
