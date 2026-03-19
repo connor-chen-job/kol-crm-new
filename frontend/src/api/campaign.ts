@@ -13,7 +13,7 @@ export function getCampaigns(page = 1, pageSize = 20, status?: string) {
   })
 }
 
-export function getCampaign(id: number) {
+export function getCampaign(id: string) {
   return client.get<Campaign>(`/campaigns/${id}`)
 }
 
@@ -21,14 +21,14 @@ export function createCampaign(payload: CampaignCreatePayload) {
   return client.post<Campaign>('/campaigns', payload)
 }
 
-export function updateCampaign(id: number, payload: CampaignUpdatePayload) {
-  return client.put<Campaign>(`/campaigns/${id}`, payload)
+export function updateCampaign(id: string, payload: CampaignUpdatePayload) {
+  return client.patch<Campaign>(`/campaigns/${id}`, payload)
 }
 
-export function deleteCampaign(id: number) {
+export function deleteCampaign(id: string) {
   return client.delete(`/campaigns/${id}`)
 }
 
-export function getCampaignReport(id: number) {
+export function getCampaignReport(id: string) {
   return client.get<CampaignReport>(`/campaigns/${id}/report`)
 }

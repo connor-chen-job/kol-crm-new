@@ -1,15 +1,16 @@
 export enum UserRole {
   ADMIN = 'admin',
-  MANAGER = 'manager',
-  OPERATOR = 'operator',
-  VIEWER = 'viewer',
+  REGIONAL_MANAGER = 'regional_manager',
+  BD_FULLTIME = 'bd_fulltime',
+  BD_PARTTIME = 'bd_parttime',
 }
 
 export interface User {
-  id: number
+  id: string
   email: string
   full_name: string
   role: UserRole
+  region_id?: string
   is_active: boolean
   created_at: string
   updated_at: string

@@ -14,6 +14,7 @@ class CampaignCreate(BaseModel):
     start_date: date
     end_date: date
     budget: float = Field(..., ge=0)
+    status: str = "draft"
 
 
 class CampaignUpdate(BaseModel):
@@ -32,12 +33,13 @@ class CampaignUpdate(BaseModel):
 class CampaignResponse(BaseModel):
     model_config = ConfigDict(from_attributes=True)
 
-    id: int
+    id: str
     name: str
     description: str | None = None
     start_date: date
     end_date: date
     budget: float
+    status: str = "draft"
     collaboration_count: int = 0
     created_at: datetime
     updated_at: datetime | None = None
@@ -51,8 +53,8 @@ class CampaignResponse(BaseModel):
 class LinkMetricsResponse(BaseModel):
     model_config = ConfigDict(from_attributes=True)
 
-    id: int
-    link_id: int
+    id: str
+    link_id: str
     views: int = 0
     likes: int = 0
     comments: int = 0
@@ -64,7 +66,7 @@ class LinkMetricsResponse(BaseModel):
 
 
 class CampaignLinkCreate(BaseModel):
-    collaboration_id: int
+    collaboration_id: str
     platform: str = Field(..., min_length=1, max_length=50)
     url: str = Field(..., min_length=1)
     published_at: datetime | None = None
@@ -73,8 +75,8 @@ class CampaignLinkCreate(BaseModel):
 class CampaignLinkResponse(BaseModel):
     model_config = ConfigDict(from_attributes=True)
 
-    id: int
-    collaboration_id: int
+    id: str
+    collaboration_id: str
     platform: str
     url: str
     published_at: datetime | None = None

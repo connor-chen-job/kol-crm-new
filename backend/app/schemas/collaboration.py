@@ -7,14 +7,13 @@ from app.schemas.campaign import CampaignLinkResponse
 
 
 class CollaborationStatus(str, Enum):
-    PENDING = "pending"
+    IDENTIFIED = "identified"
     CONTACTED = "contacted"
     NEGOTIATING = "negotiating"
-    CONTRACTED = "contracted"
-    IN_PROGRESS = "in_progress"
+    AGREED = "agreed"
     CONTENT_REVIEW = "content_review"
     PUBLISHED = "published"
-    COMPLETED = "completed"
+    PAID = "paid"
     CANCELLED = "cancelled"
 
 
@@ -24,9 +23,9 @@ class CollaborationStatus(str, Enum):
 
 
 class CollaborationCreate(BaseModel):
-    campaign_id: int
-    kol_id: int
-    assigned_bd: int | None = None
+    campaign_id: str
+    kol_id: str
+    assigned_bd: str | None = None
 
 
 class CollaborationUpdate(BaseModel):
@@ -50,10 +49,10 @@ class CollaborationStatusUpdate(BaseModel):
 class CollaborationResponse(BaseModel):
     model_config = ConfigDict(from_attributes=True)
 
-    id: int
-    campaign_id: int
-    kol_id: int
-    assigned_bd: int | None = None
+    id: str
+    campaign_id: str
+    kol_id: str
+    assigned_bd: str | None = None
     status: CollaborationStatus
     agreed_price: float | None = None
     contract_notes: str | None = None

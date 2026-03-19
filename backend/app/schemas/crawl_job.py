@@ -29,7 +29,7 @@ class CrawlJobCreate(BaseModel):
 class CrawlJobResponse(BaseModel):
     model_config = ConfigDict(from_attributes=True)
 
-    id: int
+    id: str
     platform: str
     query_params: dict
     status: CrawlJobStatus

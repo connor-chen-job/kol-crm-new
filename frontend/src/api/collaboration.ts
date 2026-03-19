@@ -8,13 +8,13 @@ import type {
   CollaborationListResponse,
 } from '@/types/collaboration'
 
-export function getCollaborations(page = 1, pageSize = 20, status?: string, campaignId?: number) {
+export function getCollaborations(page = 1, pageSize = 20, status?: string, campaignId?: string) {
   return client.get<CollaborationListResponse>('/collaborations', {
     params: { page, page_size: pageSize, status, campaign_id: campaignId },
   })
 }
 
-export function getCollaboration(id: number) {
+export function getCollaboration(id: string) {
   return client.get<Collaboration>(`/collaborations/${id}`)
 }
 
@@ -22,22 +22,18 @@ export function createCollaboration(payload: CollaborationCreatePayload) {
   return client.post<Collaboration>('/collaborations', payload)
 }
 
-export function updateCollaboration(id: number, payload: CollaborationUpdatePayload) {
-  return client.put<Collaboration>(`/collaborations/${id}`, payload)
+export function updateCollaboration(id: string, payload: CollaborationUpdatePayload) {
+  return client.patch<Collaboration>(`/collaborations/${id}`, payload)
 }
 
-export function deleteCollaboration(id: number) {
-  return client.delete(`/collaborations/${id}`)
-}
-
-export function updateCollaborationStatus(id: number, status: string) {
+export function updateCollaborationStatus(id: string, status: string) {
   return client.patch<Collaboration>(`/collaborations/${id}/status`, { status })
 }
 
-export function addCollaborationLink(id: number, payload: CollaborationLinkPayload) {
+export function addCollaborationLink(id: string, payload: CollaborationLinkPayload) {
   return client.post<CollaborationLink>(`/collaborations/${id}/links`, payload)
 }
 
-export function getCollaborationLinks(id: number) {
+export function getCollaborationLinks(id: string) {
   return client.get<CollaborationLink[]>(`/collaborations/${id}/links`)
 }
