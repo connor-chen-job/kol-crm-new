@@ -1,5 +1,6 @@
 {
-  "buildCommand": "cd frontend && npm install && VITE_DEMO=true npx vite build",
+  "buildCommand": "cd frontend && npm install && VITE_DEMO=true npx vite build --outDir dist",
+  "installCommand": "echo 'skip'",
   "outputDirectory": "frontend/dist",
   "framework": null,
   "rewrites": [
