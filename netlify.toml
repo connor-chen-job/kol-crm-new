@@ -1,0 +1,12 @@
+[build]
+  base = "frontend"
+  command = "VITE_DEMO=true npx vite build"
+  publish = "dist"
+
+[build.environment]
+  VITE_DEMO = "true"
+
+[[redirects]]
+  from = "/*"
+  to = "/index.html"
+  status = 200

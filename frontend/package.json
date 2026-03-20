@@ -5,8 +5,11 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
+    "dev:demo": "VITE_DEMO=true vite --host",
     "build": "vue-tsc --noEmit && vite build",
+    "build:demo": "VITE_DEMO=true vite build",
     "preview": "vite preview",
+    "preview:demo": "VITE_DEMO=true vite build && vite preview --host",
     "type-check": "vue-tsc --noEmit"
   },
   "dependencies": {
