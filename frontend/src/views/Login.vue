@@ -10,9 +10,11 @@ const route = useRoute()
 const authStore = useAuthStore()
 const formRef = ref<FormInstance>()
 
+const isDemo = import.meta.env.VITE_DEMO === 'true'
+
 const form = reactive({
-  email: '',
-  password: '',
+  email: isDemo ? 'admin@kol-crm.com' : '',
+  password: isDemo ? 'demo123' : '',
 })
 
 const rules: FormRules = {
@@ -55,6 +57,9 @@ async function handleLogin() {
           <p>达人管理系统</p>
         </div>
       </template>
+      <el-alert v-if="isDemo" type="info" :closable="false" style="margin-bottom: 16px">
+        Demo 模式 — 直接点击登录即可，无需后端
+      </el-alert>
       <el-form ref="formRef" :model="form" :rules="rules" label-position="top" size="large">
         <el-form-item label="邮箱" prop="email">
           <el-input
