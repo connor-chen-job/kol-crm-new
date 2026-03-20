@@ -1,0 +1,161 @@
+"""User management endpoints (admin only for most operations)."""
+
+from __future__ import annotations
+
+import uuid
+from datetime import datetime, timezone
+from typing import Annotated
+
+from fastapi import APIRouter, Depends, HTTPException, Query, status
+from sqlalchemy import select
+from sqlalchemy.ext.asyncio import AsyncSession
+
+from app.database import get_db
+from app.deps import get_current_active_user, require_role
+from app.models.user import User, UserRole
+from app.schemas.common import PaginatedResponse
+from app.schemas.user import UserCreate, UserResponse, UserUpdate
+from app.services.auth_service import get_password_hash
+from app.utils.pagination import paginate
+
+router = APIRouter()
+
+
+@router.get(
+    "/",
+    response_model=PaginatedResponse[UserResponse],
+    dependencies=[Depends(require_role("admin"))],
+)
+async def list_users(
+    db: Annotated[AsyncSession, Depends(get_db)],
+    page: int = Query(1, ge=1),
+    page_size: int = Query(20, ge=1, le=100),
+) -> PaginatedResponse:
+    """List all users (admin only, paginated)."""
+    query = (
+        select(User)
+        .where(User.deleted_at.is_(None))
+        .order_by(User.created_at.desc())
+    )
+    return await paginate(db, query, page, page_size)
+
+
+@router.post(
+    "/",
+    response_model=UserResponse,
+    status_code=status.HTTP_201_CREATED,
+    dependencies=[Depends(require_role("admin"))],
+)
+async def create_user(
+    data: UserCreate,
+    db: Annotated[AsyncSession, Depends(get_db)],
+) -> User:
+    """Create a new user (admin only)."""
+    # Check for duplicate email
+    existing = await db.execute(
+        select(User).where(User.email == data.email)
+    )
+    if existing.scalar_one_or_none() is not None:
+        raise HTTPException(
+            status_code=status.HTTP_409_CONFLICT,
+            detail="A user with this email already exists",
+        )
+
+    # Map schema role to model role
+    try:
+        model_role = UserRole(data.role.value)
+    except ValueError:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail=f"Invalid role: {data.role.value}",
+        )
+
+    user = User(
+        email=data.email,
+        hashed_password=get_password_hash(data.password),
+        full_name=data.full_name,
+        role=model_role,
+        region_id=data.region_id,
+    )
+    db.add(user)
+    await db.flush()
+    await db.refresh(user)
+    return user
+
+
+@router.get("/{user_id}", response_model=UserResponse)
+async def get_user(
+    user_id: uuid.UUID,
+    db: Annotated[AsyncSession, Depends(get_db)],
+    current_user: Annotated[User, Depends(get_current_active_user)],
+) -> User:
+    """Get user detail. Any authenticated user can view profiles."""
+    result = await db.execute(
+        select(User).where(User.id == user_id, User.deleted_at.is_(None))
+    )
+    user = result.scalar_one_or_none()
+    if user is None:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND, detail="User not found"
+        )
+    return user
+
+
+@router.patch(
+    "/{user_id}",
+    response_model=UserResponse,
+    dependencies=[Depends(require_role("admin"))],
+)
+async def update_user(
+    user_id: uuid.UUID,
+    data: UserUpdate,
+    db: Annotated[AsyncSession, Depends(get_db)],
+) -> User:
+    """Update a user (admin only)."""
+    result = await db.execute(
+        select(User).where(User.id == user_id, User.deleted_at.is_(None))
+    )
+    user = result.scalar_one_or_none()
+    if user is None:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND, detail="User not found"
+        )
+
+    update_data = data.model_dump(exclude_unset=True)
+    if "role" in update_data and update_data["role"] is not None:
+        try:
+            update_data["role"] = UserRole(update_data["role"].value)
+        except ValueError:
+            raise HTTPException(
+                status_code=status.HTTP_400_BAD_REQUEST,
+                detail=f"Invalid role: {update_data['role']}",
+            )
+
+    for field, value in update_data.items():
+        setattr(user, field, value)
+
+    await db.flush()
+    await db.refresh(user)
+    return user
+
+
+@router.delete(
+    "/{user_id}",
+    status_code=status.HTTP_204_NO_CONTENT,
+    dependencies=[Depends(require_role("admin"))],
+)
+async def delete_user(
+    user_id: uuid.UUID,
+    db: Annotated[AsyncSession, Depends(get_db)],
+) -> None:
+    """Soft-delete a user (admin only)."""
+    result = await db.execute(
+        select(User).where(User.id == user_id, User.deleted_at.is_(None))
+    )
+    user = result.scalar_one_or_none()
+    if user is None:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND, detail="User not found"
+        )
+    user.deleted_at = datetime.now(timezone.utc)
+    await db.flush()

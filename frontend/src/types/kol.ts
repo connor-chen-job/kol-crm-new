@@ -1,0 +1,66 @@
+export interface KOLPlatform {
+  id: string
+  kol_id: string
+  platform: string
+  handle: string
+  url: string | null
+  followers: number | null
+  engagement_rate: number | null
+  last_synced_at: string | null
+  created_at: string
+  updated_at: string | null
+}
+
+export interface KOL {
+  id: string
+  name: string
+  contact_person: string
+  region_id: string | null
+  tags: string[]
+  contact_info: Record<string, string>
+  pricing: Record<string, number | string>
+  notes: string
+  quality_score: number | null
+  source: string
+  created_at: string
+  updated_at: string
+  platforms: KOLPlatform[]
+}
+
+export interface KOLFilter {
+  keyword?: string
+  region_id?: string
+  tags?: string[]
+  min_followers?: number
+  max_followers?: number
+  min_engagement?: number
+  max_engagement?: number
+  min_score?: number
+  max_score?: number
+  source?: string
+}
+
+export interface KOLCreatePayload {
+  name: string
+  contact_person: string
+  contact_info: Record<string, string>
+  region_id?: string
+  tags: string[]
+  pricing: Record<string, number | string>
+  notes?: string
+}
+
+export type KOLUpdatePayload = Partial<KOLCreatePayload>
+
+export interface PlatformCreatePayload {
+  platform: string
+  handle: string
+  url?: string
+}
+
+export interface KOLListResponse {
+  items: KOL[]
+  total: number
+  page: number
+  page_size: number
+}
