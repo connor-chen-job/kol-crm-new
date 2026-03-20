@@ -9,6 +9,11 @@ const client = axios.create({
   },
 })
 
+// Enable demo mode with mock data (no backend needed)
+if (import.meta.env.VITE_DEMO === 'true') {
+  import('@/mock').then(({ setupMock }) => setupMock(client))
+}
+
 client.interceptors.request.use(
   (config) => {
     const token = localStorage.getItem('access_token')
