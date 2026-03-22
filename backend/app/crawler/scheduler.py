@@ -58,6 +58,9 @@ def get_enabled_schedules() -> list[CrawlScheduleEntry]:
 def get_platform_crawler(platform: PlatformType):
     """Factory that returns the appropriate crawler instance for a platform.
 
+    For Twitter, returns KaitoCrawler which uses the free Kaito Yaps API
+    to enrich KOL data. Other platforms fall back to placeholder crawlers.
+
     Returns:
         An instance of the platform-specific crawler.
 
@@ -65,12 +68,12 @@ def get_platform_crawler(platform: PlatformType):
         ValueError: If the platform has no crawler implementation.
     """
     from app.crawler.instagram import InstagramCrawler
+    from app.crawler.kaito import KaitoCrawler
     from app.crawler.telegram import TelegramCrawler
-    from app.crawler.twitter import TwitterCrawler
     from app.crawler.youtube import YouTubeCrawler
 
     crawlers = {
-        PlatformType.twitter: TwitterCrawler,
+        PlatformType.twitter: KaitoCrawler,
         PlatformType.instagram: InstagramCrawler,
         PlatformType.youtube: YouTubeCrawler,
         PlatformType.telegram: TelegramCrawler,

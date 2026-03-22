@@ -46,42 +46,6 @@ const routes: RouteRecordRaw[] = [
         meta: { title: '编辑KOL' },
       },
       {
-        path: 'campaigns',
-        name: 'CampaignList',
-        component: () => import('@/views/campaign/CampaignList.vue'),
-        meta: { title: '活动列表' },
-      },
-      {
-        path: 'campaigns/:id',
-        name: 'CampaignDetail',
-        component: () => import('@/views/campaign/CampaignDetail.vue'),
-        meta: { title: '活动详情' },
-      },
-      {
-        path: 'campaigns/:id/report',
-        name: 'CampaignReport',
-        component: () => import('@/views/campaign/CampaignReport.vue'),
-        meta: { title: '活动报告' },
-      },
-      {
-        path: 'collaborations',
-        name: 'CollaborationBoard',
-        component: () => import('@/views/collaboration/CollaborationBoard.vue'),
-        meta: { title: '合作看板' },
-      },
-      {
-        path: 'collaborations/:id',
-        name: 'CollaborationForm',
-        component: () => import('@/views/collaboration/CollaborationForm.vue'),
-        meta: { title: '合作详情' },
-      },
-      {
-        path: 'affiliates',
-        name: 'AffiliateList',
-        component: () => import('@/views/affiliate/AffiliateList.vue'),
-        meta: { title: 'Affiliate' },
-      },
-      {
         path: 'crawler',
         name: 'CrawlerDashboard',
         component: () => import('@/views/crawler/CrawlerDashboard.vue'),

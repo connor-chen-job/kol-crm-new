@@ -99,6 +99,10 @@ class KOLPlatform(Base):
     url: Mapped[str] = mapped_column(String(2048), nullable=True)
     followers: Mapped[int | None] = mapped_column(Integer, nullable=True)
     engagement_rate: Mapped[float | None] = mapped_column(Float, nullable=True)
+    last_post_time: Mapped[datetime | None] = mapped_column(nullable=True)
+    avg_views_7d: Mapped[int | None] = mapped_column(Integer, nullable=True)
+    avg_likes_7d: Mapped[int | None] = mapped_column(Integer, nullable=True)
+    avg_retweets_7d: Mapped[int | None] = mapped_column(Integer, nullable=True)
     last_scraped_at: Mapped[datetime | None] = mapped_column(nullable=True)
 
     created_at: Mapped[datetime] = mapped_column(

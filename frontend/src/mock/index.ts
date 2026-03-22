@@ -1,23 +1,34 @@
 import type { AxiosInstance, InternalAxiosRequestConfig } from 'axios'
 import {
-  mockToken, mockUser, mockKOLs, mockCampaigns, mockCollaborations,
-  mockCampaignReport, mockDashboardStats, mockRecentActivities,
+  mockToken, mockUser, mockUsersByEmail, mockKOLs, mockCampaigns, mockCollaborations,
+  mockCampaignReport, mockDashboardStats, mockMyFollowUps,
   mockAffiliates, mockCrawlerJobs, mockUsers,
 } from './data'
+
+// Track which user is logged in during this demo session
+let currentDemoUser = mockUser
 
 function delay(ms = 300): Promise<void> {
   return new Promise(resolve => setTimeout(resolve, ms))
 }
 
-type RouteHandler = (url: string) => unknown
+type RouteHandler = (url: string, config?: any) => unknown
 
 const routes: { method: string; pattern: RegExp; handler: RouteHandler }[] = [
-  { method: 'post', pattern: /\/auth\/login$/, handler: () => mockToken },
+  { method: 'post', pattern: /\/auth\/login$/, handler: (_url, config) => {
+    try {
+      const body = typeof config?.data === 'string' ? JSON.parse(config.data) : config?.data
+      const email = body?.email || ''
+      currentDemoUser = mockUsersByEmail[email] || mockUser
+      console.log('[MOCK] Login as:', currentDemoUser.full_name, '| role:', currentDemoUser.role)
+    } catch { currentDemoUser = mockUser }
+    return mockToken
+  }},
   { method: 'post', pattern: /\/auth\/refresh$/, handler: () => mockToken },
-  { method: 'get', pattern: /\/auth\/me$/, handler: () => mockUser },
+  { method: 'get', pattern: /\/auth\/me$/, handler: () => currentDemoUser },
   { method: 'get', pattern: /\/dashboard\/stats$/, handler: () => mockDashboardStats },
-  { method: 'get', pattern: /\/dashboard\/recent-activities$/, handler: () => mockRecentActivities },
-  { method: 'get', pattern: /\/kols$/, handler: () => ({ items: mockKOLs, total: mockKOLs.length, page: 1, page_size: 20 }) },
+  { method: 'get', pattern: /\/dashboard\/my-followups$/, handler: () => mockMyFollowUps },
+  { method: 'get', pattern: /\/kols$/, handler: () => ({ items: mockKOLs, total: mockKOLs.length, page: 1, page_size: 100 }) },
   { method: 'get', pattern: /\/kols\/([^/]+)$/, handler: (url) => { const id = url.match(/\/kols\/([^/]+)$/)?.[1]; return mockKOLs.find(k => k.id === id) || mockKOLs[0] } },
   { method: 'post', pattern: /\/kols$/, handler: () => mockKOLs[0] },
   { method: 'patch', pattern: /\/kols\/([^/]+)$/, handler: () => mockKOLs[0] },
@@ -53,7 +64,7 @@ export function setupMock(client: AxiosInstance) {
     for (const route of routes) {
       if (route.method === method && route.pattern.test(url)) {
         await delay()
-        return Promise.reject({ __MOCK__: true, response: { data: route.handler(url), status: 200, statusText: 'OK', headers: {}, config } })
+        return Promise.reject({ __MOCK__: true, response: { data: route.handler(url, config), status: 200, statusText: 'OK', headers: {}, config } })
       }
     }
     return config

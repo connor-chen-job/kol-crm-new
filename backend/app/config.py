@@ -25,6 +25,9 @@ class Settings(BaseSettings):
     AI_API_KEY: str = ""
     AI_PROVIDER: str = "anthropic"
 
+    # Kaito API (free yaps endpoint — get key from support@kaito.ai)
+    KAITO_API_KEY: str = ""
+
     # CORS
     CORS_ORIGINS: list[str] = [
         "http://localhost:3000",

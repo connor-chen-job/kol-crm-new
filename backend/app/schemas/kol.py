@@ -36,7 +36,11 @@ class KOLPlatformResponse(BaseModel):
     url: str | None = None
     followers: int | None = None
     engagement_rate: float | None = None
-    last_synced_at: datetime | None = None
+    last_post_time: datetime | None = None
+    avg_views_7d: int | None = None
+    avg_likes_7d: int | None = None
+    avg_retweets_7d: int | None = None
+    last_scraped_at: datetime | None = None
     created_at: datetime
     updated_at: datetime | None = None
 
@@ -90,7 +94,7 @@ class KOLResponse(BaseModel):
 
 
 class KOLListResponse(BaseModel):
-    """Simplified KOL representation for list views."""
+    """KOL representation for list views, includes platform data."""
 
     model_config = ConfigDict(from_attributes=True)
 
@@ -101,6 +105,7 @@ class KOLListResponse(BaseModel):
     tags: list[str]
     quality_score: float | None = None
     source: str | None = None
+    platforms: list[KOLPlatformResponse] = Field(default_factory=list)
     created_at: datetime
 
 

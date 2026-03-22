@@ -6,7 +6,11 @@ export interface KOLPlatform {
   url: string | null
   followers: number | null
   engagement_rate: number | null
-  last_synced_at: string | null
+  last_post_time: string | null
+  avg_views_7d: number | null
+  avg_likes_7d: number | null
+  avg_retweets_7d: number | null
+  last_scraped_at: string | null
   created_at: string
   updated_at: string | null
 }

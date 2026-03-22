@@ -1,14 +1,43 @@
 <script setup lang="ts">
-import { onMounted, watch } from 'vue'
-import { useRouter } from 'vue-router'
+import { ref, onMounted, watch, computed } from 'vue'
+import { useRouter, useRoute } from 'vue-router'
 import { useKOLStore } from '@/stores/kol'
+import { useAuthStore } from '@/stores/auth'
 import KOLFilterPanel from '@/components/KOLFilterPanel.vue'
-import type { KOLFilter } from '@/types/kol'
+import type { KOL, KOLFilter } from '@/types/kol'
+import { UserRole } from '@/types/user'
 import { ElMessage, ElMessageBox } from 'element-plus'
-import { Plus, Download } from '@element-plus/icons-vue'
+import { useI18n } from '@/i18n'
 
+const { t } = useI18n()
 const router = useRouter()
+const route = useRoute()
 const kolStore = useKOLStore()
+const authStore = useAuthStore()
+
+const role = computed(() => authStore.user?.role)
+const canCreate = computed(() => role.value !== UserRole.BD_PARTTIME)
+const canEdit = computed(() => role.value !== UserRole.BD_PARTTIME)
+const canDelete = computed(() => role.value === UserRole.ADMIN || role.value === UserRole.REGIONAL_MANAGER)
+const canExport = computed(() => role.value === UserRole.ADMIN || role.value === UserRole.REGIONAL_MANAGER)
+const showRegionFilter = computed(() => role.value === UserRole.ADMIN)
+
+// Status filter from URL query (e.g. /kols?status=pending)
+const statusFromUrl = ref(route.query.status as string || '')
+
+const statusLabels: Record<string, string> = {
+  pending: '待联系',
+  in_progress: '跟进中',
+  completed: '已完成',
+}
+
+function clearStatusFilter() {
+  statusFromUrl.value = ''
+  router.replace({ query: {} })
+}
+
+// Local filter state for frontend filtering (mock mode)
+const localFilters = ref<Record<string, any>>({})
 
 onMounted(() => {
   kolStore.fetchKOLs()
@@ -19,15 +48,75 @@ watch(
   () => kolStore.fetchKOLs(),
 )
 
-function handleFilterChange(filters: KOLFilter) {
-  kolStore.setFilters(filters)
-  kolStore.fetchKOLs()
+function handleFilterChange(filters: any) {
+  localFilters.value = filters
 }
 
 function handleFilterReset() {
-  kolStore.resetFilters()
-  kolStore.fetchKOLs()
+  localFilters.value = {}
 }
+
+// Frontend-filtered list (since mock returns all KOLs)
+const filteredKols = computed(() => {
+  let list = kolStore.kols
+  const f = localFilters.value
+
+  if (f.keyword) {
+    const kw = f.keyword.toLowerCase()
+    list = list.filter(k =>
+      k.name.toLowerCase().includes(kw) ||
+      (k.platforms || []).some(p => p.handle?.toLowerCase().includes(kw)) ||
+      (k.tags || []).some(t => t.toLowerCase().includes(kw))
+    )
+  }
+
+  if (f.region_id) {
+    list = list.filter(k => k.region_id === f.region_id)
+  }
+
+  if (f.platform) {
+    list = list.filter(k => (k.platforms || []).some(p => p.platform === f.platform))
+  }
+
+  if (f.tags && f.tags.length > 0) {
+    list = list.filter(k => f.tags.some((t: string) => (k.tags || []).includes(t)))
+  }
+
+  if (f.min_followers !== undefined) {
+    list = list.filter(k => {
+      const p = primaryPlatform(k)
+      return p && (p.followers || 0) >= f.min_followers
+    })
+  }
+
+  if (f.max_followers !== undefined) {
+    list = list.filter(k => {
+      const p = primaryPlatform(k)
+      return p && (p.followers || 0) <= f.max_followers
+    })
+  }
+
+  // Collab status mock: treat KOLs with certain IDs as "collaborated"
+  if (f.collab_status === 'yes') {
+    list = list.filter((_k, i) => i % 3 === 0)  // mock: every 3rd = collaborated
+  } else if (f.collab_status === 'no') {
+    list = list.filter((_k, i) => i % 3 !== 0)
+  }
+
+  // Status filter from URL query (?status=pending / in_progress / completed)
+  if (statusFromUrl.value) {
+    const s = statusFromUrl.value
+    if (s === 'pending') {
+      list = list.filter((_k, i) => i % 5 === 0)  // mock: ~20% = pending
+    } else if (s === 'in_progress') {
+      list = list.filter((_k, i) => i % 5 === 1 || i % 5 === 2)  // mock: ~40% = in progress
+    } else if (s === 'completed') {
+      list = list.filter((_k, i) => i % 5 === 3)  // mock: ~20% = completed
+    }
+  }
+
+  return list
+})
 
 function handleView(id: string) {
   router.push(`/kols/${id}`)
@@ -54,97 +143,286 @@ async function handleExport() {
   } catch {
     ElMessage.error('导出失败')
   }
-}</script>
+}
+
+function formatNumber(num: number | null): string {
+  if (num == null) return '-'
+  if (num >= 1_000_000) return (num / 1_000_000).toFixed(1) + 'M'
+  if (num >= 1_000) return (num / 1_000).toFixed(1) + 'K'
+  return String(num)
+}
+
+function primaryPlatform(kol: KOL) {
+  if (!kol.platforms || kol.platforms.length === 0) return null
+  const twitter = kol.platforms.find((p) => p.platform === 'twitter')
+  return twitter || kol.platforms[0]
+}
+
+function formatDate(dateStr: string | null): string {
+  if (!dateStr) return '-'
+  const d = new Date(dateStr)
+  const now = new Date()
+  const diffMs = now.getTime() - d.getTime()
+  const diffDays = Math.floor(diffMs / 86400000)
+  if (diffDays === 0) return '今天'
+  if (diffDays === 1) return '昨天'
+  if (diffDays < 7) return `${diffDays}天前`
+  if (diffDays < 30) return `${Math.floor(diffDays / 7)}周前`
+  return d.toLocaleDateString('zh-CN', { month: 'short', day: 'numeric' })
+}
+
+// Pagination
+const totalPages = computed(() => Math.ceil(kolStore.total / kolStore.pageSize) || 1)
+const pageNumbers = computed(() => {
+  const pages: number[] = []
+  const total = totalPages.value
+  const current = kolStore.page
+  const start = Math.max(1, current - 2)
+  const end = Math.min(total, current + 2)
+  for (let i = start; i <= end; i++) pages.push(i)
+  return pages
+})
+
+function goPage(p: number) {
+  if (p >= 1 && p <= totalPages.value) kolStore.page = p
+}
+</script>
 
 <template>
-  <div class="kol-list">
-    <KOLFilterPanel @filter-change="handleFilterChange" @reset="handleFilterReset" />
-
-    <el-card shadow="never">
-      <template #header>
-        <div class="card-header">
-          <span>KOL列表</span>
-          <div>
-            <el-button type="primary" :icon="Plus" @click="router.push('/kols/new')">新建KOL</el-button>
-            <el-button :icon="Download" @click="handleExport">导出</el-button>
-          </div>
-        </div>
-      </template>
-
-      <el-table
-        v-loading="kolStore.loading"
-        :data="kolStore.kols"
-        stripe
-        style="width: 100%"
-      >
-        <el-table-column prop="name" label="名称" min-width="150">
-          <template #default="{ row }">
-            <el-link type="primary" @click="handleView(row.id)">{{ row.name }}</el-link>
-          </template>
-        </el-table-column>
-        <el-table-column prop="contact_person" label="联系人" width="120" />
-        <el-table-column prop="region_id" label="地区" width="80" />
-        <el-table-column prop="quality_score" label="质量分" width="100" sortable>
-          <template #default="{ row }">
-            <el-tag v-if="row.quality_score !== null" :type="row.quality_score >= 80 ? 'success' : row.quality_score >= 60 ? 'warning' : 'danger'" size="small">
-              {{ row.quality_score }}
-            </el-tag>
-            <span v-else class="text-muted">-</span>
-          </template>
-        </el-table-column>
-        <el-table-column prop="source" label="来源" width="100">
-          <template #default="{ row }">
-            <el-tag size="small" type="info">{{ row.source }}</el-tag>
-          </template>
-        </el-table-column>
-        <el-table-column prop="tags" label="标签" min-width="180">
-          <template #default="{ row }">
-            <el-tag v-for="tag in (row.tags || []).slice(0, 3)" :key="tag" size="small" style="margin-right: 4px">
-              {{ tag }}
-            </el-tag>
-            <el-tag v-if="row.tags && row.tags.length > 3" size="small" type="info">+{{ row.tags.length - 3 }}</el-tag>
-          </template>
-        </el-table-column>
-        <el-table-column label="操作" width="200" fixed="right">
-          <template #default="{ row }">
-            <el-button size="small" @click="handleView(row.id)">查看</el-button>
-            <el-button size="small" type="primary" @click="handleEdit(row.id)">编辑</el-button>
-            <el-button size="small" type="danger" @click="handleDelete(row.id)">删除</el-button>
-          </template>
-        </el-table-column>
-      </el-table>
-
-      <div class="pagination-wrapper">
-        <el-pagination
-          v-model:current-page="kolStore.page"
-          v-model:page-size="kolStore.pageSize"
-          :total="kolStore.total"
-          :page-sizes="[10, 20, 50, 100]"
-          layout="total, sizes, prev, pager, next, jumper"
-          background
-        />
+  <div class="font-body" v-loading="kolStore.loading">
+    <!-- Page Header -->
+    <div class="flex items-end justify-between mb-6">
+      <div>
+        <h1 class="font-headline text-3xl font-extrabold text-on-surface tracking-tight">{{ t('kols.title') }}</h1>
+        <p class="mt-1 text-sm text-on-surface-variant">{{ t('kols.subtitle') }}</p>
       </div>
-    </el-card>
+      <div class="flex items-center gap-3">
+        <button
+          v-if="canExport"
+          @click="handleExport"
+          class="flex items-center gap-2 px-5 py-2.5 rounded-full bg-surface-low text-on-surface-variant text-sm font-medium hover:bg-surface-high transition cursor-pointer"
+        >
+          <span class="material-symbols-outlined text-lg">download</span>
+          {{ t('kols.export') }}
+        </button>
+        <button
+          v-if="canCreate"
+          @click="router.push('/kols/new')"
+          class="flex items-center gap-2 px-5 py-2.5 rounded-full bg-gradient-to-r from-primary to-primary-container text-white text-sm font-semibold shadow-lg shadow-primary/20 hover:shadow-xl hover:shadow-primary/30 transition cursor-pointer"
+        >
+          <span class="material-symbols-outlined text-lg">add</span>
+          {{ t('kols.add') }}
+        </button>
+      </div>
+    </div>
+
+    <!-- Status filter banner (from dashboard click) -->
+    <div v-if="statusFromUrl" class="flex items-center gap-3 mb-4 px-4 py-3 bg-primary-fixed/40 rounded-xl">
+      <span class="material-symbols-outlined text-primary text-lg">filter_alt</span>
+      <span class="text-sm text-on-surface font-medium">
+        {{ t('kols.filtering') }}<span class="font-bold text-primary">{{ t('status.' + statusFromUrl) || statusFromUrl }}</span>
+      </span>
+      <button
+        @click="clearStatusFilter"
+        class="ml-auto flex items-center gap-1 text-xs text-primary hover:text-primary-container transition cursor-pointer"
+      >
+        <span class="material-symbols-outlined text-sm">close</span>
+        {{ t('kols.clear_filter') }}
+      </button>
+    </div>
+
+    <!-- Filter Panel -->
+    <KOLFilterPanel :show-region="showRegionFilter" @filter-change="handleFilterChange" @reset="handleFilterReset" />
+
+    <!-- Result count -->
+    <div class="flex items-center justify-between mb-3">
+      <span class="text-xs text-outline">{{ t('kols.total', { n: filteredKols.length }) }}</span>
+    </div>
+
+    <!-- Table Card -->
+    <div class="bg-surface-card rounded-3xl shadow-[0_20px_40px_rgba(77,65,223,0.04)] overflow-hidden">
+      <div class="overflow-x-auto">
+        <table class="w-full">
+          <thead>
+            <tr class="text-left">
+              <th class="px-6 py-4 text-[10px] font-semibold uppercase tracking-wider text-outline">{{ t('kols.col_kol') }}</th>
+              <th class="px-4 py-4 text-[10px] font-semibold uppercase tracking-wider text-outline">{{ t('kols.col_platform') }}</th>
+              <th class="px-4 py-4 text-[10px] font-semibold uppercase tracking-wider text-outline">{{ t('kols.col_followers') }}</th>
+              <th class="px-4 py-4 text-[10px] font-semibold uppercase tracking-wider text-outline">{{ t('kols.col_7d') }}</th>
+              <th class="px-4 py-4 text-[10px] font-semibold uppercase tracking-wider text-outline">{{ t('kols.col_last_post') }}</th>
+              <th class="px-4 py-4 text-[10px] font-semibold uppercase tracking-wider text-outline">{{ t('kols.col_tags') }}</th>
+              <th class="px-4 py-4 text-[10px] font-semibold uppercase tracking-wider text-outline">{{ t('kols.col_actions') }}</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr
+              v-for="kol in filteredKols"
+              :key="kol.id"
+              class="hover:bg-surface-low transition cursor-pointer group"
+              @click="handleView(kol.id)"
+            >
+              <!-- KOL Name + Handle -->
+              <td class="px-6 py-4">
+                <div class="flex items-center gap-3">
+                  <div class="w-9 h-9 rounded-full bg-primary-fixed flex items-center justify-center shrink-0">
+                    <span class="text-primary font-bold text-xs">{{ kol.name[0] }}</span>
+                  </div>
+                  <div>
+                    <div class="text-sm font-semibold text-on-surface">{{ kol.name }}</div>
+                    <div v-if="primaryPlatform(kol)" class="text-xs text-outline mt-0.5">
+                      @{{ primaryPlatform(kol)?.handle }}
+                    </div>
+                  </div>
+                </div>
+              </td>
+
+              <!-- Platform -->
+              <td class="px-4 py-4">
+                <span
+                  v-if="primaryPlatform(kol)"
+                  class="inline-block px-2.5 py-0.5 rounded-full bg-surface-low text-xs font-medium text-on-surface-variant"
+                >
+                  {{ primaryPlatform(kol)?.platform }}
+                </span>
+                <span v-else class="text-xs text-outline">-</span>
+              </td>
+
+              <!-- Followers -->
+              <td class="px-4 py-4">
+                <span class="text-sm font-bold text-on-surface">
+                  {{ formatNumber(primaryPlatform(kol)?.followers ?? null) }}
+                </span>
+              </td>
+
+              <!-- 7d Data -->
+              <td class="px-4 py-4">
+                <div class="text-xs text-on-surface-variant space-y-0.5">
+                  <div>浏览 {{ formatNumber(primaryPlatform(kol)?.avg_views_7d ?? null) }}</div>
+                  <div>点赞 {{ formatNumber(primaryPlatform(kol)?.avg_likes_7d ?? null) }}</div>
+                </div>
+              </td>
+
+              <!-- Last Post -->
+              <td class="px-4 py-4">
+                <span class="text-xs text-on-surface-variant">
+                  {{ formatDate(primaryPlatform(kol)?.last_post_time ?? null) }}
+                </span>
+              </td>
+
+              <!-- Tags -->
+              <td class="px-4 py-4" @click.stop>
+                <div class="flex gap-1 flex-wrap">
+                  <span
+                    v-for="tag in (kol.tags || []).slice(0, 2)"
+                    :key="tag"
+                    class="px-2 py-0.5 rounded-full bg-primary-fixed/60 text-primary text-[11px] font-medium"
+                  >
+                    {{ tag }}
+                  </span>
+                  <span
+                    v-if="kol.tags && kol.tags.length > 2"
+                    class="px-2 py-0.5 rounded-full bg-surface-low text-outline text-[11px] font-medium"
+                  >
+                    +{{ kol.tags.length - 2 }}
+                  </span>
+                </div>
+              </td>
+
+              <!-- Actions -->
+              <td class="px-4 py-4" @click.stop>
+                <div class="flex items-center gap-1 opacity-0 group-hover:opacity-100 transition">
+                  <button
+                    @click="handleView(kol.id)"
+                    class="p-1.5 rounded-lg hover:bg-surface-low transition cursor-pointer"
+                    title="查看"
+                  >
+                    <span class="material-symbols-outlined text-lg text-on-surface-variant">visibility</span>
+                  </button>
+                  <button
+                    v-if="canEdit"
+                    @click="handleEdit(kol.id)"
+                    class="p-1.5 rounded-lg hover:bg-surface-low transition cursor-pointer"
+                    title="编辑"
+                  >
+                    <span class="material-symbols-outlined text-lg text-on-surface-variant">edit</span>
+                  </button>
+                  <button
+                    v-if="canDelete"
+                    @click="handleDelete(kol.id)"
+                    class="p-1.5 rounded-lg hover:bg-red-50 transition cursor-pointer"
+                    title="删除"
+                  >
+                    <span class="material-symbols-outlined text-lg text-error">delete</span>
+                  </button>
+                </div>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <!-- Empty State -->
+      <div v-if="filteredKols.length === 0 && !kolStore.loading" class="px-6 py-16 text-center">
+        <span class="material-symbols-outlined text-5xl text-outline-variant">search_off</span>
+        <p class="mt-2 text-sm text-outline">{{ t('kols.empty') }}</p>
+      </div>
+
+      <!-- Pagination -->
+      <div v-if="filteredKols.length > 20" class="flex items-center justify-between px-6 py-4 border-t border-outline-variant/20">
+        <div class="text-xs text-outline">
+          共 {{ kolStore.total }} 条
+        </div>
+        <div class="flex items-center gap-1">
+          <button
+            @click="goPage(kolStore.page - 1)"
+            :disabled="kolStore.page <= 1"
+            class="w-8 h-8 rounded-lg flex items-center justify-center text-sm hover:bg-surface-low disabled:opacity-30 transition cursor-pointer disabled:cursor-default"
+          >
+            <span class="material-symbols-outlined text-lg">chevron_left</span>
+          </button>
+          <button
+            v-for="p in pageNumbers"
+            :key="p"
+            @click="goPage(p)"
+            :class="[
+              'w-8 h-8 rounded-lg flex items-center justify-center text-sm font-medium transition cursor-pointer',
+              p === kolStore.page
+                ? 'bg-primary text-white shadow-md shadow-primary/20'
+                : 'text-on-surface-variant hover:bg-surface-low'
+            ]"
+          >
+            {{ p }}
+          </button>
+          <button
+            @click="goPage(kolStore.page + 1)"
+            :disabled="kolStore.page >= totalPages"
+            class="w-8 h-8 rounded-lg flex items-center justify-center text-sm hover:bg-surface-low disabled:opacity-30 transition cursor-pointer disabled:cursor-default"
+          >
+            <span class="material-symbols-outlined text-lg">chevron_right</span>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Global Reach Map Placeholder -->
+    <div class="mt-8 bg-surface-card rounded-3xl shadow-[0_20px_40px_rgba(77,65,223,0.04)] overflow-hidden">
+      <div class="px-6 py-5">
+        <h2 class="font-headline text-lg font-bold text-on-surface">Global Reach Map</h2>
+        <p class="text-xs text-on-surface-variant mt-0.5">{{ t('kols.map_subtitle') }}</p>
+      </div>
+      <div class="relative h-52 bg-slate-50 mx-6 mb-6 rounded-2xl flex items-center justify-center overflow-hidden">
+        <!-- Stylized placeholder dots -->
+        <div class="absolute inset-0">
+          <div class="absolute w-3 h-3 rounded-full bg-primary/40 top-[30%] left-[20%]"></div>
+          <div class="absolute w-4 h-4 rounded-full bg-primary/60 top-[25%] left-[48%]"></div>
+          <div class="absolute w-2.5 h-2.5 rounded-full bg-secondary/50 top-[40%] left-[72%]"></div>
+          <div class="absolute w-3.5 h-3.5 rounded-full bg-tertiary/50 top-[50%] left-[55%]"></div>
+          <div class="absolute w-2 h-2 rounded-full bg-primary/30 top-[60%] left-[30%]"></div>
+          <div class="absolute w-3 h-3 rounded-full bg-secondary/40 top-[35%] left-[82%]"></div>
+          <div class="absolute w-2.5 h-2.5 rounded-full bg-primary/50 top-[55%] left-[15%]"></div>
+        </div>
+        <span class="text-outline text-sm z-10">地图可视化（即将上线）</span>
+      </div>
+    </div>
   </div>
 </template>
-
-<style scoped lang="scss">
-.kol-list {
-  .card-header {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    font-weight: 600;
-  }
-
-  .pagination-wrapper {
-    display: flex;
-    justify-content: flex-end;
-    margin-top: 16px;
-  }
-
-  .text-muted {
-    color: #c0c4cc;
-  }
-}
-</style>

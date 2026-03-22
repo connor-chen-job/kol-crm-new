@@ -1,106 +1,178 @@
 <script setup lang="ts">
-import { ref, onMounted } from 'vue'
-import MetricsCard from '@/components/MetricsCard.vue'
-import { User, Promotion, Connection, Monitor } from '@element-plus/icons-vue'
+import { ref, computed, onMounted } from 'vue'
+import { useRouter } from 'vue-router'
+import { useAuthStore } from '@/stores/auth'
+import { UserRole } from '@/types/user'
+import { useI18n } from '@/i18n'
 import client from '@/api/client'
 
-const stats = ref({
+const router = useRouter()
+const authStore = useAuthStore()
+const { t } = useI18n()
+const loading = ref(false)
+
+const role = computed(() => authStore.user?.role)
+const isAdmin = computed(() => role.value === UserRole.ADMIN)
+const userName = computed(() => authStore.user?.full_name || 'User')
+
+// Stats — personalized per role
+const myStats = ref({
+  my_kols: 0,
+  pending: 0,
+  in_progress: 0,
+  completed: 0,
   total_kols: 0,
-  active_campaigns: 0,
-  pending_collaborations: 0,
   crawl_jobs: 0,
 })
 
-const recentActivities = ref<
-  { id: string; type: string; description: string; time: string }[]
->([])
+// My follow-up list
+const myFollowUps = ref<{ kol_name: string; status: string; last_update: string; kol_id: string }[]>([])
 
-const loading = ref(false)
+const statusLabel: Record<string, string> = {
+  pending: '待联系',
+  contacted: '已联系',
+  negotiating: '沟通中',
+  agreed: '已合作',
+  content_review: '内容审核',
+  published: '已发布',
+  paid: '已结算',
+  on_hold: '暂搁置',
+}
+
+const statusColor: Record<string, string> = {
+  pending: 'bg-amber-100 text-amber-700',
+  contacted: 'bg-blue-100 text-blue-700',
+  negotiating: 'bg-orange-100 text-orange-700',
+  agreed: 'bg-emerald-100 text-emerald-700',
+  content_review: 'bg-orange-100 text-orange-700',
+  published: 'bg-emerald-100 text-emerald-700',
+  paid: 'bg-emerald-100 text-emerald-700',
+  on_hold: 'bg-red-100 text-red-700',
+}
+
+const statCards = computed(() => [
+  { key: 'my_kols', labelKey: 'dash.my_kols', icon: 'group', value: myStats.value.my_kols, iconBg: 'bg-primary-fixed', iconColor: 'text-primary', link: '/kols' },
+  { key: 'pending', labelKey: 'dash.pending', icon: 'schedule', value: myStats.value.pending, iconBg: 'bg-amber-100', iconColor: 'text-amber-600', link: '/kols?status=pending' },
+  { key: 'in_progress', labelKey: 'dash.in_progress', icon: 'chat', value: myStats.value.in_progress, iconBg: 'bg-blue-100', iconColor: 'text-blue-600', link: '/kols?status=in_progress' },
+  { key: 'completed', labelKey: 'dash.completed', icon: 'check_circle', value: myStats.value.completed, iconBg: 'bg-emerald-100', iconColor: 'text-emerald-600', link: '/kols?status=completed' },
+])
+
+const adminCards = computed(() => [
+  { key: 'total_kols', labelKey: 'dash.total_kols', icon: 'public', value: myStats.value.total_kols, iconBg: 'bg-slate-100', iconColor: 'text-slate-600' },
+  { key: 'crawl_jobs', labelKey: 'dash.crawl_jobs', icon: 'bug_report', value: myStats.value.crawl_jobs, iconBg: 'bg-slate-100', iconColor: 'text-slate-600' },
+])
 
 onMounted(async () => {
   loading.value = true
   try {
     const { data } = await client.get('/dashboard/stats')
-    stats.value = data
+    myStats.value = {
+      my_kols: data.my_kols ?? data.total_kols ?? 0,
+      pending: data.pending ?? 0,
+      in_progress: data.in_progress ?? 0,
+      completed: data.completed ?? 0,
+      total_kols: data.total_kols ?? 0,
+      crawl_jobs: data.crawl_jobs ?? 0,
+    }
   } catch {
-    // Use placeholder data on error
-    stats.value = { total_kols: 0, active_campaigns: 0, pending_collaborations: 0, crawl_jobs: 0 }
+    // fallback
   }
 
   try {
-    const { data } = await client.get('/dashboard/recent-activities')
-    recentActivities.value = data
+    const { data } = await client.get('/dashboard/my-followups')
+    myFollowUps.value = data
   } catch {
-    recentActivities.value = []
+    // fallback
   }
   loading.value = false
 })
-
-function activityTypeTag(type: string) {
-  const map: Record<string, string> = {
-    kol: 'success',
-    campaign: 'primary',
-    collaboration: 'warning',
-    crawler: 'info',
-  }
-  return map[type] || 'info'
-}
 </script>
 
 <template>
-  <div class="dashboard" v-loading="loading">
-    <el-row :gutter="20" class="stats-row">
-      <el-col :xs="24" :sm="12" :lg="6">
-        <MetricsCard :icon="User" label="KOL总数" :value="stats.total_kols" :trend="12" color="#409eff" />
-      </el-col>
-      <el-col :xs="24" :sm="12" :lg="6">
-        <MetricsCard :icon="Promotion" label="进行中活动" :value="stats.active_campaigns" :trend="5" color="#67c23a" />
-      </el-col>
-      <el-col :xs="24" :sm="12" :lg="6">
-        <MetricsCard :icon="Connection" label="待处理合作" :value="stats.pending_collaborations" :trend="-3" color="#e6a23c" />
-      </el-col>
-      <el-col :xs="24" :sm="12" :lg="6">
-        <MetricsCard :icon="Monitor" label="爬虫任务" :value="stats.crawl_jobs" color="#909399" />
-      </el-col>
-    </el-row>
+  <div class="font-body" v-loading="loading">
+    <!-- Hero Header -->
+    <div class="mb-8">
+      <h1 class="font-headline text-3xl font-extrabold text-on-surface tracking-tight">
+        {{ t('dash.greeting', { name: userName }) }}
+      </h1>
+      <p class="mt-1 text-on-surface-variant text-sm">{{ t('dash.subtitle') }}</p>
+    </div>
 
-    <el-row :gutter="20" style="margin-top: 20px">
-      <el-col :span="24">
-        <el-card shadow="never">
-          <template #header>
-            <div class="card-header">
-              <span>最近活动</span>
+    <!-- Stat Cards -->
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5 mb-6">
+      <div
+        v-for="card in statCards"
+        :key="card.key"
+        @click="router.push(card.link)"
+        class="bg-surface-card rounded-xl p-5 shadow-[0_20px_40px_rgba(77,65,223,0.04)] transition hover:shadow-[0_20px_40px_rgba(77,65,223,0.08)] cursor-pointer group"
+      >
+        <div class="flex items-start justify-between mb-4">
+          <div :class="['w-10 h-10 rounded-xl flex items-center justify-center', card.iconBg]">
+            <span :class="['material-symbols-outlined text-xl', card.iconColor]">{{ card.icon }}</span>
+          </div>
+          <span class="material-symbols-outlined text-lg text-outline-variant opacity-0 group-hover:opacity-100 transition">arrow_forward</span>
+        </div>
+        <div class="text-xs text-on-surface-variant font-medium uppercase tracking-wider">{{ t(card.labelKey) }}</div>
+        <div class="text-3xl font-extrabold font-headline text-on-surface mt-1">{{ card.value }}</div>
+      </div>
+    </div>
+
+    <!-- Admin extra row -->
+    <div v-if="isAdmin" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5 mb-8">
+      <div
+        v-for="card in adminCards"
+        :key="card.key"
+        class="bg-surface-card rounded-xl p-5 shadow-[0_20px_40px_rgba(77,65,223,0.04)]"
+      >
+        <div class="flex items-start justify-between mb-4">
+          <div :class="['w-10 h-10 rounded-xl flex items-center justify-center', card.iconBg]">
+            <span :class="['material-symbols-outlined text-xl', card.iconColor]">{{ card.icon }}</span>
+          </div>
+        </div>
+        <div class="text-xs text-on-surface-variant font-medium uppercase tracking-wider">{{ t(card.labelKey) }}</div>
+        <div class="text-3xl font-extrabold font-headline text-on-surface mt-1">{{ card.value }}</div>
+      </div>
+    </div>
+
+    <!-- My Follow-ups -->
+    <div class="bg-surface-card rounded-xl shadow-[0_20px_40px_rgba(77,65,223,0.04)] overflow-hidden">
+      <div class="flex items-center justify-between px-6 py-5">
+        <h2 class="font-headline text-lg font-bold text-on-surface">{{ t('dash.my_followups') }}</h2>
+        <button
+          @click="router.push('/kols')"
+          class="text-sm text-primary font-semibold hover:text-primary-container transition cursor-pointer"
+        >
+          {{ t('dash.view_all_kols') }}
+        </button>
+      </div>
+
+      <div v-if="myFollowUps.length > 0">
+        <div
+          v-for="(item, idx) in myFollowUps"
+          :key="idx"
+          class="flex items-center justify-between px-6 py-4 hover:bg-surface-low transition cursor-pointer"
+          :class="{ 'border-t border-outline-variant/30': idx > 0 }"
+          @click="router.push(`/kols/${item.kol_id}`)"
+        >
+          <div class="flex items-center gap-3">
+            <div class="w-9 h-9 rounded-full bg-primary-fixed flex items-center justify-center">
+              <span class="text-primary font-bold text-xs">{{ item.kol_name[0] }}</span>
             </div>
-          </template>
-          <el-table :data="recentActivities" stripe style="width: 100%">
-            <el-table-column prop="type" label="类型" width="100">
-              <template #default="{ row }">
-                <el-tag :type="activityTypeTag(row.type)" size="small">{{ row.type }}</el-tag>
-              </template>
-            </el-table-column>
-            <el-table-column prop="description" label="描述" />
-            <el-table-column prop="time" label="时间" width="180" />
-          </el-table>
-          <el-empty v-if="recentActivities.length === 0 && !loading" description="暂无活动记录" />
-        </el-card>
-      </el-col>
-    </el-row>
+            <span class="text-sm font-semibold text-on-surface">{{ item.kol_name }}</span>
+          </div>
+          <div class="flex items-center gap-4">
+            <span :class="['text-xs font-medium px-2.5 py-1 rounded-full', statusColor[item.status] || 'bg-slate-100 text-slate-600']">
+              {{ t('status.' + item.status) || item.status }}
+            </span>
+            <span class="text-xs text-outline">{{ item.last_update }}</span>
+          </div>
+        </div>
+      </div>
+
+      <div v-else-if="!loading" class="px-6 py-12 text-center">
+        <span class="material-symbols-outlined text-4xl text-outline-variant mb-2">inbox</span>
+        <p class="text-sm text-outline">{{ t('dash.no_followups') }}</p>
+      </div>
+    </div>
   </div>
 </template>
-
-<style scoped lang="scss">
-.dashboard {
-  .stats-row {
-    .el-col {
-      margin-bottom: 16px;
-    }
-  }
-
-  .card-header {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    font-weight: 600;
-  }
-}
-</style>

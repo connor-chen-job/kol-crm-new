@@ -1,28 +1,30 @@
 <script setup lang="ts">
-import { computed } from 'vue'
-import { useRoute, useRouter } from 'vue-router'
+import { useRouter } from 'vue-router'
 import { useAuthStore } from '@/stores/auth'
-import { Fold, Expand, UserFilled } from '@element-plus/icons-vue'
+import { useI18n } from '@/i18n'
+import { mockUsersByEmail } from '@/mock/data'
 
-const props = defineProps<{
-  collapse: boolean
-}>()
-
-const emit = defineEmits<{
-  (e: 'toggle-collapse'): void
-}>()
-
-const route = useRoute()
 const router = useRouter()
 const authStore = useAuthStore()
+const { t, locale, toggleLocale } = useI18n()
 
-const breadcrumbs = computed(() => {
-  const matched = route.matched.filter((r) => r.meta?.title)
-  return matched.map((r) => ({
-    title: r.meta.title as string,
-    path: r.path,
-  }))
-})
+const isDemo = import.meta.env.VITE_DEMO === 'true'
+
+const demoRoles = [
+  { email: 'admin@kol-crm.com', label: 'Admin', role: 'admin' },
+  { email: 'manager@kol-crm.com', label: 'Manager', role: 'regional_manager' },
+  { email: 'bd@kol-crm.com', label: 'BD', role: 'bd_fulltime' },
+  { email: 'part@kol-crm.com', label: 'PT', role: 'bd_parttime' },
+]
+
+function switchRole(email: string) {
+  const user = mockUsersByEmail[email]
+  if (user) {
+    authStore.user = user
+    localStorage.setItem('user', JSON.stringify(user))
+    window.location.reload()
+  }
+}
 
 function handleCommand(command: string) {
   if (command === 'logout') {
@@ -34,75 +36,72 @@ function handleCommand(command: string) {
 </script>
 
 <template>
-  <el-header class="app-header">
-    <div class="header-left">
-      <el-icon class="collapse-btn" @click="emit('toggle-collapse')">
-        <Fold v-if="!props.collapse" />
-        <Expand v-else />
-      </el-icon>
-      <el-breadcrumb separator="/">
-        <el-breadcrumb-item :to="{ path: '/dashboard' }">首页</el-breadcrumb-item>
-        <el-breadcrumb-item v-for="item in breadcrumbs" :key="item.path">
-          {{ item.title }}
-        </el-breadcrumb-item>
-      </el-breadcrumb>
-    </div>
-    <div class="header-right">
-      <el-dropdown trigger="click" @command="handleCommand">
-        <span class="user-info">
-          <el-icon><UserFilled /></el-icon>
-          <span class="user-name">{{ authStore.user?.full_name || '用户' }}</span>
-          <el-icon class="el-icon--right"><arrow-down /></el-icon>
-        </span>
-        <template #dropdown>
-          <el-dropdown-menu>
-            <el-dropdown-item command="profile">个人中心</el-dropdown-item>
-            <el-dropdown-item divided command="logout">退出登录</el-dropdown-item>
-          </el-dropdown-menu>
+  <header class="sticky top-0 z-30 bg-white/80 backdrop-blur-xl shadow-[0_20px_40px_rgba(77,65,223,0.06)] font-body">
+    <div class="flex items-center justify-between h-16 px-8">
+      <!-- Left: Search -->
+      <div class="relative">
+        <span class="material-symbols-outlined absolute left-3.5 top-1/2 -translate-y-1/2 text-outline text-lg">search</span>
+        <input
+          type="text"
+          :placeholder="t('header.search')"
+          class="pl-10 pr-4 py-2.5 w-72 rounded-full bg-surface-low text-sm text-on-surface placeholder:text-outline focus:outline-none focus:ring-2 focus:ring-primary/20 transition"
+        />
+      </div>
+
+      <!-- Right -->
+      <div class="flex items-center gap-3">
+        <!-- Demo role switcher -->
+        <template v-if="isDemo">
+          <div class="flex items-center gap-0.5 bg-surface-low rounded-full p-0.5">
+            <button
+              v-for="r in demoRoles"
+              :key="r.email"
+              @click="switchRole(r.email)"
+              :class="[
+                'px-2.5 py-1 rounded-full text-[11px] font-medium transition cursor-pointer',
+                authStore.user?.role === r.role
+                  ? 'bg-primary text-white shadow-sm'
+                  : 'text-on-surface-variant hover:bg-white'
+              ]"
+            >
+              {{ r.label }}
+            </button>
+          </div>
         </template>
-      </el-dropdown>
+
+        <!-- Language toggle -->
+        <button
+          @click="toggleLocale()"
+          class="px-2.5 py-1 rounded-full bg-surface-low text-xs font-semibold text-on-surface-variant hover:bg-surface-high transition cursor-pointer"
+          :title="locale === 'zh' ? 'Switch to English' : '切换到中文'"
+        >
+          {{ locale === 'zh' ? 'EN' : '中' }}
+        </button>
+
+        <!-- Notification bell -->
+        <button class="relative p-2 rounded-full hover:bg-surface-low transition cursor-pointer">
+          <span class="material-symbols-outlined text-on-surface-variant text-xl">notifications</span>
+        </button>
+
+        <!-- User dropdown -->
+        <el-dropdown trigger="click" @command="handleCommand">
+          <div class="flex items-center gap-3 cursor-pointer">
+            <div class="text-right">
+              <div class="text-sm font-semibold text-on-surface leading-tight">{{ authStore.user?.full_name || 'User' }}</div>
+              <div class="text-xs text-outline leading-tight">{{ t('role.' + (authStore.user?.role || '')) }}</div>
+            </div>
+            <div class="w-9 h-9 rounded-full bg-primary-fixed flex items-center justify-center">
+              <span class="text-primary font-bold text-sm">{{ (authStore.user?.full_name || 'U')[0] }}</span>
+            </div>
+          </div>
+          <template #dropdown>
+            <el-dropdown-menu>
+              <el-dropdown-item command="profile">{{ t('header.profile') }}</el-dropdown-item>
+              <el-dropdown-item divided command="logout">{{ t('header.logout') }}</el-dropdown-item>
+            </el-dropdown-menu>
+          </template>
+        </el-dropdown>
+      </div>
     </div>
-  </el-header>
+  </header>
 </template>
-
-<style scoped lang="scss">
-.app-header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  background: #fff;
-  border-bottom: 1px solid #e8e8e8;
-  padding: 0 20px;
-  height: 60px;
-
-  .header-left {
-    display: flex;
-    align-items: center;
-    gap: 16px;
-
-    .collapse-btn {
-      font-size: 20px;
-      cursor: pointer;
-      color: #333;
-
-      &:hover {
-        color: #409eff;
-      }
-    }
-  }
-
-  .header-right {
-    .user-info {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      cursor: pointer;
-      color: #333;
-
-      .user-name {
-        font-size: 14px;
-      }
-    }
-  }
-}
-</style>
