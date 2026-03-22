@@ -759,8 +759,23 @@ export const mockAffiliates = [
 ]
 
 export const mockCrawlerJobs = [
-  { id: 'cj-001', platform: 'twitter', status: 'completed', params: { keyword: 'DeFi KOL', max_results: 50 }, results_count: 23, error_message: null, started_at: '2026-03-15T08:00:00Z', completed_at: '2026-03-15T08:45:00Z', created_at: '2026-03-15T07:55:00Z' },
-  { id: 'cj-002', platform: 'youtube', status: 'running', params: { keyword: 'crypto education', max_results: 30 }, results_count: 0, error_message: null, started_at: '2026-03-18T10:00:00Z', completed_at: null, created_at: '2026-03-18T09:55:00Z' },
+  // Twitter / X
+  { id: 'cj-001', platform: 'twitter', status: 'completed', params: { source: 'xhunt', group: 'all', keyword: 'Global Top 100' }, results_count: 100, error_message: null, started_at: '2026-03-22T07:00:00Z', completed_at: '2026-03-22T07:12:00Z', created_at: '2026-03-22T06:55:00Z' },
+  { id: 'cj-002', platform: 'twitter', status: 'completed', params: { source: 'xhunt', group: 'cn', keyword: 'CN Top 100' }, results_count: 100, error_message: null, started_at: '2026-03-22T07:15:00Z', completed_at: '2026-03-22T07:28:00Z', created_at: '2026-03-22T07:14:00Z' },
+  { id: 'cj-003', platform: 'twitter', status: 'completed', params: { source: 'kaito', keyword: 'Yaps score refresh' }, results_count: 198, error_message: null, started_at: '2026-03-21T02:00:00Z', completed_at: '2026-03-21T02:45:00Z', created_at: '2026-03-21T01:55:00Z' },
+  { id: 'cj-004', platform: 'twitter', status: 'completed', params: { source: 'feedspot', keyword: 'Crypto influencers' }, results_count: 86, error_message: null, started_at: '2026-03-20T10:00:00Z', completed_at: '2026-03-20T10:08:00Z', created_at: '2026-03-20T09:58:00Z' },
+  // YouTube
+  { id: 'cj-005', platform: 'youtube', status: 'completed', params: { keyword: 'Crypto education channels', max_results: 50 }, results_count: 20, error_message: null, started_at: '2026-03-21T14:00:00Z', completed_at: '2026-03-21T14:22:00Z', created_at: '2026-03-21T13:58:00Z' },
+  { id: 'cj-006', platform: 'youtube', status: 'running', params: { keyword: 'DeFi tutorial', max_results: 30, region: 'APAC' }, results_count: 8, error_message: null, started_at: '2026-03-22T09:00:00Z', completed_at: null, created_at: '2026-03-22T08:58:00Z' },
+  // Telegram
+  { id: 'cj-007', platform: 'telegram', status: 'completed', params: { keyword: 'Crypto channels', min_members: 5000 }, results_count: 12, error_message: null, started_at: '2026-03-21T16:00:00Z', completed_at: '2026-03-21T16:35:00Z', created_at: '2026-03-21T15:58:00Z' },
+  { id: 'cj-008', platform: 'telegram', status: 'completed', params: { keyword: 'DeFi alpha groups', min_members: 1000 }, results_count: 8, error_message: null, started_at: '2026-03-20T20:00:00Z', completed_at: '2026-03-20T20:18:00Z', created_at: '2026-03-20T19:58:00Z' },
+  { id: 'cj-009', platform: 'telegram', status: 'pending', params: { keyword: 'NFT communities CN', min_members: 500 }, results_count: 0, error_message: null, started_at: null, completed_at: null, created_at: '2026-03-22T10:00:00Z' },
+  // Discord
+  { id: 'cj-010', platform: 'discord', status: 'completed', params: { keyword: 'Web3 communities', min_members: 10000 }, results_count: 15, error_message: null, started_at: '2026-03-21T18:00:00Z', completed_at: '2026-03-21T18:42:00Z', created_at: '2026-03-21T17:58:00Z' },
+  { id: 'cj-011', platform: 'discord', status: 'failed', params: { keyword: 'GameFi guilds', min_members: 5000 }, results_count: 0, error_message: 'Rate limit exceeded, retry in 15min', started_at: '2026-03-22T08:00:00Z', completed_at: '2026-03-22T08:02:00Z', created_at: '2026-03-22T07:58:00Z' },
+  // Scheduled
+  { id: 'cj-012', platform: 'twitter', status: 'pending', params: { source: 'kaito', keyword: 'Daily Yaps refresh', scheduled: true }, results_count: 0, error_message: null, started_at: null, completed_at: null, created_at: '2026-03-22T11:00:00Z' },
 ]
 
 export const mockUsers = [
