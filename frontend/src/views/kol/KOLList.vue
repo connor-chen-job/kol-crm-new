@@ -96,6 +96,11 @@ const filteredKols = computed(() => {
     })
   }
 
+  // Source filter (crawler vs manual)
+  if (f.source) {
+    list = list.filter(k => k.source === f.source)
+  }
+
   // Collab status mock: treat KOLs with certain IDs as "collaborated"
   if (f.collab_status === 'yes') {
     list = list.filter((_k, i) => i % 3 === 0)  // mock: every 3rd = collaborated

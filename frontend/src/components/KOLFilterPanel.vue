@@ -3,7 +3,7 @@ import { reactive, ref } from 'vue'
 import type { KOLFilter } from '@/types/kol'
 import { useI18n } from '@/i18n'
 
-const { t } = useI18n()
+const { t, locale } = useI18n()
 
 defineProps<{
   showRegion?: boolean
@@ -24,6 +24,7 @@ const filters = reactive({
   max_followers: undefined as number | undefined,
   tags: [] as string[],
   collab_status: '',  // '', 'yes', 'no'
+  source: '',  // '', 'crawler', 'manual'
 })
 
 const regionOptions = [
@@ -62,7 +63,15 @@ const collabOptions = [
   { label: '未合作', value: 'no' },
 ]
 
-const tagOptions = ['DeFi', 'NFT', 'Trading', 'AI', 'Gaming', 'Bitcoin', 'Ethereum', 'Solana', 'BNB', 'Infrastructure', 'Analysis', 'VC', 'Crypto']
+const productTags = ['GameWin', 'BotSpace', 'Arena', 'Launchpad']
+const cryptoTags = ['DeFi', 'NFT', 'Trading', 'AI', 'Gaming', 'Bitcoin', 'Ethereum', 'Solana', 'BNB', 'Infrastructure', 'Analysis', 'VC', 'Crypto']
+const tagOptions = [...productTags, ...cryptoTags]
+
+const sourceOptions = [
+  { label: locale.value === 'zh' ? '全部来源' : 'All Sources', value: '' },
+  { label: locale.value === 'zh' ? '爬虫抓取' : 'Crawler', value: 'crawler' },
+  { label: locale.value === 'zh' ? '内部导入' : 'Manual', value: 'manual' },
+]
 
 function toggleTag(tag: string) {
   const idx = filters.tags.indexOf(tag)
@@ -86,6 +95,7 @@ function handleSearch() {
   if (filters.max_followers !== undefined) cleaned.max_followers = filters.max_followers
   if (filters.tags.length > 0) cleaned.tags = [...filters.tags]
   if (filters.collab_status) cleaned.collab_status = filters.collab_status
+  if (filters.source) cleaned.source = filters.source
   emit('filter-change', cleaned)
 }
 
@@ -97,6 +107,7 @@ function handleReset() {
   filters.max_followers = undefined
   filters.tags = []
   filters.collab_status = ''
+  filters.source = ''
   expanded.value = false
   emit('reset')
 }
@@ -172,12 +183,26 @@ function countActiveFilters(): number {
 
     <!-- Row 2: Expanded Filters -->
     <div v-if="expanded" class="bg-surface-card rounded-xl p-5 shadow-[0_20px_40px_rgba(77,65,223,0.04)] space-y-4">
-      <!-- Tags -->
+      <!-- Tags: Product -->
       <div>
-        <div class="text-xs text-outline uppercase tracking-wider font-medium mb-2">{{ t('filter.tags') }}</div>
+        <div class="text-xs text-outline uppercase tracking-wider font-medium mb-2">
+          <span class="text-primary mr-2">Product</span>{{ t('filter.tags') }}
+        </div>
+        <div class="flex flex-wrap gap-1.5 mb-2">
+          <button
+            v-for="tag in productTags" :key="'p-'+tag"
+            @click="toggleTag(tag)"
+            :class="[
+              'px-3 py-1 rounded-full text-xs font-medium transition cursor-pointer',
+              filters.tags.includes(tag)
+                ? 'bg-primary text-white'
+                : 'bg-primary-fixed/40 text-primary hover:bg-primary-fixed'
+            ]"
+          >{{ tag }}</button>
+        </div>
         <div class="flex flex-wrap gap-1.5">
           <button
-            v-for="tag in tagOptions" :key="tag"
+            v-for="tag in cryptoTags" :key="'c-'+tag"
             @click="toggleTag(tag)"
             :class="[
               'px-3 py-1 rounded-full text-xs font-medium transition cursor-pointer',
@@ -185,9 +210,7 @@ function countActiveFilters(): number {
                 ? 'bg-primary text-white'
                 : 'bg-surface-low text-on-surface-variant hover:bg-surface-high'
             ]"
-          >
-            {{ tag }}
-          </button>
+          >{{ tag }}</button>
         </div>
       </div>
 
@@ -208,6 +231,23 @@ function countActiveFilters(): number {
             >
               {{ preset.label }}
             </button>
+          </div>
+        </div>
+
+        <!-- Source -->
+        <div>
+          <div class="text-xs text-outline uppercase tracking-wider font-medium mb-2">{{ locale === 'zh' ? '数据来源' : 'Source' }}</div>
+          <div class="flex gap-1.5">
+            <button
+              v-for="opt in sourceOptions" :key="opt.value"
+              @click="filters.source = opt.value; handleSearch()"
+              :class="[
+                'px-3 py-1 rounded-full text-xs font-medium transition cursor-pointer',
+                filters.source === opt.value
+                  ? 'bg-primary text-white'
+                  : 'bg-surface-low text-on-surface-variant hover:bg-surface-high'
+              ]"
+            >{{ opt.label }}</button>
           </div>
         </div>
 

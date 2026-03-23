@@ -13,7 +13,16 @@ const loading = ref(false)
 
 const role = computed(() => authStore.user?.role)
 const isAdmin = computed(() => role.value === UserRole.ADMIN)
+const isManager = computed(() => role.value === UserRole.ADMIN || role.value === UserRole.REGIONAL_MANAGER)
 const userName = computed(() => authStore.user?.full_name || 'User')
+
+// Team data (for Manager+ roles)
+const teamMembers = ref([
+  { name: 'Ethan', role: 'BD Full-time', new_kols_today: 3, pending: 5, in_progress: 8, completed: 3 },
+  { name: 'Sophia', role: 'BD Part-time', new_kols_today: 1, pending: 2, in_progress: 3, completed: 1 },
+  { name: 'Lucas', role: 'BD Full-time', new_kols_today: 2, pending: 4, in_progress: 6, completed: 2 },
+  { name: 'Mia', role: 'BD Part-time', new_kols_today: 0, pending: 1, in_progress: 2, completed: 0 },
+])
 
 // Stats — personalized per role
 const myStats = ref({
@@ -132,6 +141,59 @@ onMounted(async () => {
         <div class="text-xs text-on-surface-variant font-medium uppercase tracking-wider">{{ t(card.labelKey) }}</div>
         <div class="text-3xl font-extrabold font-headline text-on-surface mt-1">{{ card.value }}</div>
       </div>
+    </div>
+
+    <!-- Team Overview (Manager+) -->
+    <div v-if="isManager" class="bg-surface-card rounded-xl shadow-[0_20px_40px_rgba(77,65,223,0.04)] overflow-hidden mb-6">
+      <div class="px-6 py-4">
+        <h2 class="font-headline font-bold text-on-surface">
+          {{ locale === 'zh' ? '团队看板' : 'Team Overview' }}
+        </h2>
+        <p class="text-xs text-outline mt-0.5">
+          {{ locale === 'zh' ? '今日更新 · BD/PT 人员数据' : 'Daily update · BD/PT members' }}
+        </p>
+      </div>
+      <table class="w-full">
+        <thead>
+          <tr class="text-left">
+            <th class="px-6 py-3 text-[10px] font-semibold uppercase tracking-wider text-outline">{{ locale === 'zh' ? '成员' : 'Member' }}</th>
+            <th class="px-4 py-3 text-[10px] font-semibold uppercase tracking-wider text-outline">{{ locale === 'zh' ? '角色' : 'Role' }}</th>
+            <th class="px-4 py-3 text-[10px] font-semibold uppercase tracking-wider text-outline text-center">{{ locale === 'zh' ? '今日新增' : 'New Today' }}</th>
+            <th class="px-4 py-3 text-[10px] font-semibold uppercase tracking-wider text-outline text-center">{{ locale === 'zh' ? '待联系' : 'Pending' }}</th>
+            <th class="px-4 py-3 text-[10px] font-semibold uppercase tracking-wider text-outline text-center">{{ locale === 'zh' ? '跟进中' : 'In Progress' }}</th>
+            <th class="px-4 py-3 text-[10px] font-semibold uppercase tracking-wider text-outline text-center">{{ locale === 'zh' ? '已完成' : 'Done' }}</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr v-for="m in teamMembers" :key="m.name" class="hover:bg-surface-low transition">
+            <td class="px-6 py-3">
+              <div class="flex items-center gap-2">
+                <div class="w-7 h-7 rounded-full bg-primary-fixed flex items-center justify-center">
+                  <span class="text-primary font-bold text-[10px]">{{ m.name[0] }}</span>
+                </div>
+                <span class="text-sm font-medium text-on-surface">{{ m.name }}</span>
+              </div>
+            </td>
+            <td class="px-4 py-3">
+              <span class="text-xs text-on-surface-variant">{{ m.role }}</span>
+            </td>
+            <td class="px-4 py-3 text-center">
+              <span :class="['text-sm font-bold', m.new_kols_today > 0 ? 'text-primary' : 'text-outline']">
+                {{ m.new_kols_today > 0 ? '+' + m.new_kols_today : '0' }}
+              </span>
+            </td>
+            <td class="px-4 py-3 text-center">
+              <span class="text-sm font-medium text-amber-600">{{ m.pending }}</span>
+            </td>
+            <td class="px-4 py-3 text-center">
+              <span class="text-sm font-medium text-blue-600">{{ m.in_progress }}</span>
+            </td>
+            <td class="px-4 py-3 text-center">
+              <span class="text-sm font-medium text-emerald-600">{{ m.completed }}</span>
+            </td>
+          </tr>
+        </tbody>
+      </table>
     </div>
 
     <!-- My Follow-ups -->
