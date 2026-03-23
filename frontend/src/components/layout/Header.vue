@@ -22,7 +22,9 @@ function switchRole(email: string) {
   if (user) {
     authStore.user = user
     localStorage.setItem('user', JSON.stringify(user))
-    window.location.reload()
+    // Navigate to current path to re-render without full page reload
+    const current = router.currentRoute.value.fullPath
+    router.replace('/').then(() => router.replace(current))
   }
 }
 

@@ -1,0 +1,67 @@
+[
+  {
+    "handle": "VitalikButerin",
+    "name": "Vitalik Buterin",
+    "tags": [
+      "Ethereum",
+      "DeFi",
+      "Infrastructure"
+    ],
+    "region": "US",
+    "url": "https://x.com/VitalikButerin",
+    "yaps": null,
+    "fetched_at": "2026-03-22T10:02:44.086535+00:00"
+  },
+  {
+    "handle": "caborek",
+    "name": "CZ Binance",
+    "tags": [
+      "Exchange",
+      "BNB",
+      "Trading"
+    ],
+    "region": "APAC",
+    "url": "https://x.com/caborek",
+    "yaps": null,
+    "fetched_at": "2026-03-22T10:02:47.799461+00:00"
+  },
+  {
+    "handle": "balaborek",
+    "name": "Balaji Srinivasan",
+    "tags": [
+      "Bitcoin",
+      "Macro",
+      "AI"
+    ],
+    "region": "US",
+    "url": "https://x.com/balaborek",
+    "yaps": null,
+    "fetched_at": "2026-03-22T10:02:51.513581+00:00"
+  },
+  {
+    "handle": "aaborekeychain",
+    "name": "Arthur Hayes",
+    "tags": [
+      "DeFi",
+      "Trading",
+      "Macro"
+    ],
+    "region": "APAC",
+    "url": "https://x.com/aaborekeychain",
+    "yaps": null,
+    "fetched_at": "2026-03-22T10:02:55.303554+00:00"
+  },
+  {
+    "handle": "coaborek",
+    "name": "Cobie",
+    "tags": [
+      "Trading",
+      "DeFi",
+      "Alpha"
+    ],
+    "region": "EU",
+    "url": "https://x.com/coaborek",
+    "yaps": null,
+    "fetched_at": "2026-03-22T10:02:59.019303+00:00"
+  }
+]

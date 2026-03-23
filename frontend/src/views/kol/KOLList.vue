@@ -9,7 +9,7 @@ import { UserRole } from '@/types/user'
 import { ElMessage, ElMessageBox } from 'element-plus'
 import { useI18n } from '@/i18n'
 
-const { t } = useI18n()
+const { t, locale } = useI18n()
 const router = useRouter()
 const route = useRoute()
 const kolStore = useKOLStore()
@@ -127,21 +127,21 @@ function handleEdit(id: string) {
 }
 
 async function handleDelete(id: string) {
-  await ElMessageBox.confirm('确认删除该KOL？', '提示', { type: 'warning' })
+  await ElMessageBox.confirm('Delete this KOL?', '提示', { type: 'warning' })
   try {
     await kolStore.deleteKOL(id)
-    ElMessage.success('删除成功')
+    ElMessage.success('Deleted')
   } catch {
-    ElMessage.error('删除失败')
+    ElMessage.error('Delete failed')
   }
 }
 
 async function handleExport() {
   try {
     await kolStore.exportKOLs()
-    ElMessage.success('导出成功')
+    ElMessage.success('Exported')
   } catch {
-    ElMessage.error('导出失败')
+    ElMessage.error('Export failed')
   }
 }
 
@@ -297,8 +297,8 @@ function goPage(p: number) {
               <!-- 7d Data -->
               <td class="px-4 py-4">
                 <div class="text-xs text-on-surface-variant space-y-0.5">
-                  <div>浏览 {{ formatNumber(primaryPlatform(kol)?.avg_views_7d ?? null) }}</div>
-                  <div>点赞 {{ formatNumber(primaryPlatform(kol)?.avg_likes_7d ?? null) }}</div>
+                  <div>{{ locale === 'zh' ? '浏览' : 'Views' }} {{ formatNumber(primaryPlatform(kol)?.avg_views_7d ?? null) }}</div>
+                  <div>{{ locale === 'zh' ? '点赞' : 'Likes' }} {{ formatNumber(primaryPlatform(kol)?.avg_likes_7d ?? null) }}</div>
                 </div>
               </td>
 
@@ -334,7 +334,7 @@ function goPage(p: number) {
                   <button
                     @click="handleView(kol.id)"
                     class="p-1.5 rounded-lg hover:bg-surface-low transition cursor-pointer"
-                    title="查看"
+                    :title="locale === 'zh' ? '查看' : 'View'"
                   >
                     <span class="material-symbols-outlined text-lg text-on-surface-variant">visibility</span>
                   </button>
@@ -342,7 +342,7 @@ function goPage(p: number) {
                     v-if="canEdit"
                     @click="handleEdit(kol.id)"
                     class="p-1.5 rounded-lg hover:bg-surface-low transition cursor-pointer"
-                    title="编辑"
+                    :title="locale === 'zh' ? '编辑' : 'Edit'"
                   >
                     <span class="material-symbols-outlined text-lg text-on-surface-variant">edit</span>
                   </button>
@@ -350,7 +350,7 @@ function goPage(p: number) {
                     v-if="canDelete"
                     @click="handleDelete(kol.id)"
                     class="p-1.5 rounded-lg hover:bg-red-50 transition cursor-pointer"
-                    title="删除"
+                    :title="locale === 'zh' ? '删除' : 'Delete'"
                   >
                     <span class="material-symbols-outlined text-lg text-error">delete</span>
                   </button>

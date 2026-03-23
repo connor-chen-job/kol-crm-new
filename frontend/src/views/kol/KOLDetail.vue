@@ -6,7 +6,7 @@ import { useAuthStore } from '@/stores/auth'
 import { UserRole } from '@/types/user'
 import { useI18n } from '@/i18n'
 
-const { t } = useI18n()
+const { t, locale } = useI18n()
 const route = useRoute()
 const router = useRouter()
 const kolStore = useKOLStore()
@@ -318,7 +318,7 @@ const tabs = computed(() => [
         </div>
         <div class="bg-surface-low rounded-xl p-6 text-center">
           <span class="material-symbols-outlined text-3xl text-outline-variant">analytics</span>
-          <p class="text-sm text-outline mt-2">更详细的受众洞察即将上线（接入 YouTube / Telegram 数据后）</p>
+          <p class="text-sm text-outline mt-2">{{ locale === 'zh' ? '更详细的受众洞察即将上线' : 'More audience insights coming soon' }}</p>
         </div>
       </div>
 
@@ -327,7 +327,7 @@ const tabs = computed(() => [
         <div class="bg-surface-card rounded-xl shadow-[0_20px_40px_rgba(77,65,223,0.04)] overflow-hidden">
           <div class="px-6 py-4 flex items-center justify-between">
             <h3 class="font-headline font-bold text-on-surface">{{ t('detail.recent_content') }}</h3>
-            <span class="text-xs text-outline">数据来源: Twitter</span>
+            <span class="text-xs text-outline">Source: Twitter</span>
           </div>
           <div v-for="(post, idx) in recentPosts" :key="idx"
             :class="['px-6 py-4 hover:bg-surface-low transition', { 'border-t border-outline-variant/20': idx > 0 }]"
@@ -361,13 +361,13 @@ const tabs = computed(() => [
             <input
               v-model="newCampaignName"
               type="text"
-              placeholder="活动名称（如：Q2 DeFi 推广）"
+              :placeholder="locale === 'zh' ? '活动名称（如：Q2 DeFi 推广）' : 'Campaign name (e.g. Q2 DeFi Push)'"
               class="flex-1 px-3 py-2.5 rounded-lg bg-surface-low text-sm text-on-surface placeholder:text-outline border-none focus:outline-none focus:ring-2 focus:ring-primary/20"
             />
             <input
               v-model="newCampaignUrl"
               type="text"
-              placeholder="推文链接（https://x.com/...）"
+              :placeholder="locale === 'zh' ? '推文链接' : 'Post URL (https://x.com/...)'"
               class="flex-[2] px-3 py-2.5 rounded-lg bg-surface-low text-sm text-on-surface placeholder:text-outline border-none focus:outline-none focus:ring-2 focus:ring-primary/20"
               @keyup.enter="addCampaignPost"
             />
@@ -428,7 +428,7 @@ const tabs = computed(() => [
           <div v-else class="px-6 py-12 text-center">
             <span class="material-symbols-outlined text-3xl text-outline-variant">link_off</span>
             <p class="text-sm text-outline mt-2">{{ t('detail.campaign_empty') }}</p>
-            <p v-if="canEdit" class="text-xs text-outline-variant mt-1">在上方录入合作后发布的推文链接</p>
+            <p v-if="canEdit" class="text-xs text-outline-variant mt-1">{{ locale === 'zh' ? '在上方录入合作后发布的推文链接' : 'Add campaign post URLs above' }}</p>
           </div>
         </div>
       </div>
@@ -494,10 +494,10 @@ const tabs = computed(() => [
           <div class="bg-surface-card rounded-xl p-5 shadow-[0_20px_40px_rgba(77,65,223,0.04)]">
             <h3 class="font-headline text-sm font-bold text-on-surface mb-3">{{ t('detail.basic_info') }}</h3>
             <div class="space-y-2 text-sm">
-              <div class="flex justify-between"><span class="text-outline">联系人</span><span class="text-on-surface">{{ kol.contact_person || '-' }}</span></div>
-              <div class="flex justify-between"><span class="text-outline">区域</span><span class="text-on-surface">{{ kol.region_id || '-' }}</span></div>
-              <div class="flex justify-between"><span class="text-outline">来源</span><span class="text-on-surface">{{ kol.source }}</span></div>
-              <div class="flex justify-between"><span class="text-outline">录入时间</span><span class="text-on-surface">{{ fmtDate(kol.created_at) }}</span></div>
+              <div class="flex justify-between"><span class="text-outline">{{ locale === 'zh' ? '联系人' : 'Contact' }}</span><span class="text-on-surface">{{ kol.contact_person || '-' }}</span></div>
+              <div class="flex justify-between"><span class="text-outline">{{ locale === 'zh' ? '区域' : 'Region' }}</span><span class="text-on-surface">{{ kol.region_id || '-' }}</span></div>
+              <div class="flex justify-between"><span class="text-outline">{{ locale === 'zh' ? '来源' : 'Source' }}</span><span class="text-on-surface">{{ kol.source }}</span></div>
+              <div class="flex justify-between"><span class="text-outline">{{ locale === 'zh' ? '录入时间' : 'Created' }}</span><span class="text-on-surface">{{ fmtDate(kol.created_at) }}</span></div>
             </div>
           </div>
           <div class="bg-surface-card rounded-xl p-5 shadow-[0_20px_40px_rgba(77,65,223,0.04)]">

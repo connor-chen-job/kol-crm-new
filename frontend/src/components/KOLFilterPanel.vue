@@ -156,7 +156,7 @@ function countActiveFilters(): number {
         ]"
       >
         <span class="material-symbols-outlined text-lg">tune</span>
-        筛选
+        {{ t('filter.btn_filter') }}
         <span v-if="countActiveFilters() > 0" class="ml-0.5 w-5 h-5 rounded-full bg-white/20 text-xs flex items-center justify-center">
           {{ countActiveFilters() }}
         </span>

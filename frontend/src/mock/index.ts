@@ -26,8 +26,20 @@ const routes: { method: string; pattern: RegExp; handler: RouteHandler }[] = [
   }},
   { method: 'post', pattern: /\/auth\/refresh$/, handler: () => mockToken },
   { method: 'get', pattern: /\/auth\/me$/, handler: () => currentDemoUser },
-  { method: 'get', pattern: /\/dashboard\/stats$/, handler: () => mockDashboardStats },
-  { method: 'get', pattern: /\/dashboard\/my-followups$/, handler: () => mockMyFollowUps },
+  { method: 'get', pattern: /\/dashboard\/stats$/, handler: () => {
+    const role = currentDemoUser?.role || 'admin'
+    if (role === 'admin') return { my_kols: mockKOLs.length, pending: 18, in_progress: 25, completed: 10, total_kols: mockKOLs.length, crawl_jobs: 12 }
+    if (role === 'regional_manager') return { my_kols: 45, pending: 8, in_progress: 12, completed: 5, total_kols: mockKOLs.length, crawl_jobs: 0 }
+    if (role === 'bd_fulltime') return { my_kols: 18, pending: 5, in_progress: 8, completed: 3, total_kols: 0, crawl_jobs: 0 }
+    return { my_kols: 6, pending: 2, in_progress: 3, completed: 1, total_kols: 0, crawl_jobs: 0 }
+  }},
+  { method: 'get', pattern: /\/dashboard\/my-followups$/, handler: () => {
+    const role = currentDemoUser?.role || 'admin'
+    if (role === 'admin') return mockMyFollowUps
+    if (role === 'regional_manager') return mockMyFollowUps.slice(0, 5)
+    if (role === 'bd_fulltime') return mockMyFollowUps.slice(0, 3)
+    return mockMyFollowUps.slice(0, 2)
+  }},
   { method: 'get', pattern: /\/kols$/, handler: () => ({ items: mockKOLs, total: mockKOLs.length, page: 1, page_size: 100 }) },
   { method: 'get', pattern: /\/kols\/([^/]+)$/, handler: (url) => { const id = url.match(/\/kols\/([^/]+)$/)?.[1]; return mockKOLs.find(k => k.id === id) || mockKOLs[0] } },
   { method: 'post', pattern: /\/kols$/, handler: () => mockKOLs[0] },

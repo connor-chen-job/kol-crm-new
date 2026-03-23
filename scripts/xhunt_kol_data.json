@@ -1,0 +1,14 @@
+{
+  "dom_kols": [],
+  "api_responses": [
+    {
+      "url": "https://kol.xhunt.ai/api/auth/session",
+      "data": {}
+    },
+    {
+      "url": "https://kol.xhunt.ai/api/auth/session",
+      "data": {}
+    }
+  ],
+  "body_text_preview": "Application error: a client-side exception has occurred while loading kol.xhunt.ai (see the browser console for more information)."
+}
