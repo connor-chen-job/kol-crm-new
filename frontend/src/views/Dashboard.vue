@@ -18,14 +18,14 @@ const userName = computed(() => authStore.user?.full_name || 'User')
 
 // Team data (for Manager+ roles) — with region
 const teamMembers = ref([
-  { name: 'Ethan', role: 'BD Full-time', region: 'CN', new_kols_today: 3, pending: 5, in_progress: 8, completed: 3 },
-  { name: 'Sophia', role: 'BD Part-time', region: 'CN', new_kols_today: 1, pending: 2, in_progress: 3, completed: 1 },
-  { name: 'Lucas', role: 'BD Full-time', region: 'APAC', new_kols_today: 2, pending: 4, in_progress: 6, completed: 2 },
-  { name: 'Mia', role: 'BD Part-time', region: 'APAC', new_kols_today: 0, pending: 1, in_progress: 2, completed: 0 },
-  { name: 'Alex', role: 'BD Full-time', region: 'US', new_kols_today: 4, pending: 6, in_progress: 10, completed: 5 },
-  { name: 'Olivia', role: 'BD Part-time', region: 'US', new_kols_today: 1, pending: 3, in_progress: 4, completed: 2 },
-  { name: 'Jan', role: 'BD Full-time', region: 'EU', new_kols_today: 2, pending: 3, in_progress: 5, completed: 3 },
-  { name: 'Yuki', role: 'BD Full-time', region: 'JP', new_kols_today: 1, pending: 2, in_progress: 3, completed: 1 },
+  { name: 'Ethan', role: 'BD', region: 'CN', new_kols_today: 3, pending: 5, in_progress: 8, completed: 3 },
+  { name: 'Sophia', role: 'BD', region: 'CN', new_kols_today: 1, pending: 2, in_progress: 3, completed: 1 },
+  { name: 'Lucas', role: 'BD', region: 'APAC', new_kols_today: 2, pending: 4, in_progress: 6, completed: 2 },
+  { name: 'Mia', role: 'BD', region: 'APAC', new_kols_today: 0, pending: 1, in_progress: 2, completed: 0 },
+  { name: 'Alex', role: 'BD', region: 'US', new_kols_today: 4, pending: 6, in_progress: 10, completed: 5 },
+  { name: 'Olivia', role: 'BD', region: 'US', new_kols_today: 1, pending: 3, in_progress: 4, completed: 2 },
+  { name: 'Jan', role: 'BD', region: 'EU', new_kols_today: 2, pending: 3, in_progress: 5, completed: 3 },
+  { name: 'Yuki', role: 'BD', region: 'JP', new_kols_today: 1, pending: 2, in_progress: 3, completed: 1 },
 ])
 
 // Region summary (Admin sees all, Manager sees own)
