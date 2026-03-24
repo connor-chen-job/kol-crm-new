@@ -143,6 +143,30 @@ onMounted(async () => {
       </div>
     </div>
 
+    <!-- Region Summary (Manager+) -->
+    <div v-if="isManager" class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-6">
+      <div class="bg-surface-card rounded-xl p-5 shadow-[0_20px_40px_rgba(77,65,223,0.04)]">
+        <div class="text-xs text-outline uppercase tracking-wider font-medium">{{ locale === 'zh' ? '今日区域新增' : 'Region New Today' }}</div>
+        <div class="text-3xl font-extrabold font-headline text-primary mt-1">+6</div>
+        <div class="text-xs text-on-surface-variant mt-1">{{ authStore.user?.region_id || 'All' }} region</div>
+      </div>
+      <div class="bg-surface-card rounded-xl p-5 shadow-[0_20px_40px_rgba(77,65,223,0.04)]">
+        <div class="text-xs text-outline uppercase tracking-wider font-medium">{{ locale === 'zh' ? '区域KOL总数' : 'Region Total KOLs' }}</div>
+        <div class="text-3xl font-extrabold font-headline text-on-surface mt-1">{{ isAdmin ? 232 : 45 }}</div>
+        <div class="text-xs text-emerald-600 mt-1">{{ locale === 'zh' ? '较昨日' : 'vs yesterday' }} +2.7%</div>
+      </div>
+      <div class="bg-surface-card rounded-xl p-5 shadow-[0_20px_40px_rgba(77,65,223,0.04)]">
+        <div class="text-xs text-outline uppercase tracking-wider font-medium">{{ locale === 'zh' ? '区域待联系' : 'Region Pending' }}</div>
+        <div class="text-3xl font-extrabold font-headline text-amber-600 mt-1">12</div>
+        <div class="text-xs text-on-surface-variant mt-1">{{ locale === 'zh' ? '需尽快处理' : 'Needs attention' }}</div>
+      </div>
+      <div class="bg-surface-card rounded-xl p-5 shadow-[0_20px_40px_rgba(77,65,223,0.04)]">
+        <div class="text-xs text-outline uppercase tracking-wider font-medium">{{ locale === 'zh' ? '本周完成' : 'Completed This Week' }}</div>
+        <div class="text-3xl font-extrabold font-headline text-emerald-600 mt-1">8</div>
+        <div class="text-xs text-on-surface-variant mt-1">{{ locale === 'zh' ? '目标 15' : 'Target 15' }}</div>
+      </div>
+    </div>
+
     <!-- Team Overview (Manager+) -->
     <div v-if="isManager" class="bg-surface-card rounded-xl shadow-[0_20px_40px_rgba(77,65,223,0.04)] overflow-hidden mb-6">
       <div class="px-6 py-4">
