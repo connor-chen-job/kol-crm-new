@@ -127,8 +127,8 @@ function countActiveFilters(): number {
 <template>
   <div class="mb-5 font-body">
     <!-- Row 1: Search + Quick Actions -->
-    <div class="flex items-center gap-3 mb-3">
-      <div class="relative flex-1 max-w-md">
+    <div class="flex flex-col md:flex-row items-stretch md:items-center gap-3 mb-3">
+      <div class="relative flex-1 md:max-w-md">
         <span class="material-symbols-outlined absolute left-3.5 top-1/2 -translate-y-1/2 text-outline text-lg">search</span>
         <input
           v-model="filters.keyword"
@@ -139,46 +139,48 @@ function countActiveFilters(): number {
         />
       </div>
 
-      <!-- Region (always show, not just admin) -->
-      <select
-        v-if="showRegion"
-        v-model="filters.region_id"
-        @change="handleSearch"
-        class="px-3 py-2.5 rounded-xl bg-surface-low text-sm text-on-surface border-none focus:outline-none focus:ring-2 focus:ring-primary/20 transition appearance-none cursor-pointer"
-      >
-        <option v-for="opt in regionOptions" :key="opt.value" :value="opt.value">{{ opt.label }}</option>
-      </select>
+      <div class="flex items-center gap-3 flex-wrap">
+        <!-- Region (always show, not just admin) -->
+        <select
+          v-if="showRegion"
+          v-model="filters.region_id"
+          @change="handleSearch"
+          class="px-3 py-2.5 rounded-xl bg-surface-low text-sm text-on-surface border-none focus:outline-none focus:ring-2 focus:ring-primary/20 transition appearance-none cursor-pointer min-h-[44px]"
+        >
+          <option v-for="opt in regionOptions" :key="opt.value" :value="opt.value">{{ opt.label }}</option>
+        </select>
 
-      <!-- Platform -->
-      <select
-        v-model="filters.platform"
-        @change="handleSearch"
-        class="px-3 py-2.5 rounded-xl bg-surface-low text-sm text-on-surface border-none focus:outline-none focus:ring-2 focus:ring-primary/20 transition appearance-none cursor-pointer"
-      >
-        <option v-for="opt in platformOptions" :key="opt.value" :value="opt.value">{{ opt.label }}</option>
-      </select>
+        <!-- Platform -->
+        <select
+          v-model="filters.platform"
+          @change="handleSearch"
+          class="px-3 py-2.5 rounded-xl bg-surface-low text-sm text-on-surface border-none focus:outline-none focus:ring-2 focus:ring-primary/20 transition appearance-none cursor-pointer min-h-[44px]"
+        >
+          <option v-for="opt in platformOptions" :key="opt.value" :value="opt.value">{{ opt.label }}</option>
+        </select>
 
-      <!-- Toggle more filters -->
-      <button
-        @click="expanded = !expanded"
-        :class="[
-          'flex items-center gap-1.5 px-4 py-2.5 rounded-xl text-sm font-medium transition cursor-pointer',
-          expanded ? 'bg-primary text-white' : 'bg-surface-low text-on-surface-variant hover:bg-surface-high'
-        ]"
-      >
-        <span class="material-symbols-outlined text-lg">tune</span>
-        {{ t('filter.btn_filter') }}
-        <span v-if="countActiveFilters() > 0" class="ml-0.5 w-5 h-5 rounded-full bg-white/20 text-xs flex items-center justify-center">
-          {{ countActiveFilters() }}
-        </span>
-      </button>
+        <!-- Toggle more filters -->
+        <button
+          @click="expanded = !expanded"
+          :class="[
+            'flex items-center gap-1.5 px-4 py-2.5 rounded-xl text-sm font-medium transition cursor-pointer min-h-[44px]',
+            expanded ? 'bg-primary text-white' : 'bg-surface-low text-on-surface-variant hover:bg-surface-high'
+          ]"
+        >
+          <span class="material-symbols-outlined text-lg">tune</span>
+          {{ t('filter.btn_filter') }}
+          <span v-if="countActiveFilters() > 0" class="ml-0.5 w-5 h-5 rounded-full bg-white/20 text-xs flex items-center justify-center">
+            {{ countActiveFilters() }}
+          </span>
+        </button>
 
-      <button
-        @click="handleSearch"
-        class="px-5 py-2.5 rounded-xl bg-primary text-white text-sm font-semibold hover:bg-primary-container transition cursor-pointer"
-      >
-        搜索
-      </button>
+        <button
+          @click="handleSearch"
+          class="px-5 py-2.5 rounded-xl bg-primary text-white text-sm font-semibold hover:bg-primary-container transition cursor-pointer min-h-[44px]"
+        >
+          搜索
+        </button>
+      </div>
     </div>
 
     <!-- Row 2: Expanded Filters -->
@@ -214,7 +216,7 @@ function countActiveFilters(): number {
         </div>
       </div>
 
-      <div class="flex flex-wrap gap-6">
+      <div class="flex flex-col md:flex-row flex-wrap gap-4 md:gap-6">
         <!-- Follower Range -->
         <div>
           <div class="text-xs text-outline uppercase tracking-wider font-medium mb-2">{{ t('filter.followers') }}</div>

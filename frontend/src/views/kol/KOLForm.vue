@@ -182,13 +182,13 @@ async function handleSubmit() {
     <el-form ref="formRef" :model="form" :rules="rules" label-position="top" class="max-w-3xl mx-auto space-y-5">
 
       <!-- Basic Info -->
-      <div class="bg-surface-card rounded-xl p-6 shadow-[0_20px_40px_rgba(77,65,223,0.04)]">
+      <div class="bg-surface-card rounded-xl p-4 md:p-6 shadow-[0_20px_40px_rgba(77,65,223,0.04)]">
         <h3 class="font-headline font-bold text-on-surface mb-4">{{ locale === 'zh' ? '基本信息' : 'Basic Info' }}</h3>
-        <div class="grid grid-cols-2 gap-4">
-          <el-form-item :label="locale === 'zh' ? 'KOL 名称' : 'KOL Name'" prop="name" class="col-span-2 md:col-span-1">
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <el-form-item :label="locale === 'zh' ? 'KOL 名称' : 'KOL Name'" prop="name">
             <el-input v-model="form.name" placeholder="e.g. CryptoAlpha" />
           </el-form-item>
-          <el-form-item :label="locale === 'zh' ? '联系人' : 'Contact Person'" class="col-span-2 md:col-span-1">
+          <el-form-item :label="locale === 'zh' ? 'BD 联系人' : 'BD Contact'">
             <el-input v-model="form.contact_person" placeholder="e.g. Alex Chen" />
           </el-form-item>
         </div>
@@ -204,14 +204,11 @@ async function handleSubmit() {
           </div>
         </div>
 
-        <div class="grid grid-cols-2 gap-4 mt-4">
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mt-4">
           <el-form-item :label="locale === 'zh' ? '区域' : 'Region'">
             <el-select v-model="form.region_id" :placeholder="locale === 'zh' ? '选择区域' : 'Select region'" clearable class="w-full">
               <el-option v-for="r in regionOptions" :key="r.value" :label="r.label" :value="r.value" />
             </el-select>
-          </el-form-item>
-          <el-form-item label="Referral Code">
-            <el-input v-model="form.referral_code" placeholder="e.g. REF-GAMEWIN-001" />
           </el-form-item>
         </div>
 
@@ -226,7 +223,7 @@ async function handleSubmit() {
               v-for="tag in productTags" :key="'p-'+tag"
               @click="toggleTag(tag)"
               :class="[
-                'px-2.5 py-1 rounded-full text-xs font-medium transition cursor-pointer mr-1.5 mb-1',
+                'px-2.5 py-1 rounded-full text-xs font-medium transition cursor-pointer mr-1.5 mb-1 min-h-[36px]',
                 form.tags.includes(tag)
                   ? 'bg-primary text-white'
                   : 'bg-primary-fixed/40 text-primary hover:bg-primary-fixed'
@@ -239,7 +236,7 @@ async function handleSubmit() {
               v-for="tag in cryptoTags" :key="'c-'+tag"
               @click="toggleTag(tag)"
               :class="[
-                'px-2.5 py-1 rounded-full text-xs font-medium transition cursor-pointer mr-1.5 mb-1',
+                'px-2.5 py-1 rounded-full text-xs font-medium transition cursor-pointer mr-1.5 mb-1 min-h-[36px]',
                 form.tags.includes(tag)
                   ? 'bg-primary text-white'
                   : 'bg-surface-low text-on-surface-variant hover:bg-surface-high'
@@ -257,54 +254,22 @@ async function handleSubmit() {
         </el-form-item>
       </div>
 
-      <!-- Contact Info -->
-      <div class="bg-surface-card rounded-xl p-6 shadow-[0_20px_40px_rgba(77,65,223,0.04)]">
-        <div class="flex items-center justify-between mb-4">
-          <h3 class="font-headline font-bold text-on-surface">{{ locale === 'zh' ? '联系信息' : 'Contact Info' }}</h3>
-          <button @click="addContactEntry" class="flex items-center gap-1 text-xs text-primary font-medium cursor-pointer">
-            <span class="material-symbols-outlined text-sm">add</span> Add
-          </button>
-        </div>
-        <div v-for="(entry, i) in contactEntries" :key="i" class="flex items-center gap-2 mb-2">
-          <input v-model="entry.key" placeholder="Type (email, telegram...)" class="px-3 py-2 rounded-lg bg-surface-low text-sm flex-1 border-none focus:outline-none focus:ring-2 focus:ring-primary/20" />
-          <input v-model="entry.value" placeholder="Value" class="px-3 py-2 rounded-lg bg-surface-low text-sm flex-[2] border-none focus:outline-none focus:ring-2 focus:ring-primary/20" />
-          <button @click="removeContactEntry(i)" class="p-1 cursor-pointer"><span class="material-symbols-outlined text-error text-lg">close</span></button>
-        </div>
-        <p v-if="!contactEntries.length" class="text-xs text-outline">Click Add to enter contact details</p>
-      </div>
-
-      <!-- Pricing -->
-      <div class="bg-surface-card rounded-xl p-6 shadow-[0_20px_40px_rgba(77,65,223,0.04)]">
-        <div class="flex items-center justify-between mb-4">
-          <h3 class="font-headline font-bold text-on-surface">{{ locale === 'zh' ? '报价信息' : 'Pricing' }}</h3>
-          <button @click="addPricingEntry" class="flex items-center gap-1 text-xs text-primary font-medium cursor-pointer">
-            <span class="material-symbols-outlined text-sm">add</span> Add
-          </button>
-        </div>
-        <div v-for="(entry, i) in pricingEntries" :key="i" class="flex items-center gap-2 mb-2">
-          <input v-model="entry.key" placeholder="Item (tweet, video...)" class="px-3 py-2 rounded-lg bg-surface-low text-sm flex-1 border-none focus:outline-none focus:ring-2 focus:ring-primary/20" />
-          <input v-model="entry.value" placeholder="Price ($)" class="px-3 py-2 rounded-lg bg-surface-low text-sm flex-1 border-none focus:outline-none focus:ring-2 focus:ring-primary/20" />
-          <button @click="removePricingEntry(i)" class="p-1 cursor-pointer"><span class="material-symbols-outlined text-error text-lg">close</span></button>
-        </div>
-        <p v-if="!pricingEntries.length" class="text-xs text-outline">Click Add to enter pricing</p>
-      </div>
-
       <!-- Platforms (new KOL only) -->
-      <div v-if="!isEdit" class="bg-surface-card rounded-xl p-6 shadow-[0_20px_40px_rgba(77,65,223,0.04)]">
+      <div v-if="!isEdit" class="bg-surface-card rounded-xl p-4 md:p-6 shadow-[0_20px_40px_rgba(77,65,223,0.04)]">
         <div class="flex items-center justify-between mb-4">
           <h3 class="font-headline font-bold text-on-surface">{{ locale === 'zh' ? '平台账号' : 'Social Platforms' }}</h3>
-          <button @click="addPlatformEntry" class="flex items-center gap-1 text-xs text-primary font-medium cursor-pointer">
+          <button @click="addPlatformEntry" class="flex items-center gap-1 text-xs text-primary font-medium cursor-pointer min-h-[44px]">
             <span class="material-symbols-outlined text-sm">add</span> Add
           </button>
         </div>
-        <div v-for="(entry, i) in platformEntries" :key="i" class="flex items-center gap-2 mb-2">
-          <select v-model="entry.platform" class="px-3 py-2 rounded-lg bg-surface-low text-sm w-32 border-none focus:outline-none focus:ring-2 focus:ring-primary/20">
+        <div v-for="(entry, i) in platformEntries" :key="i" class="flex flex-col md:flex-row items-stretch md:items-center gap-2 mb-3">
+          <select v-model="entry.platform" class="px-3 py-2.5 rounded-lg bg-surface-low text-sm md:w-32 border-none focus:outline-none focus:ring-2 focus:ring-primary/20 min-h-[44px]">
             <option value="">Platform</option>
             <option v-for="p in platformOptions" :key="p" :value="p.toLowerCase()">{{ p }}</option>
           </select>
-          <input v-model="entry.handle" placeholder="Handle" class="px-3 py-2 rounded-lg bg-surface-low text-sm flex-1 border-none focus:outline-none focus:ring-2 focus:ring-primary/20" />
-          <input v-model="entry.url" placeholder="Profile URL" class="px-3 py-2 rounded-lg bg-surface-low text-sm flex-[2] border-none focus:outline-none focus:ring-2 focus:ring-primary/20" />
-          <button @click="removePlatformEntry(i)" class="p-1 cursor-pointer"><span class="material-symbols-outlined text-error text-lg">close</span></button>
+          <input v-model="entry.handle" placeholder="Handle" class="px-3 py-2.5 rounded-lg bg-surface-low text-sm flex-1 border-none focus:outline-none focus:ring-2 focus:ring-primary/20 min-h-[44px]" />
+          <input v-model="entry.url" placeholder="Profile URL" class="px-3 py-2.5 rounded-lg bg-surface-low text-sm flex-1 md:flex-[2] border-none focus:outline-none focus:ring-2 focus:ring-primary/20 min-h-[44px]" />
+          <button @click="removePlatformEntry(i)" class="p-2 cursor-pointer self-end md:self-auto min-h-[44px]"><span class="material-symbols-outlined text-error text-lg">close</span></button>
         </div>
         <p v-if="!platformEntries.length" class="text-xs text-outline">Click Add to link social accounts</p>
       </div>
@@ -312,10 +277,10 @@ async function handleSubmit() {
       <!-- Submit -->
       <div class="flex items-center gap-3 pt-2">
         <button @click="handleSubmit" :disabled="submitting"
-          class="px-6 py-2.5 rounded-xl bg-gradient-to-r from-primary to-primary-container text-white text-sm font-semibold shadow-lg shadow-primary/20 transition cursor-pointer disabled:opacity-50">
+          class="flex-1 md:flex-none px-6 py-3 md:py-2.5 rounded-xl bg-gradient-to-r from-primary to-primary-container text-white text-sm font-semibold shadow-lg shadow-primary/20 transition cursor-pointer disabled:opacity-50 min-h-[44px]">
           {{ submitting ? 'Saving...' : (isEdit ? 'Save Changes' : 'Create KOL') }}
         </button>
-        <button @click="router.back()" class="px-6 py-2.5 rounded-xl bg-surface-low text-sm text-on-surface-variant font-medium hover:bg-surface-high transition cursor-pointer">
+        <button @click="router.back()" class="flex-1 md:flex-none px-6 py-3 md:py-2.5 rounded-xl bg-surface-low text-sm text-on-surface-variant font-medium hover:bg-surface-high transition cursor-pointer min-h-[44px]">
           Cancel
         </button>
       </div>

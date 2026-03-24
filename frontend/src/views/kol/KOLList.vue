@@ -196,24 +196,24 @@ function goPage(p: number) {
 <template>
   <div class="font-body" v-loading="kolStore.loading">
     <!-- Page Header -->
-    <div class="flex items-end justify-between mb-6">
+    <div class="flex flex-col md:flex-row md:items-end justify-between gap-3 mb-6">
       <div>
-        <h1 class="font-headline text-3xl font-extrabold text-on-surface tracking-tight">{{ t('kols.title') }}</h1>
+        <h1 class="font-headline text-2xl md:text-3xl font-extrabold text-on-surface tracking-tight">{{ t('kols.title') }}</h1>
         <p class="mt-1 text-sm text-on-surface-variant">{{ t('kols.subtitle') }}</p>
       </div>
       <div class="flex items-center gap-3">
         <button
           v-if="canExport"
           @click="handleExport"
-          class="flex items-center gap-2 px-5 py-2.5 rounded-full bg-surface-low text-on-surface-variant text-sm font-medium hover:bg-surface-high transition cursor-pointer"
+          class="flex items-center gap-2 px-4 md:px-5 py-2.5 rounded-full bg-surface-low text-on-surface-variant text-sm font-medium hover:bg-surface-high transition cursor-pointer"
         >
           <span class="material-symbols-outlined text-lg">download</span>
-          {{ t('kols.export') }}
+          <span class="hidden md:inline">{{ t('kols.export') }}</span>
         </button>
         <button
           v-if="canCreate"
           @click="router.push('/kols/new')"
-          class="flex items-center gap-2 px-5 py-2.5 rounded-full bg-gradient-to-r from-primary to-primary-container text-white text-sm font-semibold shadow-lg shadow-primary/20 hover:shadow-xl hover:shadow-primary/30 transition cursor-pointer"
+          class="flex items-center gap-2 px-4 md:px-5 py-2.5 rounded-full bg-gradient-to-r from-primary to-primary-container text-white text-sm font-semibold shadow-lg shadow-primary/20 hover:shadow-xl hover:shadow-primary/30 transition cursor-pointer"
         >
           <span class="material-symbols-outlined text-lg">add</span>
           {{ t('kols.add') }}
@@ -244,8 +244,64 @@ function goPage(p: number) {
       <span class="text-xs text-outline">{{ t('kols.total', { n: filteredKols.length }) }}</span>
     </div>
 
-    <!-- Table Card -->
-    <div class="bg-surface-card rounded-3xl shadow-[0_20px_40px_rgba(77,65,223,0.04)] overflow-hidden">
+    <!-- Mobile Card View (< md) -->
+    <div class="md:hidden space-y-3">
+      <div
+        v-for="kol in filteredKols"
+        :key="'m-'+kol.id"
+        @click="handleView(kol.id)"
+        class="bg-surface-card rounded-xl p-4 shadow-[0_20px_40px_rgba(77,65,223,0.04)] active:bg-surface-low transition cursor-pointer"
+      >
+        <div class="flex items-center gap-3">
+          <div class="w-11 h-11 rounded-full bg-primary-fixed flex items-center justify-center shrink-0">
+            <span class="text-primary font-bold text-sm">{{ kol.name[0] }}</span>
+          </div>
+          <div class="flex-1 min-w-0">
+            <div class="flex items-center gap-1.5 flex-wrap">
+              <span class="text-sm font-semibold text-on-surface">{{ kol.name }}</span>
+              <span v-if="kol.source === 'manual'" class="px-1.5 py-0 rounded text-[9px] font-bold uppercase tracking-wider bg-amber-100 text-amber-700">Manual</span>
+              <span v-else class="px-1.5 py-0 rounded text-[9px] font-bold uppercase tracking-wider bg-blue-100 text-blue-600">Crawler</span>
+            </div>
+            <div v-if="primaryPlatform(kol)" class="text-xs text-outline mt-0.5">
+              @{{ primaryPlatform(kol)?.handle }}
+            </div>
+          </div>
+          <div class="text-right shrink-0">
+            <div class="text-sm font-bold text-on-surface">{{ formatNumber(primaryPlatform(kol)?.followers ?? null) }}</div>
+            <span
+              v-if="primaryPlatform(kol)"
+              class="inline-block px-2 py-0.5 rounded-full bg-surface-low text-[10px] font-medium text-on-surface-variant mt-0.5"
+            >
+              {{ primaryPlatform(kol)?.platform }}
+            </span>
+          </div>
+        </div>
+        <div v-if="kol.tags && kol.tags.length" class="flex gap-1 flex-wrap mt-2.5">
+          <span
+            v-for="tag in (kol.tags || []).slice(0, 3)"
+            :key="tag"
+            class="px-2 py-0.5 rounded-full bg-primary-fixed/60 text-primary text-[10px] font-medium"
+          >
+            {{ tag }}
+          </span>
+          <span
+            v-if="kol.tags.length > 3"
+            class="px-2 py-0.5 rounded-full bg-surface-low text-outline text-[10px] font-medium"
+          >
+            +{{ kol.tags.length - 3 }}
+          </span>
+        </div>
+      </div>
+
+      <!-- Empty State (mobile) -->
+      <div v-if="filteredKols.length === 0 && !kolStore.loading" class="px-6 py-16 text-center">
+        <span class="material-symbols-outlined text-5xl text-outline-variant">search_off</span>
+        <p class="mt-2 text-sm text-outline">{{ t('kols.empty') }}</p>
+      </div>
+    </div>
+
+    <!-- Desktop Table Card (md+) -->
+    <div class="hidden md:block bg-surface-card rounded-3xl shadow-[0_20px_40px_rgba(77,65,223,0.04)] overflow-hidden">
       <div class="overflow-x-auto">
         <table class="w-full">
           <thead>
@@ -413,8 +469,8 @@ function goPage(p: number) {
       </div>
     </div>
 
-    <!-- Global Reach Map Placeholder -->
-    <div class="mt-8 bg-surface-card rounded-3xl shadow-[0_20px_40px_rgba(77,65,223,0.04)] overflow-hidden">
+    <!-- Global Reach Map Placeholder (hidden on mobile) -->
+    <div class="hidden md:block mt-8 bg-surface-card rounded-3xl shadow-[0_20px_40px_rgba(77,65,223,0.04)] overflow-hidden">
       <div class="px-6 py-5">
         <h2 class="font-headline text-lg font-bold text-on-surface">Global Reach Map</h2>
         <p class="text-xs text-on-surface-variant mt-0.5">{{ t('kols.map_subtitle') }}</p>

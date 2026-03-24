@@ -35,7 +35,7 @@ function navigate(path: string) {
 </script>
 
 <template>
-  <aside class="fixed left-0 top-0 bottom-0 w-64 bg-slate-50 z-40 flex flex-col font-body">
+  <aside class="fixed left-0 top-0 bottom-0 w-64 bg-slate-50 z-40 hidden md:flex flex-col font-body">
     <div class="flex items-center gap-3 px-6 py-6">
       <div class="w-10 h-10 rounded-xl bg-primary flex items-center justify-center">
         <span class="material-symbols-outlined text-white text-xl">hub</span>

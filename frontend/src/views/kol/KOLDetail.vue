@@ -123,7 +123,6 @@ function removeCampaignPost(idx: number) {
 
 const tabs = computed(() => [
   { key: 'overview', label: t('detail.tab_overview'), icon: 'dashboard' },
-  { key: 'audience', label: t('detail.tab_audience'), icon: 'groups' },
   { key: 'content', label: t('detail.tab_content'), icon: 'article' },
   { key: 'campaigns', label: t('detail.tab_campaigns'), icon: 'link' },
   { key: 'followup', label: t('detail.tab_followup'), icon: 'task_alt' },
@@ -136,22 +135,22 @@ const tabs = computed(() => [
     <template v-if="kol">
       <!-- Top Bar -->
       <div class="flex items-center justify-between mb-6">
-        <button @click="router.push('/kols')" class="flex items-center gap-1 text-sm text-on-surface-variant hover:text-primary transition cursor-pointer">
+        <button @click="router.push('/kols')" class="flex items-center gap-1 text-sm text-on-surface-variant hover:text-primary transition cursor-pointer min-h-[44px]">
           <span class="material-symbols-outlined text-lg">arrow_back</span>
           {{ t('detail.back') }}
         </button>
-        <button v-if="canEdit" @click="router.push(`/kols/${kolId}/edit`)" class="flex items-center gap-2 px-4 py-2 rounded-full bg-surface-low text-sm text-on-surface-variant font-medium hover:bg-surface-high transition cursor-pointer">
+        <button v-if="canEdit" @click="router.push(`/kols/${kolId}/edit`)" class="flex items-center gap-2 px-4 py-2 rounded-full bg-surface-low text-sm text-on-surface-variant font-medium hover:bg-surface-high transition cursor-pointer min-h-[44px]">
           <span class="material-symbols-outlined text-lg">edit</span>
           编辑
         </button>
       </div>
 
       <!-- Profile Header -->
-      <div class="bg-surface-card rounded-2xl shadow-[0_20px_40px_rgba(77,65,223,0.04)] p-6 mb-6">
-        <div class="flex items-start gap-5">
+      <div class="bg-surface-card rounded-2xl shadow-[0_20px_40px_rgba(77,65,223,0.04)] p-4 md:p-6 mb-6">
+        <div class="flex items-start gap-3 md:gap-5">
           <!-- Avatar -->
-          <div class="w-16 h-16 rounded-2xl bg-primary-fixed flex items-center justify-center shrink-0">
-            <span class="text-primary font-bold text-2xl">{{ kol.name[0] }}</span>
+          <div class="w-12 h-12 md:w-16 md:h-16 rounded-2xl bg-primary-fixed flex items-center justify-center shrink-0">
+            <span class="text-primary font-bold text-xl md:text-2xl">{{ kol.name[0] }}</span>
           </div>
           <!-- Info -->
           <div class="flex-1 min-w-0">
@@ -194,12 +193,12 @@ const tabs = computed(() => [
       </div>
 
       <!-- Tabs -->
-      <div class="flex items-center gap-1 mb-6 border-b border-outline-variant/20 pb-px overflow-x-auto">
+      <div class="flex items-center gap-1 mb-6 border-b border-outline-variant/20 pb-px overflow-x-auto scrollbar-hide -mx-4 px-4 md:mx-0 md:px-0">
         <button
           v-for="tab in tabs" :key="tab.key"
           @click="activeTab = tab.key"
           :class="[
-            'flex items-center gap-1.5 px-4 py-2.5 text-sm font-medium transition cursor-pointer whitespace-nowrap -mb-px',
+            'flex items-center gap-1.5 px-3 md:px-4 py-2.5 text-sm font-medium transition cursor-pointer whitespace-nowrap -mb-px min-h-[44px]',
             activeTab === tab.key
               ? 'text-primary border-b-2 border-primary'
               : 'text-on-surface-variant hover:text-on-surface'
@@ -213,7 +212,7 @@ const tabs = computed(() => [
       <!-- Tab: Overview -->
       <div v-if="activeTab === 'overview'" class="space-y-6">
         <!-- Platform Cards -->
-        <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
+        <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-3 md:gap-4">
           <div v-for="plat in kol.platforms" :key="plat.id" class="bg-surface-card rounded-xl p-5 shadow-[0_20px_40px_rgba(77,65,223,0.04)]">
             <div class="flex items-center justify-between mb-4">
               <div class="flex items-center gap-2">
@@ -253,73 +252,6 @@ const tabs = computed(() => [
           </div>
         </div>
 
-        <!-- Quick Info -->
-        <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
-          <!-- Contact -->
-          <div class="bg-surface-card rounded-xl p-5 shadow-[0_20px_40px_rgba(77,65,223,0.04)]">
-            <h3 class="font-headline text-sm font-bold text-on-surface mb-3 flex items-center gap-2">
-              <span class="material-symbols-outlined text-lg text-outline">contact_mail</span>
-              {{ t('detail.contact_info') }}
-            </h3>
-            <div v-if="Object.keys(kol.contact_info || {}).length" class="space-y-2">
-              <div v-for="(val, key) in kol.contact_info" :key="key" class="flex items-center justify-between text-sm">
-                <span class="text-outline capitalize">{{ key }}</span>
-                <span class="text-on-surface font-medium">{{ val }}</span>
-              </div>
-            </div>
-            <p v-else class="text-sm text-outline">{{ t('detail.no_contact') }}</p>
-          </div>
-          <!-- Pricing -->
-          <div class="bg-surface-card rounded-xl p-5 shadow-[0_20px_40px_rgba(77,65,223,0.04)]">
-            <h3 class="font-headline text-sm font-bold text-on-surface mb-3 flex items-center gap-2">
-              <span class="material-symbols-outlined text-lg text-outline">payments</span>
-              {{ t('detail.pricing') }}
-            </h3>
-            <div v-if="Object.keys(kol.pricing || {}).length" class="space-y-2">
-              <div v-for="(val, key) in kol.pricing" :key="key" class="flex items-center justify-between text-sm">
-                <span class="text-outline capitalize">{{ key }}</span>
-                <span class="text-on-surface font-medium">${{ val }}</span>
-              </div>
-            </div>
-            <p v-else class="text-sm text-outline">{{ t('detail.no_pricing') }}</p>
-          </div>
-        </div>
-      </div>
-
-      <!-- Tab: Audience -->
-      <div v-if="activeTab === 'audience'" class="space-y-6">
-        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
-          <!-- Region Distribution -->
-          <div class="bg-surface-card rounded-xl p-6 shadow-[0_20px_40px_rgba(77,65,223,0.04)]">
-            <h3 class="font-headline font-bold text-on-surface mb-4">{{ t('detail.audience_region') }}</h3>
-            <div class="space-y-3">
-              <div v-for="r in audienceData.regions" :key="r.name" class="flex items-center gap-3">
-                <span class="text-sm text-on-surface-variant w-12">{{ r.name }}</span>
-                <div class="flex-1 h-2 bg-surface-low rounded-full overflow-hidden">
-                  <div class="h-full bg-primary rounded-full transition-all" :style="{ width: r.pct + '%' }"></div>
-                </div>
-                <span class="text-sm font-semibold text-on-surface w-10 text-right">{{ r.pct }}%</span>
-              </div>
-            </div>
-          </div>
-          <!-- Language -->
-          <div class="bg-surface-card rounded-xl p-6 shadow-[0_20px_40px_rgba(77,65,223,0.04)]">
-            <h3 class="font-headline font-bold text-on-surface mb-4">{{ t('detail.audience_lang') }}</h3>
-            <div class="space-y-3">
-              <div v-for="l in audienceData.languages" :key="l.name" class="flex items-center gap-3">
-                <span class="text-sm text-on-surface-variant w-12">{{ l.name }}</span>
-                <div class="flex-1 h-2 bg-surface-low rounded-full overflow-hidden">
-                  <div class="h-full bg-secondary rounded-full transition-all" :style="{ width: l.pct + '%' }"></div>
-                </div>
-                <span class="text-sm font-semibold text-on-surface w-10 text-right">{{ l.pct }}%</span>
-              </div>
-            </div>
-          </div>
-        </div>
-        <div class="bg-surface-low rounded-xl p-6 text-center">
-          <span class="material-symbols-outlined text-3xl text-outline-variant">analytics</span>
-          <p class="text-sm text-outline mt-2">{{ locale === 'zh' ? '更详细的受众洞察即将上线' : 'More audience insights coming soon' }}</p>
-        </div>
       </div>
 
       <!-- Tab: Content -->
@@ -357,24 +289,24 @@ const tabs = computed(() => [
         <!-- Add form (only for users with edit permission) -->
         <div v-if="canEdit" class="bg-surface-card rounded-xl p-5 shadow-[0_20px_40px_rgba(77,65,223,0.04)]">
           <h3 class="font-headline font-bold text-on-surface mb-4">{{ t('detail.campaign_add') }}</h3>
-          <div class="flex items-center gap-3">
+          <div class="flex flex-col md:flex-row items-stretch md:items-center gap-3">
             <input
               v-model="newCampaignName"
               type="text"
               :placeholder="locale === 'zh' ? '活动名称（如：Q2 DeFi 推广）' : 'Campaign name (e.g. Q2 DeFi Push)'"
-              class="flex-1 px-3 py-2.5 rounded-lg bg-surface-low text-sm text-on-surface placeholder:text-outline border-none focus:outline-none focus:ring-2 focus:ring-primary/20"
+              class="flex-1 px-3 py-2.5 rounded-lg bg-surface-low text-sm text-on-surface placeholder:text-outline border-none focus:outline-none focus:ring-2 focus:ring-primary/20 min-h-[44px]"
             />
             <input
               v-model="newCampaignUrl"
               type="text"
               :placeholder="locale === 'zh' ? '推文链接' : 'Post URL (https://x.com/...)'"
-              class="flex-[2] px-3 py-2.5 rounded-lg bg-surface-low text-sm text-on-surface placeholder:text-outline border-none focus:outline-none focus:ring-2 focus:ring-primary/20"
+              class="flex-1 md:flex-[2] px-3 py-2.5 rounded-lg bg-surface-low text-sm text-on-surface placeholder:text-outline border-none focus:outline-none focus:ring-2 focus:ring-primary/20 min-h-[44px]"
               @keyup.enter="addCampaignPost"
             />
             <button
               @click="addCampaignPost"
               :disabled="!newCampaignName.trim() || !newCampaignUrl.trim()"
-              class="flex items-center gap-1.5 px-4 py-2.5 rounded-lg bg-primary text-white text-sm font-medium hover:bg-primary-container transition cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
+              class="flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-lg bg-primary text-white text-sm font-medium hover:bg-primary-container transition cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed min-h-[44px]"
             >
               <span class="material-symbols-outlined text-lg">add_link</span>
               添加
@@ -438,18 +370,18 @@ const tabs = computed(() => [
         <!-- Status Update Form -->
         <div class="bg-surface-card rounded-xl p-5 shadow-[0_20px_40px_rgba(77,65,223,0.04)]">
           <h3 class="font-headline font-bold text-on-surface mb-4">{{ t('detail.followup_update') }}</h3>
-          <div class="flex items-center gap-3">
-            <select v-model="followUpStatus" class="px-3 py-2 rounded-lg bg-surface-low text-sm text-on-surface border-none focus:outline-none focus:ring-2 focus:ring-primary/20">
+          <div class="flex flex-col md:flex-row items-stretch md:items-center gap-3">
+            <select v-model="followUpStatus" class="px-3 py-2.5 rounded-lg bg-surface-low text-sm text-on-surface border-none focus:outline-none focus:ring-2 focus:ring-primary/20 min-h-[44px]">
               <option v-for="opt in statusOptions" :key="opt.value" :value="opt.value">{{ opt.label }}</option>
             </select>
             <input
               v-model="followUpNote"
               type="text"
               :placeholder="t('detail.followup_note')"
-              class="flex-1 px-3 py-2 rounded-lg bg-surface-low text-sm text-on-surface placeholder:text-outline border-none focus:outline-none focus:ring-2 focus:ring-primary/20"
+              class="flex-1 px-3 py-2.5 rounded-lg bg-surface-low text-sm text-on-surface placeholder:text-outline border-none focus:outline-none focus:ring-2 focus:ring-primary/20 min-h-[44px]"
               @keyup.enter="addFollowUp"
             />
-            <button @click="addFollowUp" class="px-4 py-2 rounded-lg bg-primary text-white text-sm font-medium hover:bg-primary-container transition cursor-pointer">
+            <button @click="addFollowUp" class="px-4 py-2.5 rounded-lg bg-primary text-white text-sm font-medium hover:bg-primary-container transition cursor-pointer min-h-[44px]">
               提交
             </button>
           </div>
@@ -490,25 +422,13 @@ const tabs = computed(() => [
             {{ kol.notes || t('detail.notes_empty') }}
           </div>
         </div>
-        <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
-          <div class="bg-surface-card rounded-xl p-5 shadow-[0_20px_40px_rgba(77,65,223,0.04)]">
-            <h3 class="font-headline text-sm font-bold text-on-surface mb-3">{{ t('detail.basic_info') }}</h3>
-            <div class="space-y-2 text-sm">
-              <div class="flex justify-between"><span class="text-outline">{{ locale === 'zh' ? '联系人' : 'Contact' }}</span><span class="text-on-surface">{{ kol.contact_person || '-' }}</span></div>
-              <div class="flex justify-between"><span class="text-outline">{{ locale === 'zh' ? '区域' : 'Region' }}</span><span class="text-on-surface">{{ kol.region_id || '-' }}</span></div>
-              <div class="flex justify-between"><span class="text-outline">{{ locale === 'zh' ? '来源' : 'Source' }}</span><span class="text-on-surface">{{ kol.source }}</span></div>
-              <div class="flex justify-between"><span class="text-outline">{{ locale === 'zh' ? '录入时间' : 'Created' }}</span><span class="text-on-surface">{{ fmtDate(kol.created_at) }}</span></div>
-            </div>
-          </div>
-          <div class="bg-surface-card rounded-xl p-5 shadow-[0_20px_40px_rgba(77,65,223,0.04)]">
-            <h3 class="font-headline text-sm font-bold text-on-surface mb-3">联系方式</h3>
-            <div v-if="Object.keys(kol.contact_info || {}).length" class="space-y-2 text-sm">
-              <div v-for="(val, key) in kol.contact_info" :key="key" class="flex justify-between">
-                <span class="text-outline capitalize">{{ key }}</span>
-                <span class="text-on-surface">{{ val }}</span>
-              </div>
-            </div>
-            <p v-else class="text-sm text-outline">暂无</p>
+        <div class="bg-surface-card rounded-xl p-5 shadow-[0_20px_40px_rgba(77,65,223,0.04)]">
+          <h3 class="font-headline text-sm font-bold text-on-surface mb-3">{{ t('detail.basic_info') }}</h3>
+          <div class="space-y-2 text-sm">
+            <div class="flex justify-between"><span class="text-outline">{{ locale === 'zh' ? 'BD 联系人' : 'BD Contact' }}</span><span class="text-on-surface">{{ kol.contact_person || '-' }}</span></div>
+            <div class="flex justify-between"><span class="text-outline">{{ locale === 'zh' ? '区域' : 'Region' }}</span><span class="text-on-surface">{{ kol.region_id || '-' }}</span></div>
+            <div class="flex justify-between"><span class="text-outline">{{ locale === 'zh' ? '来源' : 'Source' }}</span><span class="text-on-surface">{{ kol.source }}</span></div>
+            <div class="flex justify-between"><span class="text-outline">{{ locale === 'zh' ? '录入时间' : 'Created' }}</span><span class="text-on-surface">{{ fmtDate(kol.created_at) }}</span></div>
           </div>
         </div>
       </div>

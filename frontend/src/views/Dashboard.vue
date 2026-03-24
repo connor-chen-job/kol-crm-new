@@ -127,7 +127,7 @@ onMounted(async () => {
   <div class="font-body" v-loading="loading">
     <!-- Hero Header -->
     <div class="mb-8">
-      <h1 class="font-headline text-3xl font-extrabold text-on-surface tracking-tight">
+      <h1 class="font-headline text-2xl md:text-3xl font-extrabold text-on-surface tracking-tight">
         {{ t('dash.greeting', { name: userName }) }}
       </h1>
       <p class="mt-1 text-on-surface-variant text-sm">{{ t('dash.subtitle') }}</p>
@@ -241,10 +241,11 @@ onMounted(async () => {
         </div>
         <span class="text-xs text-outline">{{ filteredTeamMembers.length }} {{ locale === 'zh' ? '人' : 'members' }}</span>
       </div>
+      <div class="overflow-x-auto">
       <table class="w-full">
         <thead>
           <tr class="text-left">
-            <th class="px-6 py-3 text-[10px] font-semibold uppercase tracking-wider text-outline">{{ locale === 'zh' ? '成员' : 'Member' }}</th>
+            <th class="px-6 py-3 text-[10px] font-semibold uppercase tracking-wider text-outline whitespace-nowrap">{{ locale === 'zh' ? '成员' : 'Member' }}</th>
             <th class="px-4 py-3 text-[10px] font-semibold uppercase tracking-wider text-outline">{{ locale === 'zh' ? '区域' : 'Region' }}</th>
             <th class="px-4 py-3 text-[10px] font-semibold uppercase tracking-wider text-outline">{{ locale === 'zh' ? '角色' : 'Role' }}</th>
             <th class="px-4 py-3 text-[10px] font-semibold uppercase tracking-wider text-outline text-center">{{ locale === 'zh' ? '今日新增' : 'New Today' }}</th>
@@ -286,6 +287,7 @@ onMounted(async () => {
           </tr>
         </tbody>
       </table>
+      </div>
     </div>
 
     <!-- My Follow-ups -->

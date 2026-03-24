@@ -68,7 +68,7 @@ async function demoLogin(email: string) {
     <div class="absolute top-[-20%] left-[-10%] w-[600px] h-[600px] rounded-full bg-white/5 blur-3xl"></div>
     <div class="absolute bottom-[-20%] right-[-10%] w-[500px] h-[500px] rounded-full bg-white/5 blur-3xl"></div>
 
-    <div class="relative z-10 w-full max-w-md mx-4">
+    <div class="relative z-10 w-full max-w-md mx-4 px-1">
       <!-- Logo -->
       <div class="text-center mb-8">
         <div class="inline-flex items-center justify-center w-14 h-14 rounded-2xl bg-white/20 backdrop-blur-sm mb-4">
@@ -79,7 +79,7 @@ async function demoLogin(email: string) {
       </div>
 
       <!-- Card -->
-      <div class="bg-white rounded-2xl shadow-2xl shadow-black/20 p-8">
+      <div class="bg-white rounded-2xl shadow-2xl shadow-black/20 p-5 md:p-8">
         <!-- Demo mode: role quick-login -->
         <template v-if="isDemo">
           <p class="text-sm text-on-surface-variant mb-4 font-medium">选择角色登录，体验不同权限：</p>
@@ -89,7 +89,7 @@ async function demoLogin(email: string) {
               :key="acc.email"
               @click="demoLogin(acc.email)"
               :disabled="loading"
-              class="w-full flex items-center gap-4 p-4 rounded-xl bg-surface-low hover:bg-primary-fixed/40 transition group cursor-pointer text-left disabled:opacity-50"
+              class="w-full flex items-center gap-3 md:gap-4 p-3 md:p-4 rounded-xl bg-surface-low hover:bg-primary-fixed/40 transition group cursor-pointer text-left disabled:opacity-50 min-h-[56px]"
             >
               <div class="w-10 h-10 rounded-xl bg-primary-fixed flex items-center justify-center shrink-0 group-hover:bg-primary group-hover:text-white transition">
                 <span class="material-symbols-outlined text-xl text-primary group-hover:text-white transition">{{ acc.icon }}</span>

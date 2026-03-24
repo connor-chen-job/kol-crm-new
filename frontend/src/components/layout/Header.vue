@@ -39,9 +39,9 @@ function handleCommand(command: string) {
 
 <template>
   <header class="sticky top-0 z-30 bg-white/80 backdrop-blur-xl shadow-[0_20px_40px_rgba(77,65,223,0.06)] font-body">
-    <div class="flex items-center justify-between h-16 px-8">
-      <!-- Left: Search -->
-      <div class="relative">
+    <div class="flex items-center justify-between h-16 px-4 md:px-8">
+      <!-- Left: Search (hidden on mobile) -->
+      <div class="relative hidden md:block">
         <span class="material-symbols-outlined absolute left-3.5 top-1/2 -translate-y-1/2 text-outline text-lg">search</span>
         <input
           type="text"
@@ -50,11 +50,19 @@ function handleCommand(command: string) {
         />
       </div>
 
+      <!-- Mobile: App title (shown only on mobile to fill left side) -->
+      <div class="md:hidden flex items-center gap-2">
+        <div class="w-8 h-8 rounded-lg bg-primary flex items-center justify-center">
+          <span class="material-symbols-outlined text-white text-base">hub</span>
+        </div>
+        <span class="font-headline text-base font-extrabold text-primary">KOL CRM</span>
+      </div>
+
       <!-- Right -->
-      <div class="flex items-center gap-3">
-        <!-- Demo role switcher -->
+      <div class="flex items-center gap-2 md:gap-3">
+        <!-- Demo role switcher (hidden on mobile) -->
         <template v-if="isDemo">
-          <div class="flex items-center gap-0.5 bg-surface-low rounded-full p-0.5">
+          <div class="hidden md:flex items-center gap-0.5 bg-surface-low rounded-full p-0.5">
             <button
               v-for="r in demoRoles"
               :key="r.email"
