@@ -28,6 +28,9 @@ class Settings(BaseSettings):
     # Kaito API (free yaps endpoint — get key from support@kaito.ai)
     KAITO_API_KEY: str = ""
 
+    # YouTube Data API v3
+    YOUTUBE_API_KEY: str = ""
+
     # CORS
     CORS_ORIGINS: list[str] = [
         "http://localhost:3000",
