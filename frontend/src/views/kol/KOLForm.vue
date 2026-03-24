@@ -80,8 +80,8 @@ const regionOptions = [
 ]
 
 // Product tags (new!) + existing crypto tags
-const productTags = ['GameWin', 'BotSpace', 'Arena', 'Launchpad']
-const cryptoTags = ['DeFi', 'NFT', 'Trading', 'AI', 'Gaming', 'Bitcoin', 'Ethereum', 'Solana', 'BNB', 'Infrastructure', 'Analysis', 'VC', 'Crypto']
+const productTags = ['Swap', 'Meme', 'RWA', 'Card', 'Future', 'Earn', 'US Stocks', 'QR Payment', 'Predictive Market']
+const cryptoTags = ['DeFi', 'NFT', 'Trading', 'AI', 'Gaming', 'Infrastructure', 'Analysis', 'VC']
 const allSuggestedTags = [...productTags, ...cryptoTags]
 
 const platformOptions = ['Twitter', 'YouTube', 'Telegram', 'Discord', 'Instagram', 'TikTok']

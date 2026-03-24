@@ -20,11 +20,11 @@ const demoRoles = [
 function switchRole(email: string) {
   const user = mockUsersByEmail[email]
   if (user) {
-    authStore.user = user
+    authStore.user = { ...user }
     localStorage.setItem('user', JSON.stringify(user))
-    // Navigate to current path to re-render without full page reload
-    const current = router.currentRoute.value.fullPath
-    router.replace('/').then(() => router.replace(current))
+    // AppLayout uses a key based on user.id+role, so changing user triggers re-render
+    // Also re-fetch dashboard data
+    router.push('/dashboard')
   }
 }
 
