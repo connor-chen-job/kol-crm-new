@@ -273,7 +273,11 @@ function goPage(p: number) {
                     <span class="text-primary font-bold text-xs">{{ kol.name[0] }}</span>
                   </div>
                   <div>
-                    <div class="text-sm font-semibold text-on-surface">{{ kol.name }}</div>
+                    <div class="flex items-center gap-1.5">
+                      <span class="text-sm font-semibold text-on-surface">{{ kol.name }}</span>
+                      <span v-if="kol.source === 'manual'" class="px-1.5 py-0 rounded text-[9px] font-bold uppercase tracking-wider bg-amber-100 text-amber-700">Manual</span>
+                      <span v-else class="px-1.5 py-0 rounded text-[9px] font-bold uppercase tracking-wider bg-blue-100 text-blue-600">Crawler</span>
+                    </div>
                     <div v-if="primaryPlatform(kol)" class="text-xs text-outline mt-0.5">
                       @{{ primaryPlatform(kol)?.handle }}
                     </div>
