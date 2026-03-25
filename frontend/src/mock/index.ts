@@ -17,11 +17,20 @@ type RouteHandler = (url: string, config?: any) => unknown
 const routes: { method: string; pattern: RegExp; handler: RouteHandler }[] = [
   { method: 'post', pattern: /\/auth\/login$/, handler: (_url, config) => {
     try {
-      const body = typeof config?.data === 'string' ? JSON.parse(config.data) : config?.data
-      const email = body?.email || body?.username || ''
-      const password = body?.password || ''
+      let email = '', password = ''
+      const raw = config?.data || ''
 
-      // Validate credentials
+      // Parse form data (URLSearchParams) or JSON
+      if (typeof raw === 'string' && raw.includes('username=')) {
+        const params = new URLSearchParams(raw)
+        email = params.get('username') || ''
+        password = params.get('password') || ''
+      } else {
+        const body = typeof raw === 'string' ? JSON.parse(raw) : raw
+        email = body?.email || body?.username || ''
+        password = body?.password || ''
+      }
+
       const passwords: Record<string, string> = {
         'admin@kol-crm.com': 'admin123456',
         'kevin@kol-crm.com': 'password123',
@@ -30,7 +39,6 @@ const routes: { method: string; pattern: RegExp; handler: RouteHandler }[] = [
       }
 
       if (!mockUsersByEmail[email] || passwords[email] !== password) {
-        // Return 401 — will be caught by the error handler
         return { __AUTH_ERROR__: true }
       }
 

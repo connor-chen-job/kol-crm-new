@@ -123,6 +123,133 @@ const filteredKols = computed(() => {
   return list
 })
 
+// === Excel Import ===
+const showImportDialog = ref(false)
+const importFile = ref<File | null>(null)
+const importResults = ref<{ total: number; imported: number; skipped: string[] } | null>(null)
+const importing = ref(false)
+
+function downloadTemplate() {
+  // Generate CSV template (works as Excel)
+  const headers = 'name,platform,handle,region,tags,bd_contact,notes'
+  const example1 = 'CryptoAlpha,twitter,CryptoAlpha,US,"DeFi,Trading",Alex,Top DeFi KOL'
+  const example2 = 'DeFi Daily,twitter,DeFiDaily,CN,"DeFi,Analysis",Kevin,Chinese DeFi analyst'
+  const example3 = 'Coin Bureau,youtube,CoinBureau,US,"Education,Trading",,YouTube crypto education'
+  const csv = [headers, example1, example2, example3].join('\n')
+  const blob = new Blob(['\uFEFF' + csv], { type: 'text/csv;charset=utf-8' })
+  const url = URL.createObjectURL(blob)
+  const a = document.createElement('a')
+  a.href = url
+  a.download = 'kol_import_template.csv'
+  a.click()
+  URL.revokeObjectURL(url)
+}
+
+function onFileChange(e: Event) {
+  const input = e.target as HTMLInputElement
+  importFile.value = input.files?.[0] || null
+}
+
+async function handleImport() {
+  if (!importFile.value) return
+  importing.value = true
+  importResults.value = null
+
+  try {
+    const text = await importFile.value.text()
+    const lines = text.split('\n').map(l => l.trim()).filter(l => l)
+    if (lines.length < 2) {
+      ElMessage.error('File is empty or has no data rows')
+      return
+    }
+
+    const headers = lines[0].split(',').map(h => h.trim().toLowerCase())
+    const nameIdx = headers.indexOf('name')
+    const platformIdx = headers.indexOf('platform')
+    const handleIdx = headers.indexOf('handle')
+    const regionIdx = headers.indexOf('region')
+    const tagsIdx = headers.indexOf('tags')
+    const bdIdx = headers.indexOf('bd_contact')
+    const notesIdx = headers.indexOf('notes')
+
+    if (nameIdx < 0 || handleIdx < 0) {
+      ElMessage.error('CSV must have "name" and "handle" columns')
+      return
+    }
+
+    // Build existing handles set for dedup
+    const existingHandles = new Set<string>()
+    for (const kol of kolStore.kols) {
+      for (const p of kol.platforms || []) {
+        if (p.handle) existingHandles.add(p.handle.toLowerCase())
+      }
+    }
+
+    let imported = 0
+    const skipped: string[] = []
+
+    for (let i = 1; i < lines.length; i++) {
+      // Parse CSV line (handle quoted fields with commas)
+      const fields = parseCSVLine(lines[i])
+      const name = fields[nameIdx]?.trim()
+      const handle = fields[handleIdx]?.trim().replace(/^@/, '')
+      if (!name || !handle) continue
+
+      // Strict dedup: exact handle match
+      if (existingHandles.has(handle.toLowerCase())) {
+        skipped.push(`@${handle} (${name})`)
+        continue
+      }
+
+      const platform = fields[platformIdx]?.trim().toLowerCase() || 'twitter'
+      const region = fields[regionIdx]?.trim() || ''
+      const tags = fields[tagsIdx]?.replace(/"/g, '').split(',').map(t => t.trim()).filter(Boolean) || []
+      const bd = fields[bdIdx]?.trim() || ''
+      const notes = fields[notesIdx]?.trim() || ''
+
+      try {
+        const newKol = await kolStore.createKOL({
+          name,
+          contact_person: bd,
+          region_id: region || undefined,
+          tags,
+          contact_info: {},
+          pricing: {},
+          notes,
+        })
+        await kolStore.addPlatform(newKol.id, { platform, handle, url: '' })
+        existingHandles.add(handle.toLowerCase())
+        imported++
+      } catch {
+        skipped.push(`@${handle} (${name}) - error`)
+      }
+    }
+
+    importResults.value = { total: lines.length - 1, imported, skipped }
+    if (imported > 0) {
+      ElMessage.success(`${imported} KOLs imported`)
+      kolStore.fetchKOLs()
+    }
+  } catch (err) {
+    ElMessage.error('Failed to parse file')
+  } finally {
+    importing.value = false
+  }
+}
+
+function parseCSVLine(line: string): string[] {
+  const fields: string[] = []
+  let current = ''
+  let inQuotes = false
+  for (const ch of line) {
+    if (ch === '"') { inQuotes = !inQuotes; continue }
+    if (ch === ',' && !inQuotes) { fields.push(current); current = ''; continue }
+    current += ch
+  }
+  fields.push(current)
+  return fields
+}
+
 function handleView(id: string) {
   router.push(`/kols/${id}`)
 }
@@ -201,19 +328,27 @@ function goPage(p: number) {
         <h1 class="font-headline text-2xl md:text-3xl font-extrabold text-on-surface tracking-tight">{{ t('kols.title') }}</h1>
         <p class="mt-1 text-sm text-on-surface-variant">{{ t('kols.subtitle') }}</p>
       </div>
-      <div class="flex items-center gap-3">
+      <div class="flex items-center gap-2">
         <button
           v-if="canExport"
           @click="handleExport"
-          class="flex items-center gap-2 px-4 md:px-5 py-2.5 rounded-full bg-surface-low text-on-surface-variant text-sm font-medium hover:bg-surface-high transition cursor-pointer"
+          class="flex items-center gap-2 px-4 py-2.5 rounded-full bg-surface-low text-on-surface-variant text-sm font-medium hover:bg-surface-high transition cursor-pointer"
         >
           <span class="material-symbols-outlined text-lg">download</span>
           <span class="hidden md:inline">{{ t('kols.export') }}</span>
         </button>
         <button
           v-if="canCreate"
+          @click="showImportDialog = true"
+          class="flex items-center gap-2 px-4 py-2.5 rounded-full bg-surface-low text-on-surface-variant text-sm font-medium hover:bg-surface-high transition cursor-pointer"
+        >
+          <span class="material-symbols-outlined text-lg">upload_file</span>
+          <span class="hidden md:inline">{{ locale === 'zh' ? '批量导入' : 'Import' }}</span>
+        </button>
+        <button
+          v-if="canCreate"
           @click="router.push('/kols/new')"
-          class="flex items-center gap-2 px-4 md:px-5 py-2.5 rounded-full bg-gradient-to-r from-primary to-primary-container text-white text-sm font-semibold shadow-lg shadow-primary/20 hover:shadow-xl hover:shadow-primary/30 transition cursor-pointer"
+          class="flex items-center gap-2 px-4 py-2.5 rounded-full bg-gradient-to-r from-primary to-primary-container text-white text-sm font-semibold shadow-lg shadow-primary/20 transition cursor-pointer"
         >
           <span class="material-symbols-outlined text-lg">add</span>
           {{ t('kols.add') }}
@@ -489,5 +624,75 @@ function goPage(p: number) {
         <span class="text-outline text-sm z-10">地图可视化（即将上线）</span>
       </div>
     </div>
+
+    <!-- Import Dialog -->
+    <el-dialog v-model="showImportDialog" :title="locale === 'zh' ? '批量导入 KOL' : 'Bulk Import KOLs'" width="560px" destroy-on-close>
+      <div class="space-y-5 font-body">
+        <!-- Step 1: Download template -->
+        <div class="bg-surface-low rounded-xl p-4">
+          <div class="flex items-center justify-between">
+            <div>
+              <div class="text-sm font-semibold text-on-surface">{{ locale === 'zh' ? '1. 下载模板' : '1. Download Template' }}</div>
+              <div class="text-xs text-outline mt-0.5">CSV {{ locale === 'zh' ? '格式，可用 Excel 打开编辑' : 'format, editable in Excel' }}</div>
+            </div>
+            <button @click="downloadTemplate" class="flex items-center gap-1.5 px-4 py-2 rounded-lg bg-primary text-white text-sm font-medium cursor-pointer">
+              <span class="material-symbols-outlined text-lg">download</span>
+              {{ locale === 'zh' ? '下载模板' : 'Download' }}
+            </button>
+          </div>
+        </div>
+
+        <!-- Step 2: Upload file -->
+        <div class="bg-surface-low rounded-xl p-4">
+          <div class="text-sm font-semibold text-on-surface mb-2">{{ locale === 'zh' ? '2. 上传填写好的文件' : '2. Upload Filled File' }}</div>
+          <div class="text-xs text-outline mb-3">
+            {{ locale === 'zh' ? '系统会自动通过 handle（如 @VitalikButerin）精准去重，已存在的不会重复录入' : 'System deduplicates by exact handle match (e.g. @VitalikButerin)' }}
+          </div>
+          <input
+            type="file"
+            accept=".csv,.xlsx,.xls"
+            @change="onFileChange"
+            class="block w-full text-sm text-on-surface-variant file:mr-4 file:py-2 file:px-4 file:rounded-lg file:border-0 file:text-sm file:font-medium file:bg-primary file:text-white hover:file:bg-primary-container file:cursor-pointer"
+          />
+        </div>
+
+        <!-- Results -->
+        <div v-if="importResults" class="bg-surface-low rounded-xl p-4">
+          <div class="text-sm font-semibold text-on-surface mb-2">{{ locale === 'zh' ? '导入结果' : 'Import Results' }}</div>
+          <div class="grid grid-cols-3 gap-3 text-center mb-3">
+            <div>
+              <div class="text-lg font-bold text-on-surface">{{ importResults.total }}</div>
+              <div class="text-[10px] text-outline uppercase">{{ locale === 'zh' ? '总行数' : 'Total' }}</div>
+            </div>
+            <div>
+              <div class="text-lg font-bold text-emerald-600">{{ importResults.imported }}</div>
+              <div class="text-[10px] text-outline uppercase">{{ locale === 'zh' ? '成功导入' : 'Imported' }}</div>
+            </div>
+            <div>
+              <div class="text-lg font-bold text-amber-600">{{ importResults.skipped.length }}</div>
+              <div class="text-[10px] text-outline uppercase">{{ locale === 'zh' ? '跳过(重复)' : 'Skipped' }}</div>
+            </div>
+          </div>
+          <div v-if="importResults.skipped.length" class="max-h-32 overflow-y-auto">
+            <div v-for="s in importResults.skipped" :key="s" class="text-xs text-amber-600 py-0.5">{{ s }}</div>
+          </div>
+        </div>
+      </div>
+
+      <template #footer>
+        <div class="flex justify-end gap-3">
+          <button @click="showImportDialog = false" class="px-5 py-2 rounded-lg bg-surface-low text-sm text-on-surface-variant font-medium hover:bg-surface-high transition cursor-pointer">
+            {{ locale === 'zh' ? '关闭' : 'Close' }}
+          </button>
+          <button
+            @click="handleImport"
+            :disabled="!importFile || importing"
+            class="px-5 py-2 rounded-lg bg-primary text-white text-sm font-semibold hover:bg-primary-container transition cursor-pointer disabled:opacity-50"
+          >
+            {{ importing ? (locale === 'zh' ? '导入中...' : 'Importing...') : (locale === 'zh' ? '开始导入' : 'Start Import') }}
+          </button>
+        </div>
+      </template>
+    </el-dialog>
   </div>
 </template>

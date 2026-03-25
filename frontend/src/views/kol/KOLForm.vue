@@ -22,51 +22,46 @@ const form = reactive({
   contact_person: '',
   region_id: '',
   tags: [] as string[],
-  contact_info: {} as Record<string, string>,
-  pricing: {} as Record<string, string | number>,
   notes: '',
-  referral_code: '',
 })
 
-const contactEntries = ref<{ key: string; value: string }[]>([])
-const pricingEntries = ref<{ key: string; value: string }[]>([])
 const platformEntries = ref<{ platform: string; handle: string; url: string }[]>([])
 
-// Dedup: fuzzy match warning
+// Strict dedup: exact handle match
 const dupWarning = ref('')
 const dupMatches = ref<string[]>([])
+const dupBlocked = ref(false)
 
-watch(() => form.name, (newName) => {
-  if (!newName || newName.length < 2 || isEdit.value) {
-    dupWarning.value = ''
-    dupMatches.value = []
-    return
+function checkDuplicateHandles() {
+  if (isEdit.value) { dupWarning.value = ''; dupBlocked.value = false; return }
+  const matches: string[] = []
+  for (const entry of platformEntries.value) {
+    if (!entry.handle.trim()) continue
+    const handle = entry.handle.trim().replace(/^@/, '')
+    const found = kolStore.kols.filter(k =>
+      (k.platforms || []).some(p =>
+        p.handle?.toLowerCase() === handle.toLowerCase()
+      )
+    )
+    for (const k of found) {
+      matches.push(`${k.name} (@${k.platforms?.[0]?.handle})`)
+    }
   }
-  // Check against existing KOLs
-  const lower = newName.toLowerCase().trim()
-  const matches = kolStore.kols.filter(k => {
-    const kName = k.name.toLowerCase()
-    // Exact match
-    if (kName === lower) return true
-    // Contains
-    if (kName.includes(lower) || lower.includes(kName)) return true
-    // Handle match
-    const handles = (k.platforms || []).map(p => p.handle?.toLowerCase())
-    if (handles.some(h => h && (h.includes(lower) || lower.includes(h)))) return true
-    // Levenshtein-like: first 3 chars match + similar length
-    if (lower.length >= 3 && kName.startsWith(lower.slice(0, 3)) && Math.abs(kName.length - lower.length) <= 3) return true
-    return false
-  })
   if (matches.length > 0) {
-    dupMatches.value = matches.slice(0, 5).map(k => `${k.name} (@${k.platforms?.[0]?.handle || '?'})`)
+    dupMatches.value = [...new Set(matches)].slice(0, 5)
     dupWarning.value = locale.value === 'zh'
-      ? `发现 ${matches.length} 个相似 KOL，请确认是否重复`
-      : `Found ${matches.length} similar KOL(s), please verify`
+      ? `账号已存在，无法重复录入`
+      : `Handle already exists, cannot add duplicate`
+    dupBlocked.value = true
   } else {
     dupWarning.value = ''
     dupMatches.value = []
+    dupBlocked.value = false
   }
-})
+}
+
+// Watch handle changes for dedup
+watch(platformEntries, checkDuplicateHandles, { deep: true })
 
 const rules: FormRules = {
   name: [{ required: true, message: 'KOL name is required', trigger: 'blur' }],
@@ -79,40 +74,28 @@ const regionOptions = [
   { label: 'LATAM', value: 'LATAM' }, { label: 'MEA', value: 'MEA' },
 ]
 
-// Product tags (new!) + existing crypto tags
 const productTags = ['Swap', 'Meme', 'RWA', 'Card', 'Future', 'Earn', 'US Stocks', 'QR Payment', 'Predictive Market']
 const cryptoTags = ['DeFi', 'NFT', 'Trading', 'AI', 'Gaming', 'Infrastructure', 'Analysis', 'VC']
-const allSuggestedTags = [...productTags, ...cryptoTags]
 
 const platformOptions = ['Twitter', 'YouTube', 'Telegram', 'Discord', 'Instagram', 'TikTok']
 
 onMounted(async () => {
-  // Fetch KOLs list for dedup check
   if (kolStore.kols.length === 0) await kolStore.fetchKOLs()
-
   if (isEdit.value) {
     loading.value = true
     try {
       const kol = await kolStore.fetchKOL(kolId.value)
       if (kol) {
         form.name = kol.name
-        form.contact_person = kol.contact_person
+        form.contact_person = kol.contact_person || ''
         form.region_id = kol.region_id || ''
-        form.tags = [...kol.tags]
-        form.notes = kol.notes
-        contactEntries.value = Object.entries(kol.contact_info || {}).map(([key, value]) => ({ key, value }))
-        pricingEntries.value = Object.entries(kol.pricing || {}).map(([key, value]) => ({ key, value: String(value) }))
+        form.tags = [...(kol.tags || [])]
+        form.notes = kol.notes || ''
       }
-    } finally {
-      loading.value = false
-    }
+    } finally { loading.value = false }
   }
 })
 
-function addContactEntry() { contactEntries.value.push({ key: '', value: '' }) }
-function removeContactEntry(i: number) { contactEntries.value.splice(i, 1) }
-function addPricingEntry() { pricingEntries.value.push({ key: '', value: '' }) }
-function removePricingEntry(i: number) { pricingEntries.value.splice(i, 1) }
 function addPlatformEntry() { platformEntries.value.push({ platform: '', handle: '', url: '' }) }
 function removePlatformEntry(i: number) { platformEntries.value.splice(i, 1) }
 
@@ -126,20 +109,19 @@ async function handleSubmit() {
   const valid = await formRef.value?.validate().catch(() => false)
   if (!valid) return
 
-  const contact_info: Record<string, string> = {}
-  contactEntries.value.forEach(e => { if (e.key.trim()) contact_info[e.key.trim()] = e.value })
-  const pricing: Record<string, string | number> = {}
-  pricingEntries.value.forEach(e => {
-    if (e.key.trim()) { const n = Number(e.value); pricing[e.key.trim()] = isNaN(n) ? e.value : n }
-  })
+  // Block if duplicate handle
+  if (dupBlocked.value) {
+    ElMessage.error(locale.value === 'zh' ? '存在重复账号，无法提交' : 'Duplicate handle detected, cannot submit')
+    return
+  }
 
   const payload = {
     name: form.name,
     contact_person: form.contact_person,
     region_id: form.region_id || undefined,
     tags: form.tags,
-    contact_info,
-    pricing,
+    contact_info: {},
+    pricing: {},
     notes: form.notes,
   }
 
@@ -152,7 +134,7 @@ async function handleSubmit() {
     } else {
       const newKol = await kolStore.createKOL(payload)
       for (const p of platformEntries.value) {
-        if (p.platform && p.handle) await kolStore.addPlatform(newKol.id, p)
+        if (p.platform && p.handle) await kolStore.addPlatform(newKol.id, { ...p, handle: p.handle.replace(/^@/, '') })
       }
       ElMessage.success('Created')
       router.push(`/kols/${newKol.id}`)
@@ -167,7 +149,6 @@ async function handleSubmit() {
 
 <template>
   <div class="font-body" v-loading="loading">
-    <!-- Header -->
     <div class="flex items-center justify-between mb-6">
       <button @click="router.back()" class="flex items-center gap-1 text-sm text-on-surface-variant hover:text-primary transition cursor-pointer">
         <span class="material-symbols-outlined text-lg">arrow_back</span>
@@ -189,22 +170,11 @@ async function handleSubmit() {
             <el-input v-model="form.name" placeholder="e.g. CryptoAlpha" />
           </el-form-item>
           <el-form-item :label="locale === 'zh' ? 'BD 联系人' : 'BD Contact'">
-            <el-input v-model="form.contact_person" placeholder="e.g. Alex Chen" />
+            <el-input v-model="form.contact_person" placeholder="e.g. Alex" />
           </el-form-item>
         </div>
 
-        <!-- Dedup warning -->
-        <div v-if="dupWarning" class="mt-2 p-3 bg-amber-50 rounded-lg">
-          <div class="flex items-center gap-2 text-amber-700 text-sm font-medium mb-1">
-            <span class="material-symbols-outlined text-lg">warning</span>
-            {{ dupWarning }}
-          </div>
-          <div class="flex flex-wrap gap-2 mt-1">
-            <span v-for="m in dupMatches" :key="m" class="text-xs text-amber-600 bg-amber-100 px-2 py-0.5 rounded-full">{{ m }}</span>
-          </div>
-        </div>
-
-        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mt-4">
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mt-2">
           <el-form-item :label="locale === 'zh' ? '区域' : 'Region'">
             <el-select v-model="form.region_id" :placeholder="locale === 'zh' ? '选择区域' : 'Select region'" clearable class="w-full">
               <el-option v-for="r in regionOptions" :key="r.value" :label="r.label" :value="r.value" />
@@ -212,41 +182,41 @@ async function handleSubmit() {
           </el-form-item>
         </div>
 
-        <!-- Tags with product tags highlighted -->
-        <div class="mt-2">
+        <!-- Tags — use plain buttons, no el-select re-render -->
+        <div class="mt-4">
           <label class="text-xs text-outline uppercase tracking-wider font-medium mb-2 block">
             {{ locale === 'zh' ? '标签' : 'Tags' }}
           </label>
           <div class="mb-2">
             <span class="text-[10px] text-primary uppercase tracking-wider font-bold mr-2">Product</span>
-            <button
+            <span
               v-for="tag in productTags" :key="'p-'+tag"
-              @click="toggleTag(tag)"
+              @click.prevent.stop="toggleTag(tag)"
               :class="[
-                'px-2.5 py-1 rounded-full text-xs font-medium transition cursor-pointer mr-1.5 mb-1 min-h-[36px]',
+                'inline-block px-2.5 py-1 rounded-full text-xs font-medium cursor-pointer mr-1.5 mb-1 select-none',
                 form.tags.includes(tag)
                   ? 'bg-primary text-white'
                   : 'bg-primary-fixed/40 text-primary hover:bg-primary-fixed'
               ]"
-            >{{ tag }}</button>
+            >{{ tag }}</span>
           </div>
           <div>
             <span class="text-[10px] text-outline uppercase tracking-wider font-bold mr-2">Crypto</span>
-            <button
+            <span
               v-for="tag in cryptoTags" :key="'c-'+tag"
-              @click="toggleTag(tag)"
+              @click.prevent.stop="toggleTag(tag)"
               :class="[
-                'px-2.5 py-1 rounded-full text-xs font-medium transition cursor-pointer mr-1.5 mb-1 min-h-[36px]',
+                'inline-block px-2.5 py-1 rounded-full text-xs font-medium cursor-pointer mr-1.5 mb-1 select-none',
                 form.tags.includes(tag)
                   ? 'bg-primary text-white'
                   : 'bg-surface-low text-on-surface-variant hover:bg-surface-high'
               ]"
-            >{{ tag }}</button>
+            >{{ tag }}</span>
           </div>
-          <!-- Custom tag input -->
-          <el-select v-model="form.tags" multiple filterable allow-create default-first-option
-            :placeholder="locale === 'zh' ? '输入自定义标签后回车' : 'Type custom tag and press Enter'"
-            class="w-full mt-2" />
+          <!-- Show selected tags -->
+          <div v-if="form.tags.length" class="mt-2 text-xs text-outline">
+            {{ locale === 'zh' ? '已选' : 'Selected' }}: {{ form.tags.join(', ') }}
+          </div>
         </div>
 
         <el-form-item :label="locale === 'zh' ? '备注' : 'Notes'" class="mt-4">
@@ -254,11 +224,11 @@ async function handleSubmit() {
         </el-form-item>
       </div>
 
-      <!-- Platforms (new KOL only) -->
+      <!-- Platforms -->
       <div v-if="!isEdit" class="bg-surface-card rounded-xl p-4 md:p-6 shadow-[0_20px_40px_rgba(77,65,223,0.04)]">
         <div class="flex items-center justify-between mb-4">
           <h3 class="font-headline font-bold text-on-surface">{{ locale === 'zh' ? '平台账号' : 'Social Platforms' }}</h3>
-          <button @click="addPlatformEntry" class="flex items-center gap-1 text-xs text-primary font-medium cursor-pointer min-h-[44px]">
+          <button @click.prevent="addPlatformEntry" type="button" class="flex items-center gap-1 text-xs text-primary font-medium cursor-pointer min-h-[44px]">
             <span class="material-symbols-outlined text-sm">add</span> Add
           </button>
         </div>
@@ -267,20 +237,31 @@ async function handleSubmit() {
             <option value="">Platform</option>
             <option v-for="p in platformOptions" :key="p" :value="p.toLowerCase()">{{ p }}</option>
           </select>
-          <input v-model="entry.handle" placeholder="Handle" class="px-3 py-2.5 rounded-lg bg-surface-low text-sm flex-1 border-none focus:outline-none focus:ring-2 focus:ring-primary/20 min-h-[44px]" />
+          <input v-model="entry.handle" placeholder="@handle (e.g. VitalikButerin)" class="px-3 py-2.5 rounded-lg bg-surface-low text-sm flex-1 border-none focus:outline-none focus:ring-2 focus:ring-primary/20 min-h-[44px]" />
           <input v-model="entry.url" placeholder="Profile URL" class="px-3 py-2.5 rounded-lg bg-surface-low text-sm flex-1 md:flex-[2] border-none focus:outline-none focus:ring-2 focus:ring-primary/20 min-h-[44px]" />
-          <button @click="removePlatformEntry(i)" class="p-2 cursor-pointer self-end md:self-auto min-h-[44px]"><span class="material-symbols-outlined text-error text-lg">close</span></button>
+          <button @click.prevent="removePlatformEntry(i)" type="button" class="p-2 cursor-pointer self-end md:self-auto min-h-[44px]"><span class="material-symbols-outlined text-error text-lg">close</span></button>
         </div>
         <p v-if="!platformEntries.length" class="text-xs text-outline">Click Add to link social accounts</p>
+
+        <!-- Dedup warning -->
+        <div v-if="dupWarning" class="mt-3 p-3 bg-red-50 rounded-lg">
+          <div class="flex items-center gap-2 text-red-700 text-sm font-medium mb-1">
+            <span class="material-symbols-outlined text-lg">block</span>
+            {{ dupWarning }}
+          </div>
+          <div class="flex flex-wrap gap-2 mt-1">
+            <span v-for="m in dupMatches" :key="m" class="text-xs text-red-600 bg-red-100 px-2 py-0.5 rounded-full">{{ m }}</span>
+          </div>
+        </div>
       </div>
 
       <!-- Submit -->
       <div class="flex items-center gap-3 pt-2">
-        <button @click="handleSubmit" :disabled="submitting"
+        <button @click.prevent="handleSubmit" :disabled="submitting || dupBlocked" type="button"
           class="flex-1 md:flex-none px-6 py-3 md:py-2.5 rounded-xl bg-gradient-to-r from-primary to-primary-container text-white text-sm font-semibold shadow-lg shadow-primary/20 transition cursor-pointer disabled:opacity-50 min-h-[44px]">
           {{ submitting ? 'Saving...' : (isEdit ? 'Save Changes' : 'Create KOL') }}
         </button>
-        <button @click="router.back()" class="flex-1 md:flex-none px-6 py-3 md:py-2.5 rounded-xl bg-surface-low text-sm text-on-surface-variant font-medium hover:bg-surface-high transition cursor-pointer min-h-[44px]">
+        <button @click.prevent="router.back()" type="button" class="flex-1 md:flex-none px-6 py-3 md:py-2.5 rounded-xl bg-surface-low text-sm text-on-surface-variant font-medium hover:bg-surface-high transition cursor-pointer min-h-[44px]">
           Cancel
         </button>
       </div>

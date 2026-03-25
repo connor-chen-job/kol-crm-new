@@ -31,10 +31,6 @@ class PlatformType(str, enum.Enum):
     telegram = "telegram"
     youtube = "youtube"
     tiktok = "tiktok"
-    facebook = "facebook"
-    twitch = "twitch"
-    bilibili = "bilibili"
-    other = "other"
 
 
 class KOL(Base):
@@ -71,7 +67,7 @@ class KOL(Base):
 
     # ---- relationships ----
     region: Mapped["Region"] = relationship(  # noqa: F821
-        "Region", back_populates="kols"
+        "Region", back_populates="kols", lazy="selectin"
     )
     platforms: Mapped[list["KOLPlatform"]] = relationship(
         "KOLPlatform",
@@ -80,7 +76,7 @@ class KOL(Base):
         lazy="selectin",
     )
     collaborations: Mapped[list["Collaboration"]] = relationship(  # noqa: F821
-        "Collaboration", back_populates="kol"
+        "Collaboration", back_populates="kol", lazy="selectin"
     )
 
     def __repr__(self) -> str:

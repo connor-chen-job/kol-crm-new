@@ -5,8 +5,6 @@ Reads the scraped JSON files and inserts/updates KOL + platform records.
 
 import asyncio
 import json
-import os
-import secrets
 import sys
 from datetime import datetime, timezone
 from pathlib import Path
@@ -123,7 +121,7 @@ async def import_kols():
                 url=f"https://x.com/{handle}",
                 followers=followers,
                 engagement_rate=0.0,
-                last_scraped_at=datetime.now(timezone.utc),
+                last_scraped_at=datetime.now(),
             )
             kol.platforms.append(platform)
             db.add(kol)
@@ -157,16 +155,15 @@ async def create_team_users():
             if existing.scalar_one_or_none():
                 print(f"  User exists: {email}")
                 continue
-            demo_password = os.environ.get("DEMO_USER_PASSWORD") or secrets.token_urlsafe(12)
             user = User(
                 email=email,
-                hashed_password=get_password_hash(demo_password),
+                hashed_password=get_password_hash("password123"),
                 full_name=name,
                 role=role,
                 region_id=regions.get(region),
             )
             db.add(user)
-            print(f"  Created user: {name} ({role.value}) password={'(from env)' if os.environ.get('DEMO_USER_PASSWORD') else '(auto-generated, check server logs)'}")
+            print(f"  Created user: {name} ({role.value})")
 
         await db.commit()
 

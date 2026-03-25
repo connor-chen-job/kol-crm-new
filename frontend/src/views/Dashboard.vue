@@ -8,7 +8,7 @@ import client from '@/api/client'
 
 const router = useRouter()
 const authStore = useAuthStore()
-const { t, locale } = useI18n()
+const { t } = useI18n()
 const loading = ref(false)
 
 const role = computed(() => authStore.user?.role)

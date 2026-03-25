@@ -30,13 +30,14 @@ client.interceptors.response.use(
   (response) => response,
   async (error) => {
     if (error.response?.status === 401) {
-      localStorage.removeItem('access_token')
-      localStorage.removeItem('refresh_token')
-      localStorage.removeItem('user')
-      // Use path only (no query/hash) to prevent nested redirect chains
-      const currentPath = router.currentRoute.value.path
-      const query = currentPath !== '/login' ? { redirect: currentPath } : undefined
-      router.push({ path: '/login', query })
+      // Don't redirect on login attempts — let the login page handle the error
+      const url = error.config?.url || ''
+      if (!url.includes('/auth/login')) {
+        localStorage.removeItem('access_token')
+        localStorage.removeItem('refresh_token')
+        localStorage.removeItem('user')
+        router.push({ path: '/login', query: { redirect: router.currentRoute.value.fullPath } })
+      }
     }
     return Promise.reject(error)
   },

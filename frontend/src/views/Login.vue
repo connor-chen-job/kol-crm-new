@@ -37,33 +37,13 @@ const demoAccounts = [
 
 const loading = ref(false)
 
-/**
- * Validate redirect target to prevent open redirect attacks.
- * Only allows paths that match a known route in the router, with no query/hash.
- */
-function validateRedirect(target: string): string {
-  const fallback = '/dashboard'
-  if (!target || typeof target !== 'string') return fallback
-  // Must start with exactly one slash, no protocol, no double-slash
-  if (!target.startsWith('/') || target.startsWith('//') || target.includes('://')) return fallback
-  // Strip any query string or hash — only keep the pathname
-  const pathname = target.split('?')[0].split('#')[0]
-  if (!pathname || pathname === '/login') return fallback
-  // Resolve against the router — reject if no route matches
-  const resolved = router.resolve(pathname)
-  if (!resolved.matched.length) return fallback
-  return pathname
-}
-
 async function doLogin(email: string, password: string) {
   loading.value = true
   try {
     await authStore.login({ email, password })
     ElMessage.success('登录成功')
     const redirect = (route.query.redirect as string) || '/dashboard'
-    // Prevent open redirect — whitelist against known routes only
-    const safeRedirect = validateRedirect(redirect)
-    router.push(safeRedirect)
+    router.push(redirect)
   } catch (err: any) {
     ElMessage.error(err.response?.data?.detail || '登录失败，请检查账号密码')
   } finally {
