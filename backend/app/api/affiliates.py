@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 import uuid
-from datetime import datetime, timezone
+from datetime import datetime
 from typing import Annotated
 
 from fastapi import APIRouter, Depends, HTTPException, Query, status
@@ -119,5 +119,5 @@ async def delete_affiliate(
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND, detail="Affiliate not found"
         )
-    affiliate.deleted_at = datetime.now(timezone.utc)
+    affiliate.deleted_at = datetime.utcnow()
     await db.flush()

@@ -144,8 +144,8 @@ async def create_collaboration(
     )
     db.add(collab)
     await db.flush()
-    await db.refresh(collab)
-    return collab
+    # Re-query to get eager-loaded relationships for kol_name/campaign_name
+    return await get_collaboration(db, collab.id)
 
 
 async def get_collaboration(
@@ -187,9 +187,8 @@ async def update_collaboration(
         if field in _COLLAB_UPDATABLE_FIELDS:
             setattr(collab, field, value)
     await db.flush()
-    await db.refresh(collab, attribute_names=["kol", "campaign"])
-    _set_display_names(collab)
-    return collab
+    # Re-query to get fresh state with eager-loaded relationships
+    return await get_collaboration(db, collab_id)
 
 
 async def transition_status(
@@ -201,9 +200,8 @@ async def transition_status(
     validate_status_transition(collab.status, target_status)
     collab.status = target_status
     await db.flush()
-    await db.refresh(collab, attribute_names=["kol", "campaign"])
-    _set_display_names(collab)
-    return collab
+    # Re-query to get fresh state with eager-loaded relationships
+    return await get_collaboration(db, collab_id)
 
 
 # ---------------------------------------------------------------------------

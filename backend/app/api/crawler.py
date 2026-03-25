@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 import uuid
-from datetime import datetime, timezone
+from datetime import datetime
 from typing import Annotated
 
 from fastapi import APIRouter, Depends, HTTPException, Query, status
@@ -100,7 +100,7 @@ async def cancel_crawl_job(
 
     job.status = CrawlJobStatus.failed
     job.error_message = "Cancelled by user"
-    job.finished_at = datetime.now(timezone.utc)
+    job.finished_at = datetime.utcnow()
     await db.flush()
     await db.refresh(job)
     return job

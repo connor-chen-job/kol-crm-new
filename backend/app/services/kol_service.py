@@ -5,7 +5,7 @@ from __future__ import annotations
 import csv
 import io
 import uuid
-from datetime import datetime, timezone
+from datetime import datetime
 
 from fastapi import HTTPException, status
 from sqlalchemy import select, or_, func
@@ -142,7 +142,7 @@ async def update_kol(db: AsyncSession, kol_id: uuid.UUID, data: KOLUpdate) -> KO
 
 async def delete_kol(db: AsyncSession, kol_id: uuid.UUID) -> None:
     kol = await get_kol(db, kol_id)
-    kol.deleted_at = datetime.now(timezone.utc)
+    kol.deleted_at = datetime.utcnow()
     await db.flush()
 
 

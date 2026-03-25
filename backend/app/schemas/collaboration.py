@@ -47,7 +47,7 @@ class CollaborationStatusUpdate(BaseModel):
 
 
 class CollaborationResponse(BaseModel):
-    model_config = ConfigDict(from_attributes=True)
+    model_config = ConfigDict(from_attributes=True, populate_by_name=True)
 
     id: UUID
     campaign_id: UUID
@@ -59,6 +59,6 @@ class CollaborationResponse(BaseModel):
     publish_deadline: datetime | None = None
     kol_name: str | None = None
     campaign_name: str | None = None
-    links: list[CampaignLinkResponse] = Field(default_factory=list)
+    links: list[CampaignLinkResponse] = Field(default_factory=list, validation_alias="campaign_links")
     created_at: datetime
     updated_at: datetime | None = None
