@@ -10,7 +10,11 @@
     "build:demo": "VITE_DEMO=true vite build",
     "preview": "vite preview",
     "preview:demo": "VITE_DEMO=true vite build && vite preview --host",
-    "type-check": "vue-tsc --noEmit"
+    "type-check": "vue-tsc --noEmit",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "test:e2e": "playwright test --config playwright.config.ts",
+    "test:smoke": "playwright test --config playwright.config.ts e2e/midscene/"
   },
   "dependencies": {
     "@element-plus/icons-vue": "^2.3.1",
@@ -23,13 +27,18 @@
     "vue-router": "^4.3.0"
   },
   "devDependencies": {
+    "@midscene/web": "^1.5.8",
+    "@playwright/test": "^1.58.2",
     "@tailwindcss/vite": "^4.2.2",
     "@types/node": "^20.11.19",
     "@vitejs/plugin-vue": "^5.0.4",
+    "@vue/test-utils": "^2.4.6",
+    "happy-dom": "^17.6.1",
     "sass": "^1.71.1",
     "tailwindcss": "^4.2.2",
     "typescript": "^5.3.3",
     "vite": "^5.1.6",
+    "vitest": "^3.2.4",
     "vue-tsc": "^2.0.6"
   }
 }

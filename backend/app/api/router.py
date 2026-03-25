@@ -2,7 +2,6 @@
 
 from fastapi import APIRouter
 
-from app.api.admin import router as admin_router
 from app.api.affiliates import router as affiliates_router
 from app.api.auth import router as auth_router
 from app.api.campaigns import router as campaigns_router
@@ -16,7 +15,7 @@ from app.api.users import router as users_router
 
 router = APIRouter()
 
-router.include_router(admin_router, prefix="/admin", tags=["admin"])
+router.include_router(users_router, prefix="/admin/users", tags=["admin"])
 router.include_router(auth_router, prefix="/auth", tags=["auth"])
 router.include_router(users_router, prefix="/users", tags=["users"])
 router.include_router(kols_router, prefix="/kols", tags=["kols"])

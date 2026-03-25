@@ -50,7 +50,10 @@ async def check_data_access(
     """
     from sqlalchemy import select
 
-    result = await db.execute(select(model).where(model.id == record_id))
+    stmt = select(model).where(model.id == record_id)
+    if hasattr(model, "deleted_at"):
+        stmt = stmt.where(model.deleted_at.is_(None))
+    result = await db.execute(stmt)
     record = result.scalar_one_or_none()
 
     if record is None:

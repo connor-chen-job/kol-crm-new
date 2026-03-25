@@ -9,7 +9,7 @@ from fastapi import HTTPException, status
 from sqlalchemy import select, func
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.models.campaign import Campaign, CampaignLink, LinkMetrics
+from app.models.campaign import Campaign, CampaignLink, CampaignStatus, LinkMetrics
 from app.models.collaboration import Collaboration
 from app.models.user import User, UserRole
 from app.schemas.campaign import CampaignCreate, CampaignUpdate
@@ -45,7 +45,27 @@ async def get_campaigns(
         query = query.where(
             (Campaign.created_by == current_user.id) | Campaign.id.in_(collab_campaign_ids)
         )
-    return await paginate(db, query, page, page_size)
+    paginated = await paginate(db, query, page, page_size)
+
+    # Populate collaboration_count for each campaign
+    if paginated.items:
+        campaign_ids = [c.id for c in paginated.items]
+        count_result = await db.execute(
+            select(
+                Collaboration.campaign_id,
+                func.count(Collaboration.id).label("cnt"),
+            )
+            .where(
+                Collaboration.campaign_id.in_(campaign_ids),
+                Collaboration.deleted_at.is_(None),
+            )
+            .group_by(Collaboration.campaign_id)
+        )
+        count_map = {row.campaign_id: row.cnt for row in count_result.all()}
+        for campaign in paginated.items:
+            campaign.collaboration_count = count_map.get(campaign.id, 0)
+
+    return paginated
 
 
 # ---------------------------------------------------------------------------
@@ -82,10 +102,47 @@ async def get_campaign(db: AsyncSession, campaign_id: uuid.UUID) -> Campaign:
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND, detail="Campaign not found"
         )
+
+    # Populate collaboration_count
+    count_result = await db.execute(
+        select(func.count(Collaboration.id)).where(
+            Collaboration.campaign_id == campaign_id,
+            Collaboration.deleted_at.is_(None),
+        )
+    )
+    campaign.collaboration_count = count_result.scalar_one()
+
     return campaign
 
 
-_CAMPAIGN_UPDATABLE_FIELDS = {"name", "description", "start_date", "end_date", "budget"}
+_CAMPAIGN_UPDATABLE_FIELDS = {"name", "description", "start_date", "end_date", "budget", "status"}
+
+
+# ---------------------------------------------------------------------------
+# Allowed status transitions
+# ---------------------------------------------------------------------------
+
+CAMPAIGN_ALLOWED_TRANSITIONS: dict[CampaignStatus, list[CampaignStatus]] = {
+    CampaignStatus.draft: [CampaignStatus.active],
+    CampaignStatus.active: [CampaignStatus.completed],
+    CampaignStatus.completed: [CampaignStatus.archived],
+    CampaignStatus.archived: [],
+}
+
+
+def _validate_campaign_status_transition(
+    current: CampaignStatus, target: CampaignStatus
+) -> None:
+    """Raise 400 if the transition is not allowed."""
+    allowed = CAMPAIGN_ALLOWED_TRANSITIONS.get(current, [])
+    if target not in allowed:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail=(
+                f"Transition from '{current.value}' to '{target.value}' is not allowed. "
+                f"Allowed targets: {[s.value for s in allowed]}"
+            ),
+        )
 
 
 async def update_campaign(
@@ -93,6 +150,11 @@ async def update_campaign(
 ) -> Campaign:
     campaign = await get_campaign(db, campaign_id)
     update_data = data.model_dump(exclude_unset=True)
+
+    # Validate status transition before applying updates
+    if "status" in update_data:
+        _validate_campaign_status_transition(campaign.status, update_data["status"])
+
     for field, value in update_data.items():
         if field in _CAMPAIGN_UPDATABLE_FIELDS:
             setattr(campaign, field, value)

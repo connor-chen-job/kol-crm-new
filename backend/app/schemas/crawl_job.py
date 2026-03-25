@@ -40,14 +40,3 @@ class CrawlJobResponse(BaseModel):
     finished_at: datetime | None = None
     created_at: datetime
     updated_at: datetime | None = None
-
-
-class CrawlJobList(BaseModel):
-    """Paginated list of crawl jobs."""
-
-    model_config = ConfigDict(from_attributes=True)
-
-    items: list[CrawlJobResponse]
-    total: int
-    page: int
-    page_size: int

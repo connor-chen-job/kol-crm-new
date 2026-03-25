@@ -31,6 +31,10 @@ class PlatformType(str, enum.Enum):
     telegram = "telegram"
     youtube = "youtube"
     tiktok = "tiktok"
+    facebook = "facebook"
+    twitch = "twitch"
+    bilibili = "bilibili"
+    other = "other"
 
 
 class KOL(Base):
