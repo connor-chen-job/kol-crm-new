@@ -46,8 +46,14 @@ async def seed_regions() -> None:
         print(f"Regions: {inserted} inserted, {len(existing_codes)} already existed.")
 
 
+def _redact_url(url: str) -> str:
+    """Redact password from database URL for safe logging."""
+    import re
+    return re.sub(r"://[^:]+:[^@]+@", "://*****:*****@", url)
+
+
 async def main() -> None:
-    print(f"Seeding database: {settings.DATABASE_URL}")
+    print(f"Seeding database: {_redact_url(settings.DATABASE_URL)}")
     await seed_regions()
     await engine.dispose()
     print("Seed complete.")

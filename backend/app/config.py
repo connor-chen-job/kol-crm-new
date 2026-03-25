@@ -1,4 +1,5 @@
 import logging
+import os
 import secrets
 
 from pydantic_settings import BaseSettings, SettingsConfigDict
@@ -6,6 +7,8 @@ from pydantic_settings import BaseSettings, SettingsConfigDict
 _logger = logging.getLogger(__name__)
 
 _INSECURE_DEFAULT_KEY = "change-me-in-production-use-a-real-secret-key"
+
+_is_production = os.getenv("ENV", "development").lower() in ("production", "prod")
 
 
 class Settings(BaseSettings):
@@ -17,8 +20,8 @@ class Settings(BaseSettings):
 
     APP_NAME: str = "KOL CRM"
 
-    # Database
-    DATABASE_URL: str = "postgresql+asyncpg://kol_user:kol_pass@db:5432/kol_crm"
+    # Database — MUST be set via DATABASE_URL env var (or .env file)
+    DATABASE_URL: str
 
     # Redis
     REDIS_URL: str = "redis://redis:6379/0"
@@ -46,6 +49,14 @@ class Settings(BaseSettings):
 
 
 settings = Settings()
+
+# --- Security guardrails ---------------------------------------------------
+
+if _is_production and settings.SECRET_KEY == _INSECURE_DEFAULT_KEY:
+    raise RuntimeError(
+        "SECRET_KEY is not set. Refusing to start in production with the default key. "
+        "Generate one with: openssl rand -hex 32"
+    )
 
 if settings.SECRET_KEY == _INSECURE_DEFAULT_KEY:
     settings.SECRET_KEY = secrets.token_hex(32)

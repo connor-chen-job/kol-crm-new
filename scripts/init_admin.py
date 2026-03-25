@@ -62,8 +62,14 @@ async def create_admin() -> None:
         print(f"Admin user created: {email} (role={UserRole.admin.value})")
 
 
+def _redact_url(url: str) -> str:
+    """Redact password from database URL for safe logging."""
+    import re
+    return re.sub(r"://[^:]+:[^@]+@", "://*****:*****@", url)
+
+
 async def main() -> None:
-    print(f"Database: {settings.DATABASE_URL}")
+    print(f"Database: {_redact_url(settings.DATABASE_URL)}")
     await create_admin()
     await engine.dispose()
 

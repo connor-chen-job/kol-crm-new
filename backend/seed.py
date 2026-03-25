@@ -10,6 +10,8 @@ The script is idempotent: it checks for existing records before inserting.
 from __future__ import annotations
 
 import asyncio
+import os
+import sys
 from datetime import date
 
 from sqlalchemy import select
@@ -36,9 +38,9 @@ DEFAULT_REGIONS = [
 ]
 
 ADMIN_USER = {
-    "email": "admin@kol-crm.com",
-    "password": "admin123456",
-    "full_name": "System Admin",
+    "email": os.environ.get("ADMIN_EMAIL", "admin@kol-crm.com"),
+    "password": os.environ.get("ADMIN_PASSWORD", ""),
+    "full_name": os.environ.get("ADMIN_FULL_NAME", "System Admin"),
     "role": UserRole.admin,
 }
 
@@ -155,9 +157,14 @@ async def seed_admin(db: AsyncSession) -> User:
     )
     user = result.scalar_one_or_none()
     if user is None:
+        password = ADMIN_USER["password"]
+        if not password:
+            print("  ERROR: ADMIN_PASSWORD env var is required to seed admin user.")
+            print("  Usage: ADMIN_PASSWORD=<secure-password> python seed.py")
+            sys.exit(1)
         user = User(
             email=ADMIN_USER["email"],
-            hashed_password=get_password_hash(ADMIN_USER["password"]),
+            hashed_password=get_password_hash(password),
             full_name=ADMIN_USER["full_name"],
             role=ADMIN_USER["role"],
         )

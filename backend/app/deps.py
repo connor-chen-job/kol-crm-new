@@ -53,7 +53,9 @@ async def get_current_user(
         uid = uuid.UUID(user_id)
     except ValueError:
         raise credentials_exception
-    result = await db.execute(select(User).where(User.id == uid))
+    result = await db.execute(
+        select(User).where(User.id == uid, User.deleted_at.is_(None))
+    )
     user = result.scalar_one_or_none()
 
     if user is None:
@@ -82,10 +84,10 @@ def require_role(*roles: str) -> Callable:
     async def _check_role(
         current_user=Depends(get_current_active_user),
     ):
-        if current_user.role not in roles:
+        if current_user.role.value not in roles:
             raise HTTPException(
                 status_code=status.HTTP_403_FORBIDDEN,
-                detail=f"Role '{current_user.role}' is not authorized. Required: {', '.join(roles)}",
+                detail="You do not have permission to perform this action",
             )
         return current_user
 

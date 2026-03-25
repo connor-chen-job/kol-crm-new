@@ -27,7 +27,7 @@ async def list_campaigns(
     page_size: int = Query(20, ge=1, le=100),
 ) -> PaginatedResponse:
     """List campaigns, paginated."""
-    return await campaign_service.get_campaigns(db, page, page_size)
+    return await campaign_service.get_campaigns(db, current_user, page, page_size)
 
 
 @router.post(

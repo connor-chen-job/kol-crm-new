@@ -5,7 +5,7 @@ from __future__ import annotations
 import uuid
 
 from fastapi import HTTPException, status
-from sqlalchemy import Select
+from sqlalchemy import Select, literal
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.models.user import User, UserRole
@@ -31,7 +31,8 @@ def region_filter(query: Select, model, current_user: User) -> Select:
         return query
     if current_user.region_id is not None:
         return query.where(model.region_id == current_user.region_id)
-    return query
+    # Non-admin without a region assignment → return empty result set
+    return query.where(literal(False))
 
 
 async def check_data_access(
@@ -60,6 +61,11 @@ async def check_data_access(
 
     if current_user.role != UserRole.admin:
         record_region = getattr(record, "region_id", None)
+        if current_user.region_id is None:
+            raise HTTPException(
+                status_code=status.HTTP_403_FORBIDDEN,
+                detail="You do not have access to this record",
+            )
         if record_region is not None and record_region != current_user.region_id:
             raise HTTPException(
                 status_code=status.HTTP_403_FORBIDDEN,

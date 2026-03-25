@@ -3,7 +3,7 @@ from enum import Enum
 
 from uuid import UUID
 
-from pydantic import BaseModel, ConfigDict, Field, HttpUrl, field_serializer
+from pydantic import BaseModel, ConfigDict, Field, HttpUrl, field_serializer, field_validator
 
 
 class Platform(str, Enum):
@@ -58,9 +58,25 @@ class KOLCreate(BaseModel):
     contact_person: str = Field(..., min_length=1, max_length=255)
     contact_info: dict = Field(default_factory=dict)
     region_id: str | UUID | None = None
-    tags: list[str] = Field(default_factory=list)
+    tags: list[str] = Field(default_factory=list, max_length=50)
     pricing: dict = Field(default_factory=dict)
-    notes: str | None = None
+    notes: str | None = Field(None, max_length=10000)
+
+    @field_validator("contact_info", "pricing")
+    @classmethod
+    def validate_dict_size(cls, v: dict) -> dict:
+        import json
+        if len(json.dumps(v)) > 10000:
+            raise ValueError("Object too large (max 10KB serialized)")
+        return v
+
+    @field_validator("tags")
+    @classmethod
+    def validate_tag_items(cls, v: list[str]) -> list[str]:
+        for tag in v:
+            if len(tag) > 100:
+                raise ValueError("Each tag must be 100 characters or less")
+        return v
 
 
 class KOLUpdate(BaseModel):
@@ -68,9 +84,27 @@ class KOLUpdate(BaseModel):
     contact_person: str | None = Field(None, min_length=1, max_length=255)
     contact_info: dict | None = None
     region_id: str | UUID | None = None
-    tags: list[str] | None = None
+    tags: list[str] | None = Field(None, max_length=50)
     pricing: dict | None = None
-    notes: str | None = None
+    notes: str | None = Field(None, max_length=10000)
+
+    @field_validator("contact_info", "pricing")
+    @classmethod
+    def validate_dict_size(cls, v: dict | None) -> dict | None:
+        if v is not None:
+            import json
+            if len(json.dumps(v)) > 10000:
+                raise ValueError("Object too large (max 10KB serialized)")
+        return v
+
+    @field_validator("tags")
+    @classmethod
+    def validate_tag_items(cls, v: list[str] | None) -> list[str] | None:
+        if v is not None:
+            for tag in v:
+                if len(tag) > 100:
+                    raise ValueError("Each tag must be 100 characters or less")
+        return v
 
 
 # ---------------------------------------------------------------------------

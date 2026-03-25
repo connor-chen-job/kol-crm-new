@@ -51,6 +51,7 @@ async def list_collaborations(
 
     return await collaboration_service.get_collaborations(
         db,
+        current_user=current_user,
         campaign_id=campaign_id,
         kol_id=kol_id,
         status_filter=status_filter,

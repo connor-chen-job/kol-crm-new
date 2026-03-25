@@ -126,11 +126,15 @@ async def get_kol(db: AsyncSession, kol_id: uuid.UUID) -> KOL:
     return kol
 
 
+_KOL_UPDATABLE_FIELDS = {"name", "contact_person", "contact_info", "region_id", "tags", "pricing", "notes"}
+
+
 async def update_kol(db: AsyncSession, kol_id: uuid.UUID, data: KOLUpdate) -> KOL:
     kol = await get_kol(db, kol_id)
     update_data = data.model_dump(exclude_unset=True)
     for field, value in update_data.items():
-        setattr(kol, field, value)
+        if field in _KOL_UPDATABLE_FIELDS:
+            setattr(kol, field, value)
     await db.flush()
     await db.refresh(kol)
     return kol
@@ -198,6 +202,12 @@ async def export_kols_csv(db: AsyncSession, current_user: User) -> str:
     result = await db.execute(query)
     kols = result.scalars().all()
 
+    def _sanitize_csv_cell(value: str) -> str:
+        """Prevent CSV formula injection by prefixing dangerous characters."""
+        if value and value[0] in ("=", "+", "-", "@", "\t", "\r"):
+            return f"'{value}"
+        return value
+
     output = io.StringIO()
     writer = csv.writer(output)
     writer.writerow([
@@ -207,11 +217,11 @@ async def export_kols_csv(db: AsyncSession, current_user: User) -> str:
     for kol in kols:
         writer.writerow([
             str(kol.id),
-            kol.name,
-            kol.contact_person or "",
+            _sanitize_csv_cell(kol.name),
+            _sanitize_csv_cell(kol.contact_person or ""),
             str(kol.region_id) if kol.region_id else "",
             kol.quality_score or "",
-            ";".join(kol.tags) if kol.tags else "",
+            _sanitize_csv_cell(";".join(kol.tags) if kol.tags else ""),
             kol.source.value if kol.source else "",
             kol.created_at.isoformat() if kol.created_at else "",
         ])

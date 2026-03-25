@@ -11,7 +11,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.models.campaign import Campaign, CampaignLink, LinkMetrics
 from app.models.collaboration import Collaboration
-from app.models.user import User
+from app.models.user import User, UserRole
 from app.schemas.campaign import CampaignCreate, CampaignUpdate
 from app.utils.pagination import paginate
 
@@ -23,6 +23,7 @@ from app.utils.pagination import paginate
 
 async def get_campaigns(
     db: AsyncSession,
+    current_user: User,
     page: int = 1,
     page_size: int = 20,
 ):
@@ -31,6 +32,19 @@ async def get_campaigns(
         .where(Campaign.deleted_at.is_(None))
         .order_by(Campaign.created_at.desc())
     )
+    # Non-admin users only see campaigns they created or that have collaborations
+    # involving KOLs in their region
+    if current_user.role != UserRole.admin:
+        from app.models.kol import KOL
+        from app.utils.permissions import region_filter
+        kol_subquery = region_filter(select(KOL.id), KOL, current_user)
+        collab_campaign_ids = (
+            select(Collaboration.campaign_id)
+            .where(Collaboration.kol_id.in_(kol_subquery))
+        )
+        query = query.where(
+            (Campaign.created_by == current_user.id) | Campaign.id.in_(collab_campaign_ids)
+        )
     return await paginate(db, query, page, page_size)
 
 
@@ -71,13 +85,17 @@ async def get_campaign(db: AsyncSession, campaign_id: uuid.UUID) -> Campaign:
     return campaign
 
 
+_CAMPAIGN_UPDATABLE_FIELDS = {"name", "description", "start_date", "end_date", "budget"}
+
+
 async def update_campaign(
     db: AsyncSession, campaign_id: uuid.UUID, data: CampaignUpdate
 ) -> Campaign:
     campaign = await get_campaign(db, campaign_id)
     update_data = data.model_dump(exclude_unset=True)
     for field, value in update_data.items():
-        setattr(campaign, field, value)
+        if field in _CAMPAIGN_UPDATABLE_FIELDS:
+            setattr(campaign, field, value)
     await db.flush()
     await db.refresh(campaign)
     return campaign

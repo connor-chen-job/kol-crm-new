@@ -1,7 +1,7 @@
 from datetime import date, datetime
 from uuid import UUID
 
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, ConfigDict, Field, HttpUrl
 
 
 # ---------------------------------------------------------------------------
@@ -67,7 +67,7 @@ class LinkMetricsResponse(BaseModel):
 class CampaignLinkCreate(BaseModel):
     collaboration_id: str
     platform: str = Field(..., min_length=1, max_length=50)
-    url: str = Field(..., min_length=1)
+    url: HttpUrl
     published_at: datetime | None = None
 
 

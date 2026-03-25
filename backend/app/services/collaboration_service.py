@@ -12,6 +12,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.models.campaign import CampaignLink
 from app.models.collaboration import Collaboration, CollaborationStatus
 from app.models.kol import PlatformType
+from app.models.user import User
 from app.schemas.collaboration import (
     CollaborationCreate,
     CollaborationUpdate,
@@ -78,6 +79,7 @@ def validate_status_transition(
 async def get_collaborations(
     db: AsyncSession,
     *,
+    current_user: User | None = None,
     campaign_id: uuid.UUID | None = None,
     kol_id: uuid.UUID | None = None,
     status_filter: CollaborationStatus | None = None,
@@ -85,11 +87,19 @@ async def get_collaborations(
     page: int = 1,
     page_size: int = 20,
 ):
+    from app.models.kol import KOL
+    from app.utils.permissions import region_filter
+
     query = (
         select(Collaboration)
         .where(Collaboration.deleted_at.is_(None))
         .order_by(Collaboration.created_at.desc())
     )
+
+    # Region scoping via KOL's region_id
+    if current_user is not None:
+        kol_subquery = region_filter(select(KOL.id), KOL, current_user)
+        query = query.where(Collaboration.kol_id.in_(kol_subquery))
 
     if campaign_id is not None:
         query = query.where(Collaboration.campaign_id == campaign_id)
@@ -140,15 +150,17 @@ async def get_collaboration(
     return collab
 
 
+_COLLAB_UPDATABLE_FIELDS = {"assigned_bd", "agreed_price", "notes", "content_url", "published_at"}
+
+
 async def update_collaboration(
     db: AsyncSession, collab_id: uuid.UUID, data: CollaborationUpdate
 ) -> Collaboration:
     collab = await get_collaboration(db, collab_id)
     update_data = data.model_dump(exclude_unset=True)
-    # Don't allow direct status update via the generic update endpoint
-    update_data.pop("status", None)
     for field, value in update_data.items():
-        setattr(collab, field, value)
+        if field in _COLLAB_UPDATABLE_FIELDS:
+            setattr(collab, field, value)
     await db.flush()
     await db.refresh(collab)
     return collab
@@ -190,7 +202,7 @@ async def add_campaign_link(
     link = CampaignLink(
         collaboration_id=collab_id,
         platform=platform_enum,
-        url=data.url,
+        url=str(data.url),
         published_at=data.published_at,
     )
     db.add(link)
