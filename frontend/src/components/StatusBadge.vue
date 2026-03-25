@@ -20,7 +20,6 @@ const statusMap: Record<string, { label: string; type: 'success' | 'warning' | '
   active: { label: '进行中', type: 'success' },
   paused: { label: '已暂停', type: 'warning' },
   completed: { label: '已完成', type: 'primary' },
-  cancelled: { label: '已取消', type: 'danger' },
 }
 
 const config = computed(() => statusMap[props.status] || { label: props.status, type: 'info' as const })

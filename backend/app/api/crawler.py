@@ -11,7 +11,7 @@ from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.database import get_db
-from app.deps import get_current_active_user
+from app.deps import get_current_active_user, require_role
 from app.models.crawl_job import CrawlJob, CrawlJobStatus
 from app.models.kol import PlatformType
 from app.models.user import User
@@ -26,7 +26,7 @@ router = APIRouter()
 async def trigger_crawl_job(
     data: CrawlJobCreate,
     db: Annotated[AsyncSession, Depends(get_db)],
-    current_user: Annotated[User, Depends(get_current_active_user)],
+    current_user: Annotated[User, Depends(require_role("admin"))],
 ) -> CrawlJob:
     """Trigger a new crawl job."""
     # Validate platform
@@ -35,8 +35,7 @@ async def trigger_crawl_job(
     except ValueError:
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
-            detail=f"Invalid platform: {data.platform}. "
-            f"Valid platforms: {[p.value for p in PlatformType]}",
+            detail=f"Invalid platform: {data.platform}",
         )
 
     job = CrawlJob(
@@ -53,7 +52,7 @@ async def trigger_crawl_job(
 @router.get("/jobs", response_model=PaginatedResponse[CrawlJobResponse])
 async def list_crawl_jobs(
     db: Annotated[AsyncSession, Depends(get_db)],
-    current_user: Annotated[User, Depends(get_current_active_user)],
+    current_user: Annotated[User, Depends(require_role("admin"))],
     page: int = Query(1, ge=1),
     page_size: int = Query(20, ge=1, le=100),
 ) -> PaginatedResponse:
@@ -66,7 +65,7 @@ async def list_crawl_jobs(
 async def get_crawl_job(
     job_id: uuid.UUID,
     db: Annotated[AsyncSession, Depends(get_db)],
-    current_user: Annotated[User, Depends(get_current_active_user)],
+    current_user: Annotated[User, Depends(require_role("admin"))],
 ) -> CrawlJob:
     """Get crawl job detail."""
     result = await db.execute(select(CrawlJob).where(CrawlJob.id == job_id))
@@ -82,7 +81,7 @@ async def get_crawl_job(
 async def cancel_crawl_job(
     job_id: uuid.UUID,
     db: Annotated[AsyncSession, Depends(get_db)],
-    current_user: Annotated[User, Depends(get_current_active_user)],
+    current_user: Annotated[User, Depends(require_role("admin"))],
 ) -> CrawlJob:
     """Cancel a pending or running crawl job."""
     result = await db.execute(select(CrawlJob).where(CrawlJob.id == job_id))

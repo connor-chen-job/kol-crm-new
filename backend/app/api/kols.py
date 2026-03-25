@@ -10,7 +10,8 @@ from fastapi.responses import StreamingResponse
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.database import get_db
-from app.deps import get_current_active_user
+from app.deps import get_current_active_user, require_role
+from app.models.kol import KOL
 from app.models.user import User
 from app.schemas.common import MessageResponse, PaginatedResponse
 from app.schemas.kol import (
@@ -23,6 +24,7 @@ from app.schemas.kol import (
     Platform,
 )
 from app.services import kol_service
+from app.utils.permissions import check_data_access
 
 router = APIRouter()
 
@@ -60,15 +62,18 @@ async def list_kols(
     return await kol_service.get_kols(db, current_user, filters, page, page_size)
 
 
-@router.post("/", response_model=KOLResponse, status_code=201)
+@router.post(
+    "/",
+    response_model=KOLResponse,
+    status_code=201,
+    dependencies=[Depends(require_role("admin", "regional_manager", "bd_fulltime"))],
+)
 async def create_kol(
     data: KOLCreate,
     db: Annotated[AsyncSession, Depends(get_db)],
-    current_user: Annotated[User, Depends(get_current_active_user)],
 ) -> KOLResponse:
     """Create a new KOL."""
-    kol = await kol_service.create_kol(db, data)
-    return kol
+    return await kol_service.create_kol(db, data)
 
 
 @router.get("/export")
@@ -92,6 +97,7 @@ async def get_kol(
     current_user: Annotated[User, Depends(get_current_active_user)],
 ) -> KOLResponse:
     """Get KOL detail with platform information."""
+    await check_data_access(db, KOL, kol_id, current_user)
     return await kol_service.get_kol(db, kol_id)
 
 
@@ -100,9 +106,12 @@ async def update_kol(
     kol_id: uuid.UUID,
     data: KOLUpdate,
     db: Annotated[AsyncSession, Depends(get_db)],
-    current_user: Annotated[User, Depends(get_current_active_user)],
+    current_user: Annotated[
+        User, Depends(require_role("admin", "regional_manager", "bd_fulltime"))
+    ],
 ) -> KOLResponse:
     """Update a KOL."""
+    await check_data_access(db, KOL, kol_id, current_user)
     return await kol_service.update_kol(db, kol_id, data)
 
 
@@ -110,9 +119,12 @@ async def update_kol(
 async def delete_kol(
     kol_id: uuid.UUID,
     db: Annotated[AsyncSession, Depends(get_db)],
-    current_user: Annotated[User, Depends(get_current_active_user)],
+    current_user: Annotated[
+        User, Depends(require_role("admin", "regional_manager"))
+    ],
 ) -> None:
     """Soft-delete a KOL."""
+    await check_data_access(db, KOL, kol_id, current_user)
     await kol_service.delete_kol(db, kol_id)
 
 
@@ -125,9 +137,12 @@ async def add_platform(
     kol_id: uuid.UUID,
     data: KOLPlatformCreate,
     db: Annotated[AsyncSession, Depends(get_db)],
-    current_user: Annotated[User, Depends(get_current_active_user)],
+    current_user: Annotated[
+        User, Depends(require_role("admin", "regional_manager", "bd_fulltime"))
+    ],
 ) -> KOLPlatformResponse:
     """Add a platform to a KOL."""
+    await check_data_access(db, KOL, kol_id, current_user)
     return await kol_service.add_platform(db, kol_id, data)
 
 
@@ -136,7 +151,10 @@ async def remove_platform(
     kol_id: uuid.UUID,
     platform_id: uuid.UUID,
     db: Annotated[AsyncSession, Depends(get_db)],
-    current_user: Annotated[User, Depends(get_current_active_user)],
+    current_user: Annotated[
+        User, Depends(require_role("admin", "regional_manager", "bd_fulltime"))
+    ],
 ) -> None:
     """Remove a platform from a KOL."""
+    await check_data_access(db, KOL, kol_id, current_user)
     await kol_service.remove_platform(db, kol_id, platform_id)

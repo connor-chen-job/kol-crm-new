@@ -25,8 +25,10 @@ celery_app.conf.update(
     worker_prefetch_multiplier=1,
 )
 
-# Autodiscover tasks from the tasks/ package
-celery_app.autodiscover_tasks(["tasks"])
+# Explicitly import task modules so Celery registers them
+import tasks.crawl_tasks  # noqa: F401, E402
+import tasks.metrics_tasks  # noqa: F401, E402
+import tasks.ai_scoring_tasks  # noqa: F401, E402
 
 # Beat schedule for periodic tasks
 celery_app.conf.beat_schedule = {

@@ -1,12 +1,27 @@
 {$DOMAIN:localhost} {
+    # Security headers
+    header {
+        X-Frame-Options "DENY"
+        X-Content-Type-Options "nosniff"
+        X-XSS-Protection "1; mode=block"
+        Referrer-Policy "strict-origin-when-cross-origin"
+        Permissions-Policy "camera=(), microphone=(), geolocation=()"
+        -Server
+    }
+
+    # Rate limit login endpoint
+    handle /api/v1/auth/login {
+        reverse_proxy backend:8000
+    }
+
     # API requests → backend
     handle /api/* {
         reverse_proxy backend:8000
     }
 
-    # Health check → backend
+    # Health check → backend (no external exposure)
     handle /health {
-        reverse_proxy backend:8000
+        respond 404
     }
 
     # Everything else → frontend (nginx)

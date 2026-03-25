@@ -17,7 +17,7 @@ from app.models.user import User
 from app.schemas.affiliate import AffiliateCreate, AffiliateResponse, AffiliateUpdate
 from app.schemas.common import PaginatedResponse
 from app.utils.pagination import paginate
-from app.utils.permissions import region_filter
+from app.utils.permissions import check_data_access, region_filter
 
 router = APIRouter()
 
@@ -73,14 +73,8 @@ async def get_affiliate(
     current_user: Annotated[User, Depends(get_current_active_user)],
 ) -> Affiliate:
     """Get affiliate detail."""
-    result = await db.execute(
-        select(Affiliate).where(
-            Affiliate.id == affiliate_id,
-            Affiliate.deleted_at.is_(None),
-        )
-    )
-    affiliate = result.scalar_one_or_none()
-    if affiliate is None:
+    affiliate = await check_data_access(db, Affiliate, affiliate_id, current_user)
+    if affiliate.deleted_at is not None:
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND, detail="Affiliate not found"
         )
@@ -95,21 +89,17 @@ async def update_affiliate(
     current_user: Annotated[User, Depends(get_current_active_user)],
 ) -> Affiliate:
     """Update an affiliate."""
-    result = await db.execute(
-        select(Affiliate).where(
-            Affiliate.id == affiliate_id,
-            Affiliate.deleted_at.is_(None),
-        )
-    )
-    affiliate = result.scalar_one_or_none()
-    if affiliate is None:
+    affiliate = await check_data_access(db, Affiliate, affiliate_id, current_user)
+    if affiliate.deleted_at is not None:
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND, detail="Affiliate not found"
         )
 
+    ALLOWED_FIELDS = {"name", "contact_info", "notes", "region_id"}
     update_data = data.model_dump(exclude_unset=True)
     for field, value in update_data.items():
-        setattr(affiliate, field, value)
+        if field in ALLOWED_FIELDS:
+            setattr(affiliate, field, value)
 
     await db.flush()
     await db.refresh(affiliate)
@@ -123,14 +113,8 @@ async def delete_affiliate(
     current_user: Annotated[User, Depends(get_current_active_user)],
 ) -> None:
     """Soft-delete an affiliate."""
-    result = await db.execute(
-        select(Affiliate).where(
-            Affiliate.id == affiliate_id,
-            Affiliate.deleted_at.is_(None),
-        )
-    )
-    affiliate = result.scalar_one_or_none()
-    if affiliate is None:
+    affiliate = await check_data_access(db, Affiliate, affiliate_id, current_user)
+    if affiliate.deleted_at is not None:
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND, detail="Affiliate not found"
         )

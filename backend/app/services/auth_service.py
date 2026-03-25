@@ -84,6 +84,9 @@ def decode_refresh_token(token: str) -> dict:
 # ---------------------------------------------------------------------------
 
 
+_DUMMY_HASH = pwd_context.hash("dummy-password-for-timing")
+
+
 async def authenticate_user(
     db: AsyncSession,
     email: str,
@@ -93,6 +96,8 @@ async def authenticate_user(
     result = await db.execute(select(User).where(User.email == email))
     user = result.scalar_one_or_none()
     if user is None:
+        # Perform a dummy hash comparison to prevent timing attacks
+        verify_password(password, _DUMMY_HASH)
         return None
     if not verify_password(password, user.hashed_password):
         return None

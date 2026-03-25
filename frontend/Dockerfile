@@ -1,8 +1,8 @@
 # Stage 1: Install dependencies
-FROM node:18-alpine AS base
+FROM node:20-slim AS base
 WORKDIR /app
 COPY package.json package-lock.json* ./
-RUN npm install
+RUN rm -rf node_modules package-lock.json && npm install
 
 # Stage 2: Development target
 FROM base AS dev

@@ -3,14 +3,12 @@ version: "3.9"
 services:
   db:
     image: postgres:16-alpine
-    environment:
-      POSTGRES_USER: ${POSTGRES_USER}
-      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
-      POSTGRES_DB: ${POSTGRES_DB}
+    env_file:
+      - .env.prod
     volumes:
       - pgdata:/var/lib/postgresql/data
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER} -d ${POSTGRES_DB}"]
+      test: ["CMD-SHELL", "pg_isready -U $$POSTGRES_USER -d $$POSTGRES_DB"]
       interval: 10s
       timeout: 5s
       retries: 5
@@ -18,8 +16,11 @@ services:
 
   redis:
     image: redis:7-alpine
+    command: sh -c "redis-server --requirepass $$REDIS_PASSWORD"
+    env_file:
+      - .env.prod
     healthcheck:
-      test: ["CMD", "redis-cli", "ping"]
+      test: ["CMD-SHELL", "redis-cli -a $$REDIS_PASSWORD ping"]
       interval: 10s
       timeout: 5s
       retries: 5
@@ -58,8 +59,10 @@ services:
   caddy:
     image: caddy:2-alpine
     ports:
-      - "80:80"
+      - "3000:80"
       - "443:443"
+    env_file:
+      - .env.prod
     volumes:
       - ./Caddyfile:/etc/caddy/Caddyfile
       - caddy_data:/data

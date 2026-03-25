@@ -40,6 +40,8 @@ async def get_current_user(
             settings.SECRET_KEY,
             algorithms=["HS256"],
         )
+        if payload.get("type") != "access":
+            raise credentials_exception
         user_id: str | None = payload.get("sub")
         if user_id is None:
             raise credentials_exception

@@ -43,7 +43,9 @@ async function doLogin(email: string, password: string) {
     await authStore.login({ email, password })
     ElMessage.success('登录成功')
     const redirect = (route.query.redirect as string) || '/dashboard'
-    router.push(redirect)
+    // Prevent open redirect — only allow relative paths
+    const safeRedirect = redirect.startsWith('/') && !redirect.startsWith('//') && !redirect.includes('://') ? redirect : '/dashboard'
+    router.push(safeRedirect)
   } catch (err: any) {
     ElMessage.error(err.response?.data?.detail || '登录失败，请检查账号密码')
   } finally {

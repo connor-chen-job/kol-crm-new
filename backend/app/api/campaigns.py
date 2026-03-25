@@ -9,7 +9,7 @@ from fastapi import APIRouter, Depends, Query
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.database import get_db
-from app.deps import get_current_active_user
+from app.deps import get_current_active_user, require_role
 from app.models.user import User
 from app.schemas.campaign import CampaignCreate, CampaignResponse, CampaignUpdate
 from app.schemas.common import PaginatedResponse
@@ -29,13 +29,19 @@ async def list_campaigns(
     return await campaign_service.get_campaigns(db, page, page_size)
 
 
-@router.post("/", response_model=CampaignResponse, status_code=201)
+@router.post(
+    "/",
+    response_model=CampaignResponse,
+    status_code=201,
+)
 async def create_campaign(
     data: CampaignCreate,
     db: Annotated[AsyncSession, Depends(get_db)],
-    current_user: Annotated[User, Depends(get_current_active_user)],
+    current_user: Annotated[
+        User, Depends(require_role("admin", "regional_manager"))
+    ],
 ) -> CampaignResponse:
-    """Create a new campaign."""
+    """Create a new campaign (admin/manager only)."""
     return await campaign_service.create_campaign(db, data, current_user)
 
 
@@ -46,8 +52,7 @@ async def get_campaign(
     current_user: Annotated[User, Depends(get_current_active_user)],
 ) -> CampaignResponse:
     """Get campaign detail with collaboration count."""
-    campaign = await campaign_service.get_campaign(db, campaign_id)
-    return campaign
+    return await campaign_service.get_campaign(db, campaign_id)
 
 
 @router.patch("/{campaign_id}", response_model=CampaignResponse)
@@ -55,9 +60,11 @@ async def update_campaign(
     campaign_id: uuid.UUID,
     data: CampaignUpdate,
     db: Annotated[AsyncSession, Depends(get_db)],
-    current_user: Annotated[User, Depends(get_current_active_user)],
+    current_user: Annotated[
+        User, Depends(require_role("admin", "regional_manager"))
+    ],
 ) -> CampaignResponse:
-    """Update a campaign."""
+    """Update a campaign (admin/manager only)."""
     return await campaign_service.update_campaign(db, campaign_id, data)
 
 
@@ -65,7 +72,9 @@ async def update_campaign(
 async def campaign_report(
     campaign_id: uuid.UUID,
     db: Annotated[AsyncSession, Depends(get_db)],
-    current_user: Annotated[User, Depends(get_current_active_user)],
+    current_user: Annotated[
+        User, Depends(require_role("admin", "regional_manager"))
+    ],
 ) -> dict:
-    """Get aggregated metrics report for a campaign."""
+    """Get aggregated metrics report for a campaign (admin/manager only)."""
     return await campaign_service.generate_report(db, campaign_id)

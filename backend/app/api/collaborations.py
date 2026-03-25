@@ -5,11 +5,11 @@ from __future__ import annotations
 import uuid
 from typing import Annotated
 
-from fastapi import APIRouter, Depends, Query
+from fastapi import APIRouter, Depends, HTTPException, Query, status as http_status
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.database import get_db
-from app.deps import get_current_active_user
+from app.deps import get_current_active_user, require_role
 from app.models.collaboration import CollaborationStatus as ModelCollabStatus
 from app.models.user import User
 from app.schemas.campaign import CampaignLinkCreate, CampaignLinkResponse
@@ -38,13 +38,15 @@ async def list_collaborations(
     page_size: int = Query(20, ge=1, le=100),
 ) -> PaginatedResponse:
     """List collaborations with optional filters."""
-    # Map the string status filter to the model enum if provided
     status_filter = None
     if status is not None:
         try:
             status_filter = ModelCollabStatus(status)
         except ValueError:
-            pass  # ignore invalid status, return unfiltered
+            raise HTTPException(
+                status_code=http_status.HTTP_400_BAD_REQUEST,
+                detail="Invalid status filter",
+            )
 
     return await collaboration_service.get_collaborations(
         db,
@@ -61,7 +63,9 @@ async def list_collaborations(
 async def create_collaboration(
     data: CollaborationCreate,
     db: Annotated[AsyncSession, Depends(get_db)],
-    current_user: Annotated[User, Depends(get_current_active_user)],
+    current_user: Annotated[
+        User, Depends(require_role("admin", "regional_manager", "bd_fulltime"))
+    ],
 ) -> CollaborationResponse:
     """Create a new collaboration."""
     return await collaboration_service.create_collaboration(
@@ -84,9 +88,11 @@ async def update_collaboration(
     collab_id: uuid.UUID,
     data: CollaborationUpdate,
     db: Annotated[AsyncSession, Depends(get_db)],
-    current_user: Annotated[User, Depends(get_current_active_user)],
+    current_user: Annotated[
+        User, Depends(require_role("admin", "regional_manager", "bd_fulltime"))
+    ],
 ) -> CollaborationResponse:
-    """Update collaboration fields (excluding status -- use the dedicated status endpoint)."""
+    """Update collaboration fields (excluding status)."""
     return await collaboration_service.update_collaboration(db, collab_id, data)
 
 
@@ -95,17 +101,17 @@ async def transition_collaboration_status(
     collab_id: uuid.UUID,
     body: CollaborationStatusUpdate,
     db: Annotated[AsyncSession, Depends(get_db)],
-    current_user: Annotated[User, Depends(get_current_active_user)],
+    current_user: Annotated[
+        User, Depends(require_role("admin", "regional_manager", "bd_fulltime"))
+    ],
 ) -> CollaborationResponse:
     """Transition collaboration status with validation of allowed transitions."""
-    # Map schema status to model status
     try:
         target = ModelCollabStatus(body.status.value)
     except ValueError:
-        from fastapi import HTTPException, status as http_status
         raise HTTPException(
             status_code=http_status.HTTP_400_BAD_REQUEST,
-            detail=f"Invalid status: {body.status.value}",
+            detail="Invalid target status",
         )
     return await collaboration_service.transition_status(db, collab_id, target)
 
@@ -119,7 +125,9 @@ async def add_campaign_link(
     collab_id: uuid.UUID,
     data: CampaignLinkCreate,
     db: Annotated[AsyncSession, Depends(get_db)],
-    current_user: Annotated[User, Depends(get_current_active_user)],
+    current_user: Annotated[
+        User, Depends(require_role("admin", "regional_manager", "bd_fulltime"))
+    ],
 ) -> CampaignLinkResponse:
     """Attach a campaign link to a collaboration."""
     return await collaboration_service.add_campaign_link(db, collab_id, data)
