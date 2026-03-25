@@ -166,7 +166,7 @@ async def create_team_users():
                 region_id=regions.get(region),
             )
             db.add(user)
-            print(f"  Created user: {name} ({role.value}) password={'from env' if os.environ.get('DEMO_USER_PASSWORD') else demo_password}")
+            print(f"  Created user: {name} ({role.value}) password={'(from env)' if os.environ.get('DEMO_USER_PASSWORD') else '(auto-generated, check server logs)'}")
 
         await db.commit()
 

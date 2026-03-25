@@ -108,10 +108,14 @@ async def refresh(
     from app.models.user import User as UserModel
 
     result = await db.execute(
-        select(UserModel).where(UserModel.id == uuid.UUID(user_id))
+        select(UserModel).where(
+            UserModel.id == uuid.UUID(user_id),
+            UserModel.deleted_at.is_(None),
+            UserModel.is_active.is_(True),
+        )
     )
     user = result.scalar_one_or_none()
-    if user is None or not user.is_active:
+    if user is None:
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,
             detail="User not found or inactive",
