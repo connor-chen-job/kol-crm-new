@@ -59,10 +59,10 @@ class Campaign(Base):
 
     # ---- relationships ----
     creator: Mapped["User"] = relationship(  # noqa: F821
-        "User", back_populates="campaigns_created", lazy="selectin"
+        "User", back_populates="campaigns_created"
     )
     collaborations: Mapped[list["Collaboration"]] = relationship(  # noqa: F821
-        "Collaboration", back_populates="campaign", lazy="selectin"
+        "Collaboration", back_populates="campaign"
     )
 
     def __repr__(self) -> str:
@@ -96,13 +96,12 @@ class CampaignLink(Base):
 
     # ---- relationships ----
     collaboration: Mapped["Collaboration"] = relationship(  # noqa: F821
-        "Collaboration", back_populates="campaign_links", lazy="selectin"
+        "Collaboration", back_populates="campaign_links"
     )
     metrics: Mapped[list["LinkMetrics"]] = relationship(
         "LinkMetrics",
         back_populates="campaign_link",
         cascade="all, delete-orphan",
-        lazy="selectin",
     )
 
     def __repr__(self) -> str:

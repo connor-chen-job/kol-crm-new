@@ -49,7 +49,7 @@ class KaitoCrawler(BaseCrawler):
         if self._client and not self._client.is_closed:
             await self._client.aclose()
 
-    async def get_yaps(self, username: str) -> dict | None:
+    async def get_yaps(self, username: str, *, _retries: int = 0) -> dict | None:
         """Fetch Yaps scores for a single username (free, no auth)."""
         client = await self._get_client()
         try:
@@ -57,9 +57,12 @@ class KaitoCrawler(BaseCrawler):
             if resp.status_code == 200:
                 return resp.json()
             if resp.status_code == 429:
-                logger.warning("Kaito rate limited, sleeping 60s")
+                if _retries >= 3:
+                    logger.error("Kaito rate limited after %d retries for %s", _retries, username)
+                    return None
+                logger.warning("Kaito rate limited, sleeping 60s (retry %d/3)", _retries + 1)
                 await asyncio.sleep(60)
-                return await self.get_yaps(username)
+                return await self.get_yaps(username, _retries=_retries + 1)
             logger.warning("Kaito yaps failed for %s: %d", username, resp.status_code)
             return None
         except httpx.HTTPError as e:

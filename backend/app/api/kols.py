@@ -79,7 +79,7 @@ async def create_kol(
 @router.get("/export")
 async def export_kols(
     db: Annotated[AsyncSession, Depends(get_db)],
-    current_user: Annotated[User, Depends(get_current_active_user)],
+    current_user: Annotated[User, Depends(require_role("admin", "regional_manager"))],
 ) -> StreamingResponse:
     """Export KOLs as CSV."""
     csv_content = await kol_service.export_kols_csv(db, current_user)

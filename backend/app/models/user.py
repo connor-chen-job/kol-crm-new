@@ -47,13 +47,13 @@ class User(Base):
 
     # ---- relationships ----
     region: Mapped["Region"] = relationship(  # noqa: F821
-        "Region", back_populates="users", lazy="selectin"
+        "Region", back_populates="users"
     )
     collaborations: Mapped[list["Collaboration"]] = relationship(  # noqa: F821
-        "Collaboration", back_populates="assigned_bd_user", lazy="selectin"
+        "Collaboration", back_populates="assigned_bd_user"
     )
     campaigns_created: Mapped[list["Campaign"]] = relationship(  # noqa: F821
-        "Campaign", back_populates="creator", lazy="selectin"
+        "Campaign", back_populates="creator"
     )
 
     def __repr__(self) -> str:

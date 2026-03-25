@@ -64,13 +64,13 @@ class Collaboration(Base):
 
     # ---- relationships ----
     campaign: Mapped["Campaign"] = relationship(  # noqa: F821
-        "Campaign", back_populates="collaborations", lazy="selectin"
+        "Campaign", back_populates="collaborations"
     )
     kol: Mapped["KOL"] = relationship(  # noqa: F821
-        "KOL", back_populates="collaborations", lazy="selectin"
+        "KOL", back_populates="collaborations"
     )
     assigned_bd_user: Mapped["User"] = relationship(  # noqa: F821
-        "User", back_populates="collaborations", lazy="selectin"
+        "User", back_populates="collaborations"
     )
     campaign_links: Mapped[list["CampaignLink"]] = relationship(  # noqa: F821
         "CampaignLink",

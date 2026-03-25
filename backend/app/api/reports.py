@@ -16,6 +16,7 @@ router = APIRouter()
 
 
 @router.get("/dashboard")
+@router.get("/overview")
 async def dashboard(
     db: Annotated[AsyncSession, Depends(get_db)],
     current_user: Annotated[
@@ -27,6 +28,7 @@ async def dashboard(
 
 
 @router.get("/kol-performance")
+@router.get("/kol-ranking")
 async def kol_performance(
     db: Annotated[AsyncSession, Depends(get_db)],
     current_user: Annotated[

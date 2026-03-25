@@ -19,9 +19,9 @@
         reverse_proxy backend:8000
     }
 
-    # Health check → backend (no external exposure)
+    # Health check → backend
     handle /health {
-        respond 404
+        reverse_proxy backend:8000
     }
 
     # Everything else → frontend (nginx)

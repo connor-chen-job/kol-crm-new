@@ -1,5 +1,6 @@
 from datetime import datetime
 from enum import Enum
+from uuid import UUID
 
 from pydantic import BaseModel, ConfigDict, Field
 
@@ -29,14 +30,14 @@ class CrawlJobCreate(BaseModel):
 class CrawlJobResponse(BaseModel):
     model_config = ConfigDict(from_attributes=True)
 
-    id: str
+    id: UUID
     platform: str
     query_params: dict
     status: CrawlJobStatus
     results_count: int = 0
     error_message: str | None = None
     started_at: datetime | None = None
-    completed_at: datetime | None = None
+    finished_at: datetime | None = None
     created_at: datetime
     updated_at: datetime | None = None
 

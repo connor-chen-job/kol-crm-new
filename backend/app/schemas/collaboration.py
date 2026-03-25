@@ -1,5 +1,6 @@
 from datetime import datetime
 from enum import Enum
+from uuid import UUID
 
 from pydantic import BaseModel, ConfigDict, Field
 
@@ -49,10 +50,10 @@ class CollaborationStatusUpdate(BaseModel):
 class CollaborationResponse(BaseModel):
     model_config = ConfigDict(from_attributes=True)
 
-    id: str
-    campaign_id: str
-    kol_id: str
-    assigned_bd: str | None = None
+    id: UUID
+    campaign_id: UUID
+    kol_id: UUID
+    assigned_bd: UUID | None = None
     status: CollaborationStatus
     agreed_price: float | None = None
     contract_notes: str | None = None

@@ -1,4 +1,5 @@
 from datetime import date, datetime
+from uuid import UUID
 
 from pydantic import BaseModel, ConfigDict, Field
 
@@ -33,7 +34,7 @@ class CampaignUpdate(BaseModel):
 class CampaignResponse(BaseModel):
     model_config = ConfigDict(from_attributes=True)
 
-    id: str
+    id: UUID
     name: str
     description: str | None = None
     start_date: date
@@ -53,16 +54,14 @@ class CampaignResponse(BaseModel):
 class LinkMetricsResponse(BaseModel):
     model_config = ConfigDict(from_attributes=True)
 
-    id: str
-    link_id: str
+    id: UUID
+    campaign_link_id: UUID
+    recorded_at: datetime
     views: int = 0
     likes: int = 0
     comments: int = 0
     shares: int = 0
-    clicks: int = 0
-    conversions: int = 0
-    revenue: float = 0.0
-    collected_at: datetime
+    engagement_rate: float | None = None
 
 
 class CampaignLinkCreate(BaseModel):
@@ -75,8 +74,8 @@ class CampaignLinkCreate(BaseModel):
 class CampaignLinkResponse(BaseModel):
     model_config = ConfigDict(from_attributes=True)
 
-    id: str
-    collaboration_id: str
+    id: UUID
+    collaboration_id: UUID
     platform: str
     url: str
     published_at: datetime | None = None

@@ -33,7 +33,7 @@ class Affiliate(Base):
 
     # ---- relationships ----
     region: Mapped["Region"] = relationship(  # noqa: F821
-        "Region", back_populates="affiliates", lazy="selectin"
+        "Region", back_populates="affiliates"
     )
 
     def __repr__(self) -> str:

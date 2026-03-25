@@ -1,4 +1,5 @@
 from datetime import datetime
+from uuid import UUID
 
 from pydantic import BaseModel, ConfigDict, Field
 
@@ -30,10 +31,10 @@ class AffiliateUpdate(BaseModel):
 class AffiliateResponse(BaseModel):
     model_config = ConfigDict(from_attributes=True)
 
-    id: str
+    id: UUID
     name: str
-    region_id: str | None = None
-    contact_info: dict
+    region_id: UUID | None = None
+    contact_info: dict | None = None
     notes: str | None = None
     created_at: datetime
     updated_at: datetime | None = None

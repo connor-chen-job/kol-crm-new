@@ -67,7 +67,7 @@ class KOL(Base):
 
     # ---- relationships ----
     region: Mapped["Region"] = relationship(  # noqa: F821
-        "Region", back_populates="kols", lazy="selectin"
+        "Region", back_populates="kols"
     )
     platforms: Mapped[list["KOLPlatform"]] = relationship(
         "KOLPlatform",
@@ -76,7 +76,7 @@ class KOL(Base):
         lazy="selectin",
     )
     collaborations: Mapped[list["Collaboration"]] = relationship(  # noqa: F821
-        "Collaboration", back_populates="kol", lazy="selectin"
+        "Collaboration", back_populates="kol"
     )
 
     def __repr__(self) -> str:

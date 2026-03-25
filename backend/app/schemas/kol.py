@@ -11,6 +11,7 @@ class Platform(str, Enum):
     TIKTOK = "tiktok"
     INSTAGRAM = "instagram"
     TWITTER = "twitter"
+    TELEGRAM = "telegram"
     FACEBOOK = "facebook"
     TWITCH = "twitch"
     BILIBILI = "bilibili"
@@ -31,8 +32,8 @@ class KOLPlatformCreate(BaseModel):
 class KOLPlatformResponse(BaseModel):
     model_config = ConfigDict(from_attributes=True)
 
-    id: str | UUID
-    kol_id: str | UUID
+    id: UUID
+    kol_id: UUID
     platform: Platform
     handle: str
     url: str | None = None
@@ -80,11 +81,11 @@ class KOLUpdate(BaseModel):
 class KOLResponse(BaseModel):
     model_config = ConfigDict(from_attributes=True)
 
-    id: str | UUID
+    id: UUID
     name: str
     contact_person: str | None = None
     contact_info: dict | None = None
-    region_id: str | UUID | None = None
+    region_id: UUID | None = None
     tags: list[str] | None = None
     pricing: dict | None = None
     notes: str | None = None
@@ -100,10 +101,10 @@ class KOLListResponse(BaseModel):
 
     model_config = ConfigDict(from_attributes=True)
 
-    id: str | UUID
+    id: UUID
     name: str
     contact_person: str | None = None
-    region_id: str | UUID | None = None
+    region_id: UUID | None = None
     tags: list[str] | None = None
     quality_score: float | None = None
     source: str | None = None

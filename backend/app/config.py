@@ -1,4 +1,11 @@
+import logging
+import secrets
+
 from pydantic_settings import BaseSettings, SettingsConfigDict
+
+_logger = logging.getLogger(__name__)
+
+_INSECURE_DEFAULT_KEY = "change-me-in-production-use-a-real-secret-key"
 
 
 class Settings(BaseSettings):
@@ -16,8 +23,8 @@ class Settings(BaseSettings):
     # Redis
     REDIS_URL: str = "redis://redis:6379/0"
 
-    # Auth / JWT
-    SECRET_KEY: str = "change-me-in-production-use-a-real-secret-key"
+    # Auth / JWT — MUST be set via SECRET_KEY env var in production
+    SECRET_KEY: str = _INSECURE_DEFAULT_KEY
     ACCESS_TOKEN_EXPIRE_MINUTES: int = 30
     REFRESH_TOKEN_EXPIRE_DAYS: int = 7
 
@@ -39,3 +46,10 @@ class Settings(BaseSettings):
 
 
 settings = Settings()
+
+if settings.SECRET_KEY == _INSECURE_DEFAULT_KEY:
+    settings.SECRET_KEY = secrets.token_hex(32)
+    _logger.warning(
+        "SECRET_KEY not set — using random key. Sessions will not survive restarts. "
+        "Set SECRET_KEY env var in production (generate with: openssl rand -hex 32)."
+    )
