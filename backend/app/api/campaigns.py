@@ -18,7 +18,8 @@ from app.services import campaign_service
 router = APIRouter()
 
 
-@router.get("/", response_model=PaginatedResponse[CampaignResponse])
+@router.get("", response_model=PaginatedResponse[CampaignResponse])
+@router.get("/", response_model=PaginatedResponse[CampaignResponse], include_in_schema=False)
 async def list_campaigns(
     db: Annotated[AsyncSession, Depends(get_db)],
     current_user: Annotated[User, Depends(get_current_active_user)],
@@ -30,7 +31,7 @@ async def list_campaigns(
 
 
 @router.post(
-    "/",
+    "",
     response_model=CampaignResponse,
     status_code=201,
 )

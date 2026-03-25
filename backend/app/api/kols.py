@@ -29,7 +29,8 @@ from app.utils.permissions import check_data_access
 router = APIRouter()
 
 
-@router.get("/", response_model=PaginatedResponse[KOLResponse])
+@router.get("", response_model=PaginatedResponse[KOLResponse])
+@router.get("/", response_model=PaginatedResponse[KOLResponse], include_in_schema=False)
 async def list_kols(
     db: Annotated[AsyncSession, Depends(get_db)],
     current_user: Annotated[User, Depends(get_current_active_user)],
@@ -63,7 +64,7 @@ async def list_kols(
 
 
 @router.post(
-    "/",
+    "",
     response_model=KOLResponse,
     status_code=201,
     dependencies=[Depends(require_role("admin", "regional_manager", "bd_fulltime"))],

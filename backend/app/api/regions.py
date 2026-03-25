@@ -17,7 +17,8 @@ from app.schemas.region import RegionCreate, RegionResponse
 router = APIRouter()
 
 
-@router.get("/", response_model=list[RegionResponse])
+@router.get("", response_model=list[RegionResponse])
+@router.get("/", response_model=list[RegionResponse], include_in_schema=False)
 async def list_regions(
     db: Annotated[AsyncSession, Depends(get_db)],
     current_user: Annotated[User, Depends(get_current_active_user)],
@@ -28,7 +29,7 @@ async def list_regions(
 
 
 @router.post(
-    "/",
+    "",
     response_model=RegionResponse,
     status_code=201,
     dependencies=[Depends(require_role("admin"))],

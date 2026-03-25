@@ -26,7 +26,8 @@ from app.services import collaboration_service
 router = APIRouter()
 
 
-@router.get("/", response_model=PaginatedResponse[CollaborationResponse])
+@router.get("", response_model=PaginatedResponse[CollaborationResponse])
+@router.get("/", response_model=PaginatedResponse[CollaborationResponse], include_in_schema=False)
 async def list_collaborations(
     db: Annotated[AsyncSession, Depends(get_db)],
     current_user: Annotated[User, Depends(get_current_active_user)],
@@ -59,7 +60,7 @@ async def list_collaborations(
     )
 
 
-@router.post("/", response_model=CollaborationResponse, status_code=201)
+@router.post("", response_model=CollaborationResponse, status_code=201)
 async def create_collaboration(
     data: CollaborationCreate,
     db: Annotated[AsyncSession, Depends(get_db)],

@@ -22,7 +22,8 @@ from app.utils.permissions import check_data_access, region_filter
 router = APIRouter()
 
 
-@router.get("/", response_model=PaginatedResponse[AffiliateResponse])
+@router.get("", response_model=PaginatedResponse[AffiliateResponse])
+@router.get("/", response_model=PaginatedResponse[AffiliateResponse], include_in_schema=False)
 async def list_affiliates(
     db: Annotated[AsyncSession, Depends(get_db)],
     current_user: Annotated[User, Depends(get_current_active_user)],
@@ -47,7 +48,7 @@ async def list_affiliates(
     return await paginate(db, query, page, page_size)
 
 
-@router.post("/", response_model=AffiliateResponse, status_code=201)
+@router.post("", response_model=AffiliateResponse, status_code=201)
 async def create_affiliate(
     data: AffiliateCreate,
     db: Annotated[AsyncSession, Depends(get_db)],

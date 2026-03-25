@@ -22,9 +22,15 @@ router = APIRouter()
 
 
 @router.get(
+    "",
+    response_model=PaginatedResponse[UserResponse],
+    dependencies=[Depends(require_role("admin"))],
+)
+@router.get(
     "/",
     response_model=PaginatedResponse[UserResponse],
     dependencies=[Depends(require_role("admin"))],
+    include_in_schema=False,
 )
 async def list_users(
     db: Annotated[AsyncSession, Depends(get_db)],
@@ -41,7 +47,7 @@ async def list_users(
 
 
 @router.post(
-    "/",
+    "",
     response_model=UserResponse,
     status_code=status.HTTP_201_CREATED,
     dependencies=[Depends(require_role("admin"))],
