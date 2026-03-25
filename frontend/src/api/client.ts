@@ -33,7 +33,10 @@ client.interceptors.response.use(
       localStorage.removeItem('access_token')
       localStorage.removeItem('refresh_token')
       localStorage.removeItem('user')
-      router.push({ path: '/login', query: { redirect: router.currentRoute.value.fullPath } })
+      // Use path only (no query/hash) to prevent nested redirect chains
+      const currentPath = router.currentRoute.value.path
+      const query = currentPath !== '/login' ? { redirect: currentPath } : undefined
+      router.push({ path: '/login', query })
     }
     return Promise.reject(error)
   },
