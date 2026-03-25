@@ -165,9 +165,14 @@ async def get_collaboration(
             status_code=status.HTTP_404_NOT_FOUND,
             detail="Collaboration not found",
         )
+    _set_display_names(collab)
+    return collab
+
+
+def _set_display_names(collab: Collaboration) -> None:
+    """Populate kol_name/campaign_name from loaded relationships."""
     collab.kol_name = collab.kol.name if collab.kol else None
     collab.campaign_name = collab.campaign.name if collab.campaign else None
-    return collab
 
 
 _COLLAB_UPDATABLE_FIELDS = {"assigned_bd", "agreed_price", "notes", "content_url", "published_at"}
@@ -182,7 +187,8 @@ async def update_collaboration(
         if field in _COLLAB_UPDATABLE_FIELDS:
             setattr(collab, field, value)
     await db.flush()
-    await db.refresh(collab)
+    await db.refresh(collab, attribute_names=["kol", "campaign"])
+    _set_display_names(collab)
     return collab
 
 
@@ -195,7 +201,8 @@ async def transition_status(
     validate_status_transition(collab.status, target_status)
     collab.status = target_status
     await db.flush()
-    await db.refresh(collab)
+    await db.refresh(collab, attribute_names=["kol", "campaign"])
+    _set_display_names(collab)
     return collab
 
 
