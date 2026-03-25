@@ -1,7 +1,7 @@
 ---
 title: "refactor: Code review hardening — business logic, security, performance, cleanup"
 type: refactor
-status: active
+status: completed
 date: 2026-03-25
 ---
 
