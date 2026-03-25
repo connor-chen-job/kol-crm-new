@@ -79,8 +79,9 @@ router.beforeEach((to, _from, next) => {
   }
 
   if (!token) {
-    // Use only the path (no query/hash) to prevent nested redirect chains
-    next({ path: '/login', query: { redirect: to.path } })
+    // Only pass redirect for non-login paths to prevent nested redirect chains
+    const query = to.path !== '/login' ? { redirect: to.path } : undefined
+    next({ path: '/login', query })
     return
   }
 
