@@ -33,13 +33,13 @@ class UserCreate(BaseModel):
         return v
     full_name: str = Field(..., min_length=1, max_length=255)
     role: UserRole = UserRole.BD_FULLTIME
-    region_id: str | None = None
+    region_id: UUID | None = None
 
 
 class UserUpdate(BaseModel):
     full_name: str | None = Field(None, min_length=1, max_length=255)
     role: UserRole | None = None
-    region_id: str | None = None
+    region_id: UUID | None = None
     is_active: bool | None = None
 
 

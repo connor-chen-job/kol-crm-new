@@ -37,7 +37,10 @@ async def _check_collab_access(
 ) -> None:
     """Verify the current user has region access to the collaboration's KOL."""
     result = await db.execute(
-        select(Collaboration.kol_id).where(Collaboration.id == collab_id)
+        select(Collaboration.kol_id).where(
+            Collaboration.id == collab_id,
+            Collaboration.deleted_at.is_(None),
+        )
     )
     row = result.one_or_none()
     if row is None:
@@ -92,6 +95,7 @@ async def create_collaboration(
     ],
 ) -> CollaborationResponse:
     """Create a new collaboration."""
+    await check_data_access(db, KOL, data.kol_id, current_user)
     return await collaboration_service.create_collaboration(
         db, data, current_user.id
     )
