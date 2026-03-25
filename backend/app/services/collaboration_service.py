@@ -8,6 +8,7 @@ from datetime import datetime, timezone
 from fastapi import HTTPException, status
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
+from sqlalchemy.orm import selectinload
 
 from app.models.campaign import CampaignLink
 from app.models.collaboration import Collaboration, CollaborationStatus
@@ -92,6 +93,7 @@ async def get_collaborations(
 
     query = (
         select(Collaboration)
+        .options(selectinload(Collaboration.kol), selectinload(Collaboration.campaign))
         .where(Collaboration.deleted_at.is_(None))
         .order_by(Collaboration.created_at.desc())
     )
@@ -110,7 +112,11 @@ async def get_collaborations(
     if assigned_bd is not None:
         query = query.where(Collaboration.assigned_bd == assigned_bd)
 
-    return await paginate(db, query, page, page_size)
+    paginated = await paginate(db, query, page, page_size)
+    for collab in paginated.items:
+        collab.kol_name = collab.kol.name if collab.kol else None
+        collab.campaign_name = collab.campaign.name if collab.campaign else None
+    return paginated
 
 
 # ---------------------------------------------------------------------------
@@ -121,6 +127,16 @@ async def get_collaborations(
 async def create_collaboration(
     db: AsyncSession, data: CollaborationCreate, current_user_id: uuid.UUID
 ) -> Collaboration:
+    existing = await db.execute(
+        select(Collaboration).where(
+            Collaboration.campaign_id == data.campaign_id,
+            Collaboration.kol_id == data.kol_id,
+            Collaboration.deleted_at.is_(None),
+        )
+    )
+    if existing.scalar_one_or_none() is not None:
+        raise HTTPException(status_code=409, detail="A collaboration for this KOL and campaign already exists")
+
     collab = Collaboration(
         campaign_id=data.campaign_id,
         kol_id=data.kol_id,
@@ -136,7 +152,9 @@ async def get_collaboration(
     db: AsyncSession, collab_id: uuid.UUID
 ) -> Collaboration:
     result = await db.execute(
-        select(Collaboration).where(
+        select(Collaboration)
+        .options(selectinload(Collaboration.kol), selectinload(Collaboration.campaign))
+        .where(
             Collaboration.id == collab_id,
             Collaboration.deleted_at.is_(None),
         )
@@ -147,6 +165,8 @@ async def get_collaboration(
             status_code=status.HTTP_404_NOT_FOUND,
             detail="Collaboration not found",
         )
+    collab.kol_name = collab.kol.name if collab.kol else None
+    collab.campaign_name = collab.campaign.name if collab.campaign else None
     return collab
 
 

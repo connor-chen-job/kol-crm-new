@@ -107,6 +107,12 @@ async def get_user(
     return user
 
 
+@router.put(
+    "/{user_id}",
+    response_model=UserResponse,
+    dependencies=[Depends(require_role("admin"))],
+    include_in_schema=False,
+)
 @router.patch(
     "/{user_id}",
     response_model=UserResponse,

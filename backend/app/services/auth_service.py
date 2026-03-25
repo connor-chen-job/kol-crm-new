@@ -93,7 +93,13 @@ async def authenticate_user(
     password: str,
 ) -> User | None:
     """Return the ``User`` if credentials are valid, else ``None``."""
-    result = await db.execute(select(User).where(User.email == email))
+    result = await db.execute(
+        select(User).where(
+            User.email == email,
+            User.deleted_at.is_(None),
+            User.is_active.is_(True),
+        )
+    )
     user = result.scalar_one_or_none()
     if user is None:
         # Perform a dummy hash comparison to prevent timing attacks

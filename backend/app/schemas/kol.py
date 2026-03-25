@@ -57,7 +57,7 @@ class KOLCreate(BaseModel):
     name: str = Field(..., min_length=1, max_length=255)
     contact_person: str = Field(..., min_length=1, max_length=255)
     contact_info: dict = Field(default_factory=dict)
-    region_id: str | UUID | None = None
+    region_id: UUID | None = None
     tags: list[str] = Field(default_factory=list, max_length=50)
     pricing: dict = Field(default_factory=dict)
     notes: str | None = Field(None, max_length=10000)
@@ -83,7 +83,7 @@ class KOLUpdate(BaseModel):
     name: str | None = Field(None, min_length=1, max_length=255)
     contact_person: str | None = Field(None, min_length=1, max_length=255)
     contact_info: dict | None = None
-    region_id: str | UUID | None = None
+    region_id: UUID | None = None
     tags: list[str] | None = Field(None, max_length=50)
     pricing: dict | None = None
     notes: str | None = Field(None, max_length=10000)
@@ -130,29 +130,13 @@ class KOLResponse(BaseModel):
     updated_at: datetime | None = None
 
 
-class KOLListResponse(BaseModel):
-    """KOL representation for list views, includes platform data."""
-
-    model_config = ConfigDict(from_attributes=True)
-
-    id: UUID
-    name: str
-    contact_person: str | None = None
-    region_id: UUID | None = None
-    tags: list[str] | None = None
-    quality_score: float | None = None
-    source: str | None = None
-    platforms: list[KOLPlatformResponse] = Field(default_factory=list)
-    created_at: datetime
-
-
 # ---------------------------------------------------------------------------
 # KOL Filter schema
 # ---------------------------------------------------------------------------
 
 
 class KOLFilter(BaseModel):
-    region_id: str | UUID | None = None
+    region_id: UUID | None = None
     tags: list[str] | None = None
     min_followers: int | None = Field(None, ge=0)
     max_followers: int | None = Field(None, ge=0)

@@ -24,13 +24,12 @@ class CollaborationStatus(str, Enum):
 
 
 class CollaborationCreate(BaseModel):
-    campaign_id: str
-    kol_id: str
-    assigned_bd: str | None = None
+    campaign_id: UUID
+    kol_id: UUID
+    assigned_bd: UUID | None = None
 
 
 class CollaborationUpdate(BaseModel):
-    status: CollaborationStatus | None = None
     agreed_price: float | None = Field(None, ge=0)
     contract_notes: str | None = None
     publish_deadline: datetime | None = None

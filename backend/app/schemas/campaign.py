@@ -3,6 +3,8 @@ from uuid import UUID
 
 from pydantic import BaseModel, ConfigDict, Field, HttpUrl
 
+from app.models.campaign import CampaignStatus
+
 
 # ---------------------------------------------------------------------------
 # Campaign Request schemas
@@ -15,7 +17,7 @@ class CampaignCreate(BaseModel):
     start_date: date
     end_date: date
     budget: float = Field(..., ge=0)
-    status: str = "draft"
+    status: CampaignStatus = CampaignStatus.draft
 
 
 class CampaignUpdate(BaseModel):
@@ -24,6 +26,7 @@ class CampaignUpdate(BaseModel):
     start_date: date | None = None
     end_date: date | None = None
     budget: float | None = Field(None, ge=0)
+    status: CampaignStatus | None = None
 
 
 # ---------------------------------------------------------------------------
@@ -40,7 +43,7 @@ class CampaignResponse(BaseModel):
     start_date: date
     end_date: date
     budget: float
-    status: str = "draft"
+    status: CampaignStatus = CampaignStatus.draft
     collaboration_count: int = 0
     created_at: datetime
     updated_at: datetime | None = None
@@ -65,7 +68,7 @@ class LinkMetricsResponse(BaseModel):
 
 
 class CampaignLinkCreate(BaseModel):
-    collaboration_id: str
+    collaboration_id: UUID
     platform: str = Field(..., min_length=1, max_length=50)
     url: HttpUrl
     published_at: datetime | None = None
@@ -79,6 +82,5 @@ class CampaignLinkResponse(BaseModel):
     platform: str
     url: str
     published_at: datetime | None = None
-    latest_metrics: LinkMetricsResponse | None = None
     created_at: datetime
     updated_at: datetime | None = None

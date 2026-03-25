@@ -6,11 +6,16 @@ import uuid
 from typing import Annotated
 
 from fastapi import APIRouter, Depends, HTTPException, Query, status as http_status
+from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.database import get_db
 from app.deps import get_current_active_user, require_role
-from app.models.collaboration import CollaborationStatus as ModelCollabStatus
+from app.models.collaboration import (
+    Collaboration,
+    CollaborationStatus as ModelCollabStatus,
+)
+from app.models.kol import KOL
 from app.models.user import User
 from app.schemas.campaign import CampaignLinkCreate, CampaignLinkResponse
 from app.schemas.collaboration import (
@@ -22,8 +27,25 @@ from app.schemas.collaboration import (
 )
 from app.schemas.common import PaginatedResponse
 from app.services import collaboration_service
+from app.utils.permissions import check_data_access
 
 router = APIRouter()
+
+
+async def _check_collab_access(
+    db: AsyncSession, collab_id: uuid.UUID, current_user: User
+) -> None:
+    """Verify the current user has region access to the collaboration's KOL."""
+    result = await db.execute(
+        select(Collaboration.kol_id).where(Collaboration.id == collab_id)
+    )
+    row = result.one_or_none()
+    if row is None:
+        raise HTTPException(
+            status_code=http_status.HTTP_404_NOT_FOUND,
+            detail="Collaboration not found",
+        )
+    await check_data_access(db, KOL, row.kol_id, current_user)
 
 
 @router.get("", response_model=PaginatedResponse[CollaborationResponse])
@@ -82,6 +104,7 @@ async def get_collaboration(
     current_user: Annotated[User, Depends(get_current_active_user)],
 ) -> CollaborationResponse:
     """Get collaboration detail with campaign links."""
+    await _check_collab_access(db, collab_id, current_user)
     return await collaboration_service.get_collaboration(db, collab_id)
 
 
@@ -95,6 +118,7 @@ async def update_collaboration(
     ],
 ) -> CollaborationResponse:
     """Update collaboration fields (excluding status)."""
+    await _check_collab_access(db, collab_id, current_user)
     return await collaboration_service.update_collaboration(db, collab_id, data)
 
 
@@ -108,6 +132,7 @@ async def transition_collaboration_status(
     ],
 ) -> CollaborationResponse:
     """Transition collaboration status with validation of allowed transitions."""
+    await _check_collab_access(db, collab_id, current_user)
     try:
         target = ModelCollabStatus(body.status.value)
     except ValueError:
@@ -132,6 +157,7 @@ async def add_campaign_link(
     ],
 ) -> CampaignLinkResponse:
     """Attach a campaign link to a collaboration."""
+    await _check_collab_access(db, collab_id, current_user)
     return await collaboration_service.add_campaign_link(db, collab_id, data)
 
 
@@ -142,4 +168,5 @@ async def list_campaign_links(
     current_user: Annotated[User, Depends(get_current_active_user)],
 ) -> list[CampaignLinkResponse]:
     """List campaign links for a collaboration with their metrics."""
+    await _check_collab_access(db, collab_id, current_user)
     return await collaboration_service.get_campaign_links(db, collab_id)
