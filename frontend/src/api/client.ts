@@ -9,8 +9,9 @@ const client = axios.create({
   },
 })
 
-// Enable demo mode with mock data (no backend needed)
-if (import.meta.env.VITE_DEMO === 'true') {
+// Enable mock data when no real backend is available
+// In production with a real backend, remove this block
+if (import.meta.env.VITE_DEMO === 'true' || import.meta.env.VITE_MOCK === 'true') {
   import('@/mock').then(({ setupMock }) => setupMock(client))
 }
 

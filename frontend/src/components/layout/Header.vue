@@ -60,24 +60,6 @@ function handleCommand(command: string) {
 
       <!-- Right -->
       <div class="flex items-center gap-2 md:gap-3">
-        <!-- Demo role switcher (hidden on mobile) -->
-        <template v-if="isDemo">
-          <div class="hidden md:flex items-center gap-0.5 bg-surface-low rounded-full p-0.5">
-            <button
-              v-for="r in demoRoles"
-              :key="r.email"
-              @click="switchRole(r.email)"
-              :class="[
-                'px-2.5 py-1 rounded-full text-[11px] font-medium transition cursor-pointer',
-                authStore.user?.role === r.role
-                  ? 'bg-primary text-white shadow-sm'
-                  : 'text-on-surface-variant hover:bg-white'
-              ]"
-            >
-              {{ r.label }}
-            </button>
-          </div>
-        </template>
 
         <!-- Language toggle -->
         <button

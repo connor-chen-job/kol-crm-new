@@ -80,32 +80,7 @@ async function demoLogin(email: string) {
 
       <!-- Card -->
       <div class="bg-white rounded-2xl shadow-2xl shadow-black/20 p-5 md:p-8">
-        <!-- Demo mode: role quick-login -->
-        <template v-if="isDemo">
-          <p class="text-sm text-on-surface-variant mb-4 font-medium">选择角色登录，体验不同权限：</p>
-          <div class="space-y-3">
-            <button
-              v-for="acc in demoAccounts"
-              :key="acc.email"
-              @click="demoLogin(acc.email)"
-              :disabled="loading"
-              class="w-full flex items-center gap-3 md:gap-4 p-3 md:p-4 rounded-xl bg-surface-low hover:bg-primary-fixed/40 transition group cursor-pointer text-left disabled:opacity-50 min-h-[56px]"
-            >
-              <div class="w-10 h-10 rounded-xl bg-primary-fixed flex items-center justify-center shrink-0 group-hover:bg-primary group-hover:text-white transition">
-                <span class="material-symbols-outlined text-xl text-primary group-hover:text-white transition">{{ acc.icon }}</span>
-              </div>
-              <div class="flex-1 min-w-0">
-                <div class="text-sm font-semibold text-on-surface">{{ acc.label }}</div>
-                <div class="text-xs text-outline mt-0.5 truncate">{{ acc.desc }}</div>
-              </div>
-              <span class="material-symbols-outlined text-lg text-outline-variant group-hover:text-primary transition">arrow_forward</span>
-            </button>
-          </div>
-        </template>
-
-        <!-- Normal login form -->
-        <template v-else>
-          <h2 class="font-headline text-xl font-bold text-on-surface mb-6">登录你的账号</h2>
+          <h2 class="font-headline text-xl font-bold text-on-surface mb-6">Sign in</h2>
           <el-form ref="formRef" :model="form" :rules="rules" label-position="top" size="large">
             <el-form-item label="邮箱" prop="email">
               <el-input
@@ -135,7 +110,6 @@ async function demoLogin(email: string) {
               </button>
             </el-form-item>
           </el-form>
-        </template>
       </div>
     </div>
   </div>

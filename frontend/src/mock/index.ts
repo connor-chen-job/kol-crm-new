@@ -18,10 +18,24 @@ const routes: { method: string; pattern: RegExp; handler: RouteHandler }[] = [
   { method: 'post', pattern: /\/auth\/login$/, handler: (_url, config) => {
     try {
       const body = typeof config?.data === 'string' ? JSON.parse(config.data) : config?.data
-      const email = body?.email || ''
-      currentDemoUser = mockUsersByEmail[email] || mockUser
-      console.log('[MOCK] Login as:', currentDemoUser.full_name, '| role:', currentDemoUser.role)
-    } catch { currentDemoUser = mockUser }
+      const email = body?.email || body?.username || ''
+      const password = body?.password || ''
+
+      // Validate credentials
+      const passwords: Record<string, string> = {
+        'admin@kol-crm.com': 'admin123456',
+        'kevin@kol-crm.com': 'password123',
+        'ethan@kol-crm.com': 'password123',
+        'sophia@kol-crm.com': 'password123',
+      }
+
+      if (!mockUsersByEmail[email] || passwords[email] !== password) {
+        // Return 401 — will be caught by the error handler
+        return { __AUTH_ERROR__: true }
+      }
+
+      currentDemoUser = mockUsersByEmail[email]
+    } catch { return { __AUTH_ERROR__: true } }
     return mockToken
   }},
   { method: 'post', pattern: /\/auth\/refresh$/, handler: () => mockToken },
@@ -76,7 +90,12 @@ export function setupMock(client: AxiosInstance) {
     for (const route of routes) {
       if (route.method === method && route.pattern.test(url)) {
         await delay()
-        return Promise.reject({ __MOCK__: true, response: { data: route.handler(url, config), status: 200, statusText: 'OK', headers: {}, config } })
+        const result = route.handler(url, config)
+        // Handle auth errors (wrong credentials)
+        if (result && typeof result === 'object' && '__AUTH_ERROR__' in result) {
+          return Promise.reject({ __MOCK__: true, response: { data: { detail: 'Incorrect email or password' }, status: 401, statusText: 'Unauthorized', headers: {}, config } })
+        }
+        return Promise.reject({ __MOCK__: true, response: { data: result, status: 200, statusText: 'OK', headers: {}, config } })
       }
     }
     return config
