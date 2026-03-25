@@ -6,6 +6,7 @@ Create Date: 2026-03-25
 """
 
 from alembic import op
+from sqlalchemy import text
 
 revision = "0004"
 down_revision = "0003"
@@ -14,11 +15,13 @@ depends_on = None
 
 
 def upgrade() -> None:
-    # ALTER TYPE ... ADD VALUE cannot run inside a transaction
-    op.execute("ALTER TYPE platform_type ADD VALUE IF NOT EXISTS 'facebook'")
-    op.execute("ALTER TYPE platform_type ADD VALUE IF NOT EXISTS 'twitch'")
-    op.execute("ALTER TYPE platform_type ADD VALUE IF NOT EXISTS 'bilibili'")
-    op.execute("ALTER TYPE platform_type ADD VALUE IF NOT EXISTS 'other'")
+    # ALTER TYPE ... ADD VALUE cannot run inside a transaction block.
+    # We must commit the current transaction first.
+    op.execute(text("COMMIT"))
+    op.execute(text("ALTER TYPE platform_type ADD VALUE IF NOT EXISTS 'facebook'"))
+    op.execute(text("ALTER TYPE platform_type ADD VALUE IF NOT EXISTS 'twitch'"))
+    op.execute(text("ALTER TYPE platform_type ADD VALUE IF NOT EXISTS 'bilibili'"))
+    op.execute(text("ALTER TYPE platform_type ADD VALUE IF NOT EXISTS 'other'"))
 
 
 def downgrade() -> None:
