@@ -131,10 +131,10 @@ const importing = ref(false)
 
 function downloadTemplate() {
   // Generate CSV template (works as Excel)
-  const headers = 'name,platform,handle,region,tags,bd_contact,notes'
-  const example1 = 'CryptoAlpha,twitter,CryptoAlpha,US,"DeFi,Trading",Alex,Top DeFi KOL'
-  const example2 = 'DeFi Daily,twitter,DeFiDaily,CN,"DeFi,Analysis",Kevin,Chinese DeFi analyst'
-  const example3 = 'Coin Bureau,youtube,CoinBureau,US,"Education,Trading",,YouTube crypto education'
+  const headers = 'name,platform,handle,platform_url,region,tags,bd_contact,notes'
+  const example1 = 'CryptoAlpha,twitter,CryptoAlpha,https://x.com/CryptoAlpha,US,"DeFi,Trading",Alex,Top DeFi KOL'
+  const example2 = 'DeFi Daily,twitter,DeFiDaily,https://x.com/DeFiDaily,CN,"DeFi,Analysis",Kevin,Chinese DeFi analyst'
+  const example3 = 'Coin Bureau,youtube,CoinBureau,https://youtube.com/@CoinBureau,US,"Education,Trading",,YouTube crypto education'
   const csv = [headers, example1, example2, example3].join('\n')
   const blob = new Blob(['\uFEFF' + csv], { type: 'text/csv;charset=utf-8' })
   const url = URL.createObjectURL(blob)
@@ -167,6 +167,7 @@ async function handleImport() {
     const nameIdx = headers.indexOf('name')
     const platformIdx = headers.indexOf('platform')
     const handleIdx = headers.indexOf('handle')
+    const urlIdx = headers.indexOf('platform_url')
     const regionIdx = headers.indexOf('region')
     const tagsIdx = headers.indexOf('tags')
     const bdIdx = headers.indexOf('bd_contact')
@@ -202,6 +203,7 @@ async function handleImport() {
       }
 
       const platform = fields[platformIdx]?.trim().toLowerCase() || 'twitter'
+      const platformUrl = (urlIdx >= 0 ? fields[urlIdx]?.trim() : '') || ''
       const region = fields[regionIdx]?.trim() || ''
       const tags = fields[tagsIdx]?.replace(/"/g, '').split(',').map(t => t.trim()).filter(Boolean) || []
       const bd = fields[bdIdx]?.trim() || ''
@@ -217,7 +219,7 @@ async function handleImport() {
           pricing: {},
           notes,
         })
-        await kolStore.addPlatform(newKol.id, { platform, handle, url: '' })
+        await kolStore.addPlatform(newKol.id, { platform, handle, url: platformUrl })
         existingHandles.add(handle.toLowerCase())
         imported++
       } catch {
