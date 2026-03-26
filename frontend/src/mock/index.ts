@@ -84,12 +84,12 @@ const routes: { method: string; pattern: RegExp; handler: RouteHandler }[] = [
     const newPlatform = {
       id: 'p-new-' + Date.now(), kol_id: kolId, platform: body.platform || 'twitter',
       handle: (body.handle || '').replace(/^@/, ''), url: body.url || '',
-      followers: null, engagement_rate: null, last_post_time: null,
-      avg_views_7d: null, avg_likes_7d: null, avg_retweets_7d: null,
-      last_scraped_at: null, created_at: new Date().toISOString(), updated_at: null,
+      followers: 0, engagement_rate: 0, last_post_time: '',
+      avg_views_7d: 0, avg_likes_7d: 0, avg_retweets_7d: 0,
+      last_scraped_at: '', created_at: new Date().toISOString(), updated_at: null,
     }
     const kol = mockKOLs.find(k => k.id === kolId)
-    if (kol) kol.platforms.push(newPlatform)
+    if (kol) kol.platforms.push(newPlatform as typeof kol.platforms[0])
     return newPlatform
   }},
   { method: 'get', pattern: /\/kols\/export$/, handler: () => new Blob(['demo']) },
