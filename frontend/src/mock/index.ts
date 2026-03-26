@@ -64,10 +64,34 @@ const routes: { method: string; pattern: RegExp; handler: RouteHandler }[] = [
   }},
   { method: 'get', pattern: /\/kols$/, handler: () => ({ items: mockKOLs, total: mockKOLs.length, page: 1, page_size: 100 }) },
   { method: 'get', pattern: /\/kols\/([^/]+)$/, handler: (url) => { const id = url.match(/\/kols\/([^/]+)$/)?.[1]; return mockKOLs.find(k => k.id === id) || mockKOLs[0] } },
-  { method: 'post', pattern: /\/kols$/, handler: () => mockKOLs[0] },
+  { method: 'post', pattern: /\/kols$/, handler: (_url, config) => {
+    const body = typeof config?.data === 'string' ? JSON.parse(config.data) : config?.data || {}
+    const newId = 'k-new-' + Date.now()
+    const newKol = {
+      id: newId, name: body.name || 'New KOL', contact_person: body.contact_person || '',
+      region_id: body.region_id || null, tags: body.tags || [], contact_info: body.contact_info || {},
+      pricing: body.pricing || {}, notes: body.notes || '', quality_score: null,
+      source: 'manual', platforms: [], created_at: new Date().toISOString(), updated_at: new Date().toISOString(),
+    }
+    mockKOLs.unshift(newKol)
+    return newKol
+  }},
   { method: 'patch', pattern: /\/kols\/([^/]+)$/, handler: () => mockKOLs[0] },
   { method: 'delete', pattern: /\/kols\/([^/]+)$/, handler: () => ({}) },
-  { method: 'post', pattern: /\/kols\/([^/]+)\/platforms$/, handler: () => mockKOLs[0].platforms[0] },
+  { method: 'post', pattern: /\/kols\/([^/]+)\/platforms$/, handler: (url, config) => {
+    const kolId = url.match(/\/kols\/([^/]+)\/platforms$/)?.[1] || ''
+    const body = typeof config?.data === 'string' ? JSON.parse(config.data) : config?.data || {}
+    const newPlatform = {
+      id: 'p-new-' + Date.now(), kol_id: kolId, platform: body.platform || 'twitter',
+      handle: (body.handle || '').replace(/^@/, ''), url: body.url || '',
+      followers: null, engagement_rate: null, last_post_time: null,
+      avg_views_7d: null, avg_likes_7d: null, avg_retweets_7d: null,
+      last_scraped_at: null, created_at: new Date().toISOString(), updated_at: null,
+    }
+    const kol = mockKOLs.find(k => k.id === kolId)
+    if (kol) kol.platforms.push(newPlatform)
+    return newPlatform
+  }},
   { method: 'get', pattern: /\/kols\/export$/, handler: () => new Blob(['demo']) },
   { method: 'get', pattern: /\/campaigns$/, handler: () => ({ items: mockCampaigns, total: mockCampaigns.length, page: 1, page_size: 20 }) },
   { method: 'get', pattern: /\/campaigns\/([^/]+)\/report$/, handler: () => ({ campaign: mockCampaigns[0], ...mockCampaignReport }) },
