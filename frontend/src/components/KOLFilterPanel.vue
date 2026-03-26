@@ -86,6 +86,16 @@ function setFollowerPreset(min: number | undefined, max: number | undefined) {
   handleSearch()
 }
 
+function setSource(value: string) {
+  filters.source = value
+  handleSearch()
+}
+
+function setCollabStatus(value: string) {
+  filters.collab_status = value
+  handleSearch()
+}
+
 function handleSearch() {
   const cleaned: any = {}
   if (filters.keyword) cleaned.keyword = filters.keyword
@@ -257,7 +267,7 @@ function countActiveFilters(): number {
             <button
               v-for="opt in sourceOptions"
               :key="opt.value"
-              @click="filters.source = opt.value; handleSearch()"
+              @click="setSource(opt.value)"
               :class="[
                 'px-3 py-1 rounded-full text-xs font-medium transition cursor-pointer',
                 filters.source === opt.value
@@ -279,7 +289,7 @@ function countActiveFilters(): number {
             <button
               v-for="opt in collabOptions"
               :key="opt.value"
-              @click="filters.collab_status = opt.value; handleSearch()"
+              @click="setCollabStatus(opt.value)"
               :class="[
                 'px-3 py-1 rounded-full text-xs font-medium transition cursor-pointer',
                 filters.collab_status === opt.value
