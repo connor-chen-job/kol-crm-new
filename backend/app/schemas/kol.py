@@ -2,7 +2,7 @@ from datetime import datetime
 from enum import StrEnum
 from uuid import UUID
 
-from pydantic import BaseModel, ConfigDict, Field, HttpUrl
+from pydantic import BaseModel, ConfigDict, Field, field_serializer
 
 
 class Platform(StrEnum):
@@ -10,6 +10,8 @@ class Platform(StrEnum):
     TIKTOK = "tiktok"
     INSTAGRAM = "instagram"
     TWITTER = "twitter"
+    TELEGRAM = "telegram"
+    DISCORD = "discord"
     FACEBOOK = "facebook"
     TWITCH = "twitch"
     BILIBILI = "bilibili"
@@ -24,7 +26,7 @@ class Platform(StrEnum):
 class KOLPlatformCreate(BaseModel):
     platform: Platform
     handle: str = Field(..., min_length=1, max_length=255)
-    url: HttpUrl | None = None
+    url: str | None = None
 
 
 class KOLPlatformResponse(BaseModel):
@@ -32,7 +34,7 @@ class KOLPlatformResponse(BaseModel):
 
     id: str | UUID
     kol_id: str | UUID
-    platform: Platform
+    platform: str
     handle: str
     url: str | None = None
     followers: int | None = None
@@ -42,8 +44,12 @@ class KOLPlatformResponse(BaseModel):
     avg_likes_7d: int | None = None
     avg_retweets_7d: int | None = None
     last_scraped_at: datetime | None = None
-    created_at: datetime
+    created_at: datetime | None = None
     updated_at: datetime | None = None
+
+    @field_serializer("id", "kol_id")
+    def serialize_uuid(self, v):
+        return str(v) if v else None
 
 
 # ---------------------------------------------------------------------------
@@ -53,7 +59,7 @@ class KOLPlatformResponse(BaseModel):
 
 class KOLCreate(BaseModel):
     name: str = Field(..., min_length=1, max_length=255)
-    contact_person: str = Field(..., min_length=1, max_length=255)
+    contact_person: str = Field(default="", max_length=255)
     contact_info: dict = Field(default_factory=dict)
     region_id: str | UUID | None = None
     tags: list[str] = Field(default_factory=list)
@@ -63,7 +69,7 @@ class KOLCreate(BaseModel):
 
 class KOLUpdate(BaseModel):
     name: str | None = Field(None, min_length=1, max_length=255)
-    contact_person: str | None = Field(None, min_length=1, max_length=255)
+    contact_person: str | None = Field(None, max_length=255)
     contact_info: dict | None = None
     region_id: str | UUID | None = None
     tags: list[str] | None = None
@@ -90,8 +96,12 @@ class KOLResponse(BaseModel):
     quality_score: float | None = None
     source: str | None = None
     platforms: list[KOLPlatformResponse] = Field(default_factory=list)
-    created_at: datetime
+    created_at: datetime | None = None
     updated_at: datetime | None = None
+
+    @field_serializer("id", "region_id")
+    def serialize_uuid(self, v):
+        return str(v) if v else None
 
 
 class KOLListResponse(BaseModel):
@@ -107,7 +117,11 @@ class KOLListResponse(BaseModel):
     quality_score: float | None = None
     source: str | None = None
     platforms: list[KOLPlatformResponse] = Field(default_factory=list)
-    created_at: datetime
+    created_at: datetime | None = None
+
+    @field_serializer("id", "region_id")
+    def serialize_uuid(self, v):
+        return str(v) if v else None
 
 
 # ---------------------------------------------------------------------------

@@ -31,6 +31,7 @@ class PlatformType(enum.StrEnum):
     telegram = "telegram"
     youtube = "youtube"
     tiktok = "tiktok"
+    discord = "discord"
 
 
 class KOL(Base):
