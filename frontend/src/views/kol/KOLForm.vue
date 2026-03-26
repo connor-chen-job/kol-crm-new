@@ -3,14 +3,14 @@ import { reactive, ref, computed, onMounted, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { useKOLStore } from '@/stores/kol'
 import { useI18n } from '@/i18n'
-import type { FormInstance, FormRules } from 'element-plus'
+import type { FormInstance } from 'element-plus'
 import { ElMessage } from 'element-plus'
 
 const { t, locale } = useI18n()
 const route = useRoute()
 const router = useRouter()
 const kolStore = useKOLStore()
-const formRef = ref<FormInstance>()
+const formRef = ref<HTMLFormElement>()
 const loading = ref(false)
 const submitting = ref(false)
 
@@ -64,9 +64,7 @@ function checkDuplicateHandles() {
 // Watch handle changes for dedup
 watch(platformEntries, checkDuplicateHandles, { deep: true })
 
-const rules: FormRules = {
-  name: [{ required: true, message: 'KOL name is required', trigger: 'blur' }],
-}
+// No el-form rules — using manual validation in handleSubmit
 
 const regionOptions = [
   { label: 'US', value: 'US' },
@@ -117,8 +115,11 @@ function toggleTag(tag: string) {
 }
 
 async function handleSubmit() {
-  const valid = await formRef.value?.validate().catch(() => false)
-  if (!valid) return
+  // Simple validation — just check name
+  if (!form.name.trim()) {
+    ElMessage.error(locale.value === 'zh' ? '请输入 KOL 名称' : 'KOL name is required')
+    return
+  }
 
   // Block if duplicate handle
   if (dupBlocked.value) {
@@ -127,31 +128,43 @@ async function handleSubmit() {
   }
 
   const payload = {
-    name: form.name,
-    contact_person: form.contact_person,
+    name: form.name.trim(),
+    contact_person: form.contact_person || '',
     region_id: form.region_id || undefined,
     tags: form.tags,
     contact_info: {},
     pricing: {},
-    notes: form.notes,
+    notes: form.notes || '',
   }
 
   submitting.value = true
   try {
     if (isEdit.value) {
       await kolStore.updateKOL(kolId.value, payload)
-      ElMessage.success('Updated')
+      ElMessage.success(locale.value === 'zh' ? '更新成功' : 'Updated')
       router.push(`/kols/${kolId.value}`)
     } else {
       const newKol = await kolStore.createKOL(payload)
+      // Add platforms one by one
       for (const p of platformEntries.value) {
-        if (p.platform && p.handle) await kolStore.addPlatform(newKol.id, { ...p, handle: p.handle.replace(/^@/, '') })
+        if (p.platform && p.handle.trim()) {
+          try {
+            await kolStore.addPlatform(newKol.id, {
+              platform: p.platform,
+              handle: p.handle.trim().replace(/^@/, ''),
+              url: p.url || undefined,
+            })
+          } catch (e) {
+            console.warn('Failed to add platform:', p, e)
+          }
+        }
       }
-      ElMessage.success('Created')
-      router.push(`/kols/${newKol.id}`)
+      ElMessage.success(locale.value === 'zh' ? '创建成功' : 'Created')
+      router.push('/kols')
     }
   } catch (err: any) {
-    ElMessage.error(err.response?.data?.detail || 'Operation failed')
+    console.error('Submit error:', err)
+    ElMessage.error(err?.response?.data?.detail || (locale.value === 'zh' ? '操作失败' : 'Operation failed'))
   } finally {
     submitting.value = false
   }
@@ -174,30 +187,43 @@ async function handleSubmit() {
       <div></div>
     </div>
 
-    <el-form ref="formRef" :model="form" :rules="rules" label-position="top" class="max-w-3xl mx-auto space-y-5">
+    <div ref="formRef" class="max-w-3xl mx-auto space-y-5">
       <!-- Basic Info -->
       <div class="bg-surface-card rounded-xl p-4 md:p-6 shadow-[0_20px_40px_rgba(77,65,223,0.04)]">
         <h3 class="font-headline font-bold text-on-surface mb-4">{{ locale === 'zh' ? '基本信息' : 'Basic Info' }}</h3>
         <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-          <el-form-item :label="locale === 'zh' ? 'KOL 名称' : 'KOL Name'" prop="name">
-            <el-input v-model="form.name" placeholder="e.g. CryptoAlpha" />
-          </el-form-item>
-          <el-form-item :label="locale === 'zh' ? 'BD 联系人' : 'BD Contact'">
-            <el-input v-model="form.contact_person" placeholder="e.g. Alex" />
-          </el-form-item>
+          <div>
+            <label class="text-xs text-outline uppercase tracking-wider font-medium mb-1.5 block"
+              >{{ locale === 'zh' ? 'KOL 名称' : 'KOL Name' }} *</label
+            >
+            <input
+              v-model="form.name"
+              placeholder="e.g. CryptoAlpha"
+              class="w-full px-3 py-2.5 rounded-lg bg-surface-low text-sm text-on-surface border-none focus:outline-none focus:ring-2 focus:ring-primary/20 min-h-[44px]"
+            />
+          </div>
+          <div>
+            <label class="text-xs text-outline uppercase tracking-wider font-medium mb-1.5 block">{{
+              locale === 'zh' ? 'BD 联系人' : 'BD Contact'
+            }}</label>
+            <input
+              v-model="form.contact_person"
+              placeholder="e.g. Alex"
+              class="w-full px-3 py-2.5 rounded-lg bg-surface-low text-sm text-on-surface border-none focus:outline-none focus:ring-2 focus:ring-primary/20 min-h-[44px]"
+            />
+          </div>
         </div>
 
         <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mt-2">
-          <el-form-item :label="locale === 'zh' ? '区域' : 'Region'">
-            <el-select
+          <div class="mb-3">
+            <select
               v-model="form.region_id"
-              :placeholder="locale === 'zh' ? '选择区域' : 'Select region'"
-              clearable
-              class="w-full"
+              class="w-full px-3 py-2.5 rounded-lg bg-surface-low text-sm text-on-surface border-none focus:outline-none focus:ring-2 focus:ring-primary/20 min-h-[44px]"
             >
-              <el-option v-for="r in regionOptions" :key="r.value" :label="r.label" :value="r.value" />
-            </el-select>
-          </el-form-item>
+              <option value="">{{ locale === 'zh' ? '选择区域' : 'Select region' }}</option>
+              <option v-for="r in regionOptions" :key="r.value" :value="r.value">{{ r.label }}</option>
+            </select>
+          </div>
         </div>
 
         <!-- Tags — use plain buttons, no el-select re-render -->
@@ -241,9 +267,14 @@ async function handleSubmit() {
           </div>
         </div>
 
-        <el-form-item :label="locale === 'zh' ? '备注' : 'Notes'" class="mt-4">
-          <el-input v-model="form.notes" type="textarea" :rows="3" placeholder="Internal notes..." />
-        </el-form-item>
+        <div class="mb-3">
+          <textarea
+            v-model="form.notes"
+            rows="3"
+            placeholder="Internal notes..."
+            class="w-full px-3 py-2.5 rounded-lg bg-surface-low text-sm text-on-surface border-none focus:outline-none focus:ring-2 focus:ring-primary/20"
+          ></textarea>
+        </div>
       </div>
 
       <!-- Platforms -->
@@ -324,6 +355,6 @@ async function handleSubmit() {
           Cancel
         </button>
       </div>
-    </el-form>
+    </div>
   </div>
 </template>
