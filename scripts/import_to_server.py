@@ -45,7 +45,7 @@ def get_existing_handles(client, token):
     return handles
 
 
-def create_kol(client, token, name, contact_person="", region_id=None, tags=None, notes=""):
+def create_kol(client, token, name, contact_person="", region_id=None, tags=None, notes="", source="crawler"):
     resp = client.post(f"{SERVER}/api/v1/kols",
         json={
             "name": name,
@@ -55,6 +55,7 @@ def create_kol(client, token, name, contact_person="", region_id=None, tags=None
             "tags": tags or [],
             "pricing": {},
             "notes": notes or "",
+            "source": source,
         },
         headers={"Authorization": f"Bearer {token}"})
     if resp.status_code in (200, 201):
@@ -63,9 +64,9 @@ def create_kol(client, token, name, contact_person="", region_id=None, tags=None
     return None
 
 
-def add_platform(client, token, kol_id, platform, handle, url=""):
+def add_platform(client, token, kol_id, platform, handle, url="", followers=0):
     resp = client.post(f"{SERVER}/api/v1/kols/{kol_id}/platforms",
-        json={"platform": platform, "handle": handle, "url": url or ""},
+        json={"platform": platform, "handle": handle, "url": url or "", "followers": followers},
         headers={"Authorization": f"Bearer {token}"})
     if resp.status_code not in (200, 201):
         print(f"  Error adding platform {handle}: {resp.status_code} {resp.text[:100]}")
@@ -146,12 +147,12 @@ def main():
         followers = profile.get("followers_count", 0)
 
         kol = create_kol(client, token, name,
-            tags=["Crypto"],
+            tags=["Crypto"], source="crawler",
             notes=f"XHunt rank #{k.get('rank', '?')}, {followers:,} followers")
 
         if kol:
             add_platform(client, token, kol["id"], "twitter", handle,
-                f"https://x.com/{handle}")
+                f"https://x.com/{handle}", followers=followers)
             existing.add(handle.lower())
             imported += 1
             if imported % 20 == 0:
@@ -173,12 +174,12 @@ def main():
             continue
 
         kol = create_kol(client, token, title,
-            tags=["YouTube", "Education"],
+            tags=["YouTube", "Education"], source="crawler",
             notes=f"YouTube: {subs:,} subscribers")
 
         if kol:
             add_platform(client, token, kol["id"], "youtube", title,
-                f"https://youtube.com/{ch.get('custom_url', '')}")
+                f"https://youtube.com/{ch.get('custom_url', '')}", followers=subs)
             existing.add(title.lower())
             imported += 1
             time.sleep(0.1)

@@ -102,6 +102,12 @@ async def get_kols(
 
 
 async def create_kol(db: AsyncSession, data: KOLCreate) -> KOL:
+    from app.models.kol import KOLSource
+
+    source = KOLSource.manual
+    if data.source == "crawler":
+        source = KOLSource.crawler
+
     kol = KOL(
         name=data.name,
         contact_person=data.contact_person,
@@ -110,6 +116,7 @@ async def create_kol(db: AsyncSession, data: KOLCreate) -> KOL:
         tags=data.tags,
         pricing=data.pricing,
         notes=data.notes,
+        source=source,
     )
     db.add(kol)
     await db.flush()
@@ -159,6 +166,8 @@ async def add_platform(db: AsyncSession, kol_id: uuid.UUID, data: KOLPlatformCre
         platform=PlatformType(data.platform.value),
         handle=data.handle,
         url=str(data.url) if data.url else None,
+        followers=data.followers,
+        engagement_rate=data.engagement_rate,
     )
     db.add(platform)
     await db.flush()

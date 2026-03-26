@@ -27,6 +27,8 @@ class KOLPlatformCreate(BaseModel):
     platform: Platform
     handle: str = Field(..., min_length=1, max_length=255)
     url: str | None = None
+    followers: int | None = None
+    engagement_rate: float | None = None
 
 
 class KOLPlatformResponse(BaseModel):
@@ -65,6 +67,7 @@ class KOLCreate(BaseModel):
     tags: list[str] = Field(default_factory=list)
     pricing: dict = Field(default_factory=dict)
     notes: str | None = None
+    source: str | None = None
 
 
 class KOLUpdate(BaseModel):
