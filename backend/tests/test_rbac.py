@@ -68,7 +68,7 @@ class TestKOLPermissions:
         self, client: AsyncClient, parttime_user: User
     ):
         resp = await client.post(
-            "/api/v1/kols/",
+            "/api/v1/kols",
             json={"name": "Test KOL"},
             headers=auth_header(parttime_user),
         )
@@ -78,7 +78,7 @@ class TestKOLPermissions:
         self, client: AsyncClient, bd_user: User, test_region
     ):
         resp = await client.post(
-            "/api/v1/kols/",
+            "/api/v1/kols",
             json={"name": "Test KOL from BD", "contact_person": "Tester", "region_id": str(test_region.id)},
             headers=auth_header(bd_user),
         )
