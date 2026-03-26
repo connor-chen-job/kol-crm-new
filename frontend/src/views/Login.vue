@@ -92,7 +92,7 @@ async function demoLogin(email: string) {
 
       <!-- Card -->
       <div class="bg-white rounded-2xl shadow-2xl shadow-black/20 p-5 md:p-8">
-        <h2 class="font-headline text-xl font-bold text-on-surface mb-6">Sign in</h2>
+        <h2 class="font-headline text-xl font-bold text-on-surface mb-6">登录</h2>
         <el-form ref="formRef" :model="form" :rules="rules" label-position="top" size="large">
           <el-form-item label="邮箱" prop="email">
             <el-input v-model="form.email" placeholder="请输入邮箱" prefix-icon="Message" @keyup.enter="handleLogin" />
