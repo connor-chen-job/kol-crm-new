@@ -159,7 +159,7 @@ async function handleSubmit() {
 </script>
 
 <template>
-  <div v-loading="loading" class="font-body">
+  <div class="font-body">
     <div class="flex items-center justify-between mb-6">
       <button
         class="flex items-center gap-1 text-sm text-on-surface-variant hover:text-primary transition cursor-pointer"

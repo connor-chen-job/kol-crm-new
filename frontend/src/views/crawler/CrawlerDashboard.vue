@@ -163,7 +163,7 @@ onMounted(() => fetchJobs())
 </script>
 
 <template>
-  <div v-loading="loading" class="font-body">
+  <div class="font-body">
     <!-- Header -->
     <div class="flex items-end justify-between mb-6">
       <div>

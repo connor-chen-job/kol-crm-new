@@ -162,7 +162,7 @@ const tabs = computed(() => [
 </script>
 
 <template>
-  <div v-loading="loading" class="font-body">
+  <div class="font-body">
     <template v-if="kol">
       <!-- Top Bar -->
       <div class="flex items-center justify-between mb-6">

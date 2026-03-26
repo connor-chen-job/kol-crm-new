@@ -36,7 +36,7 @@ KNOWN_CHANNELS = [
 ]
 
 
-async def search_channel(client: httpx.AsyncClient, query: str) -> dict | None:
+async def search_channel(client: httpx.AsyncClient, query: str):
     """Search YouTube for a channel."""
     resp = await client.get(f"{YT_BASE}/search", params={
         "part": "snippet",

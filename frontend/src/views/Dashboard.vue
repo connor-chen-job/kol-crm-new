@@ -173,7 +173,7 @@ onMounted(async () => {
 </script>
 
 <template>
-  <div v-loading="loading" class="font-body">
+  <div class="font-body">
     <!-- Hero Header -->
     <div class="mb-8">
       <h1 class="font-headline text-2xl md:text-3xl font-extrabold text-on-surface tracking-tight">

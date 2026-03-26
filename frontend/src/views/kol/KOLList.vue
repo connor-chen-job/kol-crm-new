@@ -340,7 +340,7 @@ function goPage(p: number) {
 </script>
 
 <template>
-  <div v-loading="kolStore.loading" class="font-body">
+  <div class="font-body">
     <!-- Page Header -->
     <div class="flex flex-col md:flex-row md:items-end justify-between gap-3 mb-6">
       <div>
