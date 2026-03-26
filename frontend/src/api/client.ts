@@ -10,7 +10,6 @@ const client = axios.create({
 })
 
 // Enable mock data when no real backend is available
-// In production with a real backend, remove this block
 if (import.meta.env.VITE_DEMO === 'true' || import.meta.env.VITE_MOCK === 'true') {
   import('@/mock').then(({ setupMock }) => setupMock(client))
 }
@@ -26,11 +25,16 @@ client.interceptors.request.use(
   (error) => Promise.reject(error),
 )
 
+// Response interceptor — handle 401 but NOT for mock responses or login
 client.interceptors.response.use(
   (response) => response,
   async (error) => {
+    // Let mock interceptor handle __MOCK__ errors first
+    if (error?.__MOCK__) {
+      return Promise.reject(error)
+    }
+
     if (error.response?.status === 401) {
-      // Don't redirect on login attempts — let the login page handle the error
       const url = error.config?.url || ''
       if (!url.includes('/auth/login')) {
         localStorage.removeItem('access_token')
