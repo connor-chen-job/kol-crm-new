@@ -35,17 +35,16 @@ jobs:
             sleep 15
 
             echo "=== Health check ==="
-            DC="docker compose -f docker-compose.prod.yml"
 
             # Check backend via docker exec (port not exposed to host in prod)
             for i in 1 2 3 4 5 6; do
-              if $DC exec -T backend python -c "import urllib.request; urllib.request.urlopen('http://localhost:8000/docs')" 2>/dev/null; then
+              if docker compose -f docker-compose.prod.yml exec -T backend python -c "import urllib.request; urllib.request.urlopen('http://localhost:8000/docs')" 2>/dev/null; then
                 echo "Backend is healthy"
                 break
               fi
               if [ "$i" -eq 6 ]; then
                 echo "Backend health check failed"
-                $DC logs backend --tail 20
+                docker compose -f docker-compose.prod.yml logs backend --tail 20
                 exit 1
               fi
               echo "Waiting for backend... ($i/6)"
