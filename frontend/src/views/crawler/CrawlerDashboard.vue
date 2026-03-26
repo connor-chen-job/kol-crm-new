@@ -107,7 +107,13 @@ async function fetchJobs() {
   loading.value = true
   try {
     const { data } = await client.get('/crawler/jobs', { params: { page_size: 50 } })
-    jobs.value = data.items || data || []
+    // Normalize field names: API returns query_params/finished_at, template uses params/completed_at
+    const items = (data.items || data || []).map((j: any) => ({
+      ...j,
+      params: j.params || j.query_params || {},
+      completed_at: j.completed_at || j.finished_at || null,
+    }))
+    jobs.value = items
   } catch {
     jobs.value = []
   } finally {
