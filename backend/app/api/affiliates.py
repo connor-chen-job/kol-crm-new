@@ -32,11 +32,7 @@ async def list_affiliates(
     region_id: uuid.UUID | None = Query(None),
 ) -> PaginatedResponse:
     """List affiliates with optional region filtering, paginated."""
-    query = (
-        select(Affiliate)
-        .where(Affiliate.deleted_at.is_(None))
-        .order_by(Affiliate.created_at.desc())
-    )
+    query = select(Affiliate).where(Affiliate.deleted_at.is_(None)).order_by(Affiliate.created_at.desc())
 
     # Apply role-based region scoping
     query = region_filter(query, Affiliate, current_user)
@@ -76,9 +72,7 @@ async def get_affiliate(
     """Get affiliate detail."""
     affiliate = await check_data_access(db, Affiliate, affiliate_id, current_user)
     if affiliate.deleted_at is not None:
-        raise HTTPException(
-            status_code=status.HTTP_404_NOT_FOUND, detail="Affiliate not found"
-        )
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Affiliate not found")
     return affiliate
 
 
@@ -92,9 +86,7 @@ async def update_affiliate(
     """Update an affiliate."""
     affiliate = await check_data_access(db, Affiliate, affiliate_id, current_user)
     if affiliate.deleted_at is not None:
-        raise HTTPException(
-            status_code=status.HTTP_404_NOT_FOUND, detail="Affiliate not found"
-        )
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Affiliate not found")
 
     ALLOWED_FIELDS = {"name", "contact_info", "notes", "region_id"}
     update_data = data.model_dump(exclude_unset=True)
@@ -116,8 +108,6 @@ async def delete_affiliate(
     """Soft-delete an affiliate."""
     affiliate = await check_data_access(db, Affiliate, affiliate_id, current_user)
     if affiliate.deleted_at is not None:
-        raise HTTPException(
-            status_code=status.HTTP_404_NOT_FOUND, detail="Affiliate not found"
-        )
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Affiliate not found")
     affiliate.deleted_at = datetime.utcnow()
     await db.flush()

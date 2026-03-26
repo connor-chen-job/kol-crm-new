@@ -1,6 +1,5 @@
 """Tests for authentication endpoints."""
 
-import pytest
 from httpx import AsyncClient
 
 from app.models.user import User
@@ -71,9 +70,7 @@ class TestRefresh:
         )
         assert resp.status_code == 401
 
-    async def test_refresh_token_cannot_be_used_as_access(
-        self, client: AsyncClient, admin_user: User
-    ):
+    async def test_refresh_token_cannot_be_used_as_access(self, client: AsyncClient, admin_user: User):
         login_resp = await client.post(
             "/api/v1/auth/login",
             data={"username": admin_user.email, "password": TEST_PASSWORD},

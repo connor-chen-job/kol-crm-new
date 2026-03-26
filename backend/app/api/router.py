@@ -20,9 +20,7 @@ router.include_router(auth_router, prefix="/auth", tags=["auth"])
 router.include_router(users_router, prefix="/users", tags=["users"])
 router.include_router(kols_router, prefix="/kols", tags=["kols"])
 router.include_router(campaigns_router, prefix="/campaigns", tags=["campaigns"])
-router.include_router(
-    collaborations_router, prefix="/collaborations", tags=["collaborations"]
-)
+router.include_router(collaborations_router, prefix="/collaborations", tags=["collaborations"])
 router.include_router(affiliates_router, prefix="/affiliates", tags=["affiliates"])
 router.include_router(crawler_router, prefix="/crawler", tags=["crawler"])
 router.include_router(dashboard_router, prefix="/dashboard", tags=["dashboard"])

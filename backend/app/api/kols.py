@@ -13,7 +13,7 @@ from app.database import get_db
 from app.deps import get_current_active_user, require_role
 from app.models.kol import KOL
 from app.models.user import User
-from app.schemas.common import MessageResponse, PaginatedResponse
+from app.schemas.common import PaginatedResponse
 from app.schemas.kol import (
     KOLCreate,
     KOLFilter,
@@ -107,9 +107,7 @@ async def update_kol(
     kol_id: uuid.UUID,
     data: KOLUpdate,
     db: Annotated[AsyncSession, Depends(get_db)],
-    current_user: Annotated[
-        User, Depends(require_role("admin", "regional_manager", "bd_fulltime"))
-    ],
+    current_user: Annotated[User, Depends(require_role("admin", "regional_manager", "bd_fulltime"))],
 ) -> KOLResponse:
     """Update a KOL."""
     await check_data_access(db, KOL, kol_id, current_user)
@@ -120,9 +118,7 @@ async def update_kol(
 async def delete_kol(
     kol_id: uuid.UUID,
     db: Annotated[AsyncSession, Depends(get_db)],
-    current_user: Annotated[
-        User, Depends(require_role("admin", "regional_manager"))
-    ],
+    current_user: Annotated[User, Depends(require_role("admin", "regional_manager"))],
 ) -> None:
     """Soft-delete a KOL."""
     await check_data_access(db, KOL, kol_id, current_user)
@@ -138,9 +134,7 @@ async def add_platform(
     kol_id: uuid.UUID,
     data: KOLPlatformCreate,
     db: Annotated[AsyncSession, Depends(get_db)],
-    current_user: Annotated[
-        User, Depends(require_role("admin", "regional_manager", "bd_fulltime"))
-    ],
+    current_user: Annotated[User, Depends(require_role("admin", "regional_manager", "bd_fulltime"))],
 ) -> KOLPlatformResponse:
     """Add a platform to a KOL."""
     await check_data_access(db, KOL, kol_id, current_user)
@@ -152,9 +146,7 @@ async def remove_platform(
     kol_id: uuid.UUID,
     platform_id: uuid.UUID,
     db: Annotated[AsyncSession, Depends(get_db)],
-    current_user: Annotated[
-        User, Depends(require_role("admin", "regional_manager", "bd_fulltime"))
-    ],
+    current_user: Annotated[User, Depends(require_role("admin", "regional_manager", "bd_fulltime"))],
 ) -> None:
     """Remove a platform from a KOL."""
     await check_data_access(db, KOL, kol_id, current_user)

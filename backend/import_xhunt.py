@@ -5,8 +5,7 @@ Reads the scraped JSON files and inserts/updates KOL + platform records.
 
 import asyncio
 import json
-import sys
-from datetime import datetime, timezone
+from datetime import datetime
 from pathlib import Path
 
 from sqlalchemy import select
@@ -41,15 +40,24 @@ def classify_tags(kol: dict) -> list[str]:
     name = kol.get("name", "").lower()
     text = f"{name} {desc}"
     tags = []
-    if any(x in text for x in ["defi", "swap", "lending", "yield", "aave", "uniswap"]): tags.append("DeFi")
-    if any(x in text for x in ["nft", "art", "punk"]): tags.append("NFT")
-    if any(x in text for x in ["ai", "agent", "gpt"]): tags.append("AI")
-    if any(x in text for x in ["trade", "trading", "chart"]): tags.append("Trading")
-    if any(x in text for x in ["game", "gaming"]): tags.append("Gaming")
-    if any(x in text for x in ["infra", "build", "protocol"]): tags.append("Infrastructure")
-    if any(x in text for x in ["research", "analysis"]): tags.append("Analysis")
-    if any(x in text for x in ["vc", "invest", "fund", "capital"]): tags.append("VC")
-    if not tags: tags = ["Crypto"]
+    if any(x in text for x in ["defi", "swap", "lending", "yield", "aave", "uniswap"]):
+        tags.append("DeFi")
+    if any(x in text for x in ["nft", "art", "punk"]):
+        tags.append("NFT")
+    if any(x in text for x in ["ai", "agent", "gpt"]):
+        tags.append("AI")
+    if any(x in text for x in ["trade", "trading", "chart"]):
+        tags.append("Trading")
+    if any(x in text for x in ["game", "gaming"]):
+        tags.append("Gaming")
+    if any(x in text for x in ["infra", "build", "protocol"]):
+        tags.append("Infrastructure")
+    if any(x in text for x in ["research", "analysis"]):
+        tags.append("Analysis")
+    if any(x in text for x in ["vc", "invest", "fund", "capital"]):
+        tags.append("VC")
+    if not tags:
+        tags = ["Crypto"]
     return tags[:3]
 
 
@@ -137,8 +145,8 @@ async def import_kols():
 
 async def create_team_users():
     """Create the demo team users in the real database."""
-    from app.services.auth_service import get_password_hash
     from app.models.user import User, UserRole
+    from app.services.auth_service import get_password_hash
 
     async with async_session() as db:
         result = await db.execute(select(Region))
@@ -173,6 +181,7 @@ async def main():
     await create_team_users()
     print("\n=== Importing XHunt KOLs ===")
     await import_kols()
+
 
 if __name__ == "__main__":
     asyncio.run(main())

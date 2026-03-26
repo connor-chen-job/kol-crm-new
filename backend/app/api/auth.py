@@ -15,7 +15,7 @@ from app.database import get_db
 from app.deps import get_current_active_user
 from app.models.user import User
 from app.redis import get_redis
-from app.schemas.user import Token, UserLogin, UserResponse
+from app.schemas.user import Token, UserResponse
 from app.services.auth_service import (
     authenticate_user,
     create_access_token,
@@ -70,9 +70,7 @@ async def login(
             detail="User account is disabled",
         )
 
-    access_token = create_access_token(
-        subject=str(user.id), role=user.role.value
-    )
+    access_token = create_access_token(subject=str(user.id), role=user.role.value)
     refresh_token = create_refresh_token(subject=str(user.id))
 
     return Token(
@@ -105,6 +103,7 @@ async def refresh(
 
     # Verify the user still exists and is active
     from sqlalchemy import select
+
     from app.models.user import User as UserModel
 
     result = await db.execute(

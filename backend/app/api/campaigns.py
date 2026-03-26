@@ -38,9 +38,7 @@ async def list_campaigns(
 async def create_campaign(
     data: CampaignCreate,
     db: Annotated[AsyncSession, Depends(get_db)],
-    current_user: Annotated[
-        User, Depends(require_role("admin", "regional_manager"))
-    ],
+    current_user: Annotated[User, Depends(require_role("admin", "regional_manager"))],
 ) -> CampaignResponse:
     """Create a new campaign (admin/manager only)."""
     return await campaign_service.create_campaign(db, data, current_user)
@@ -61,9 +59,7 @@ async def update_campaign(
     campaign_id: uuid.UUID,
     data: CampaignUpdate,
     db: Annotated[AsyncSession, Depends(get_db)],
-    current_user: Annotated[
-        User, Depends(require_role("admin", "regional_manager"))
-    ],
+    current_user: Annotated[User, Depends(require_role("admin", "regional_manager"))],
 ) -> CampaignResponse:
     """Update a campaign (admin/manager only)."""
     return await campaign_service.update_campaign(db, campaign_id, data)
@@ -73,9 +69,7 @@ async def update_campaign(
 async def campaign_report(
     campaign_id: uuid.UUID,
     db: Annotated[AsyncSession, Depends(get_db)],
-    current_user: Annotated[
-        User, Depends(require_role("admin", "regional_manager"))
-    ],
+    current_user: Annotated[User, Depends(require_role("admin", "regional_manager"))],
 ) -> dict:
     """Get aggregated metrics report for a campaign (admin/manager only)."""
     return await campaign_service.generate_report(db, campaign_id)

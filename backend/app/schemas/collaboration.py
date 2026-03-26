@@ -1,5 +1,5 @@
 from datetime import datetime
-from enum import Enum
+from enum import StrEnum
 from uuid import UUID
 
 from pydantic import BaseModel, ConfigDict, Field
@@ -7,7 +7,7 @@ from pydantic import BaseModel, ConfigDict, Field
 from app.schemas.campaign import CampaignLinkResponse
 
 
-class CollaborationStatus(str, Enum):
+class CollaborationStatus(StrEnum):
     IDENTIFIED = "identified"
     CONTACTED = "contacted"
     NEGOTIATING = "negotiating"

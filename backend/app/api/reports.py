@@ -19,9 +19,7 @@ router = APIRouter()
 @router.get("/overview")
 async def dashboard(
     db: Annotated[AsyncSession, Depends(get_db)],
-    current_user: Annotated[
-        User, Depends(require_role("admin", "regional_manager"))
-    ],
+    current_user: Annotated[User, Depends(require_role("admin", "regional_manager"))],
 ) -> dict:
     """Get aggregated dashboard statistics (admin/manager only)."""
     return await report_service.dashboard_stats(db)
@@ -31,24 +29,18 @@ async def dashboard(
 @router.get("/kol-ranking")
 async def kol_performance(
     db: Annotated[AsyncSession, Depends(get_db)],
-    current_user: Annotated[
-        User, Depends(require_role("admin", "regional_manager"))
-    ],
+    current_user: Annotated[User, Depends(require_role("admin", "regional_manager"))],
     limit: int = Query(20, ge=1, le=100),
     offset: int = Query(0, ge=0, le=10000),
 ) -> list[dict]:
     """Get KOL performance ranking by engagement metrics (admin/manager only)."""
-    return await report_service.kol_performance_ranking(
-        db, limit=limit, offset=offset
-    )
+    return await report_service.kol_performance_ranking(db, limit=limit, offset=offset)
 
 
 @router.get("/campaign-summary")
 async def campaign_summary(
     db: Annotated[AsyncSession, Depends(get_db)],
-    current_user: Annotated[
-        User, Depends(require_role("admin", "regional_manager"))
-    ],
+    current_user: Annotated[User, Depends(require_role("admin", "regional_manager"))],
 ) -> list[dict]:
     """Get campaign ROI overview with aggregated metrics (admin/manager only)."""
     return await report_service.campaign_summary(db)

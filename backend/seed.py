@@ -18,12 +18,11 @@ from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.database import async_session
+from app.models.campaign import Campaign, CampaignStatus
+from app.models.kol import KOL, KOLPlatform, KOLSource, PlatformType
 from app.models.region import Region
 from app.models.user import User, UserRole
-from app.models.kol import KOL, KOLPlatform, KOLSource, PlatformType
-from app.models.campaign import Campaign, CampaignStatus
 from app.services.auth_service import get_password_hash
-
 
 # ---------------------------------------------------------------------------
 # Seed data definitions
@@ -53,8 +52,20 @@ SAMPLE_KOLS = [
         "notes": "Top crypto influencer with strong DeFi focus.",
         "region_code": "APAC",
         "platforms": [
-            {"platform": PlatformType.twitter, "handle": "@cryptoalpha", "url": "https://twitter.com/cryptoalpha", "followers": 520000, "engagement_rate": 3.8},
-            {"platform": PlatformType.youtube, "handle": "CryptoAlphaTV", "url": "https://youtube.com/@cryptoalphatv", "followers": 180000, "engagement_rate": 5.2},
+            {
+                "platform": PlatformType.twitter,
+                "handle": "@cryptoalpha",
+                "url": "https://twitter.com/cryptoalpha",
+                "followers": 520000,
+                "engagement_rate": 3.8,
+            },
+            {
+                "platform": PlatformType.youtube,
+                "handle": "CryptoAlphaTV",
+                "url": "https://youtube.com/@cryptoalphatv",
+                "followers": 180000,
+                "engagement_rate": 5.2,
+            },
         ],
     },
     {
@@ -65,8 +76,20 @@ SAMPLE_KOLS = [
         "notes": "Educational DeFi content creator.",
         "region_code": "US",
         "platforms": [
-            {"platform": PlatformType.twitter, "handle": "@defidaily", "url": "https://twitter.com/defidaily", "followers": 310000, "engagement_rate": 4.1},
-            {"platform": PlatformType.telegram, "handle": "defidaily_chat", "url": "https://t.me/defidaily_chat", "followers": 45000, "engagement_rate": 7.0},
+            {
+                "platform": PlatformType.twitter,
+                "handle": "@defidaily",
+                "url": "https://twitter.com/defidaily",
+                "followers": 310000,
+                "engagement_rate": 4.1,
+            },
+            {
+                "platform": PlatformType.telegram,
+                "handle": "defidaily_chat",
+                "url": "https://t.me/defidaily_chat",
+                "followers": 45000,
+                "engagement_rate": 7.0,
+            },
         ],
     },
     {
@@ -77,7 +100,13 @@ SAMPLE_KOLS = [
         "notes": "NFT market analyst and collector.",
         "region_code": "EU",
         "platforms": [
-            {"platform": PlatformType.instagram, "handle": "@nftinsider", "url": "https://instagram.com/nftinsider", "followers": 220000, "engagement_rate": 6.3},
+            {
+                "platform": PlatformType.instagram,
+                "handle": "@nftinsider",
+                "url": "https://instagram.com/nftinsider",
+                "followers": 220000,
+                "engagement_rate": 6.3,
+            },
         ],
     },
     {
@@ -88,8 +117,20 @@ SAMPLE_KOLS = [
         "notes": "Leading LATAM blockchain commentator.",
         "region_code": "LATAM",
         "platforms": [
-            {"platform": PlatformType.twitter, "handle": "@blockchainbr", "url": "https://twitter.com/blockchainbr", "followers": 95000, "engagement_rate": 5.5},
-            {"platform": PlatformType.tiktok, "handle": "@blockchainbrasil", "url": "https://tiktok.com/@blockchainbrasil", "followers": 150000, "engagement_rate": 8.1},
+            {
+                "platform": PlatformType.twitter,
+                "handle": "@blockchainbr",
+                "url": "https://twitter.com/blockchainbr",
+                "followers": 95000,
+                "engagement_rate": 5.5,
+            },
+            {
+                "platform": PlatformType.tiktok,
+                "handle": "@blockchainbrasil",
+                "url": "https://tiktok.com/@blockchainbrasil",
+                "followers": 150000,
+                "engagement_rate": 8.1,
+            },
         ],
     },
     {
@@ -100,7 +141,13 @@ SAMPLE_KOLS = [
         "notes": "Web3 advocate across Middle East & Africa.",
         "region_code": "MEA",
         "platforms": [
-            {"platform": PlatformType.twitter, "handle": "@web3mea", "url": "https://twitter.com/web3mea", "followers": 72000, "engagement_rate": 4.9},
+            {
+                "platform": PlatformType.twitter,
+                "handle": "@web3mea",
+                "url": "https://twitter.com/web3mea",
+                "followers": 72000,
+                "engagement_rate": 4.9,
+            },
         ],
     },
 ]
@@ -134,9 +181,7 @@ async def seed_regions(db: AsyncSession) -> dict[str, Region]:
     """Create default regions if they don't exist. Return a code->Region mapping."""
     regions: dict[str, Region] = {}
     for region_data in DEFAULT_REGIONS:
-        result = await db.execute(
-            select(Region).where(Region.code == region_data["code"])
-        )
+        result = await db.execute(select(Region).where(Region.code == region_data["code"]))
         region = result.scalar_one_or_none()
         if region is None:
             region = Region(name=region_data["name"], code=region_data["code"])
@@ -152,9 +197,7 @@ async def seed_regions(db: AsyncSession) -> dict[str, Region]:
 
 async def seed_admin(db: AsyncSession) -> User:
     """Create the admin user if it doesn't exist."""
-    result = await db.execute(
-        select(User).where(User.email == ADMIN_USER["email"])
-    )
+    result = await db.execute(select(User).where(User.email == ADMIN_USER["email"]))
     user = result.scalar_one_or_none()
     if user is None:
         password = ADMIN_USER["password"]
@@ -177,15 +220,11 @@ async def seed_admin(db: AsyncSession) -> User:
     return user
 
 
-async def seed_kols(
-    db: AsyncSession, regions: dict[str, Region]
-) -> list[KOL]:
+async def seed_kols(db: AsyncSession, regions: dict[str, Region]) -> list[KOL]:
     """Create sample KOLs with their platforms if they don't exist."""
     kols: list[KOL] = []
     for kol_data in SAMPLE_KOLS:
-        result = await db.execute(
-            select(KOL).where(KOL.name == kol_data["name"], KOL.deleted_at.is_(None))
-        )
+        result = await db.execute(select(KOL).where(KOL.name == kol_data["name"], KOL.deleted_at.is_(None)))
         kol = result.scalar_one_or_none()
         if kol is None:
             region = regions.get(kol_data["region_code"])

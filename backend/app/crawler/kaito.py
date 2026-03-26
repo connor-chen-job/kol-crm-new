@@ -29,6 +29,7 @@ class KaitoCrawler(BaseCrawler):
     def __init__(self, api_key: str | None = None) -> None:
         if api_key is None:
             from app.config import settings
+
             api_key = settings.KAITO_API_KEY or None
         self.api_key = api_key
         self._client: httpx.AsyncClient | None = None

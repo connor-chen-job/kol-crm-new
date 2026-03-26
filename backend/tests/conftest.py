@@ -5,9 +5,8 @@ from collections.abc import AsyncGenerator
 
 import pytest_asyncio
 from httpx import ASGITransport, AsyncClient
-from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker, create_async_engine
-
 from redis.asyncio import Redis
+from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker, create_async_engine
 
 from app.config import settings
 from app.database import get_db
@@ -26,6 +25,7 @@ async def db() -> AsyncGenerator[AsyncSession, None]:
     session = session_factory()
     redis = Redis.from_url(settings.REDIS_URL, decode_responses=True)
     try:
+
         async def _override_db():
             yield session
 

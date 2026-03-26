@@ -131,9 +131,7 @@ async def score_kol(db: AsyncSession, kol_id: uuid.UUID) -> dict[str, Any]:
     Returns a dict with ``score`` (int), ``reasoning`` (str), and ``kol_id``.
     Updates the KOL's ``quality_score`` in the database.
     """
-    result = await db.execute(
-        select(KOL).where(KOL.id == kol_id, KOL.deleted_at.is_(None))
-    )
+    result = await db.execute(select(KOL).where(KOL.id == kol_id, KOL.deleted_at.is_(None)))
     kol = result.scalar_one_or_none()
     if kol is None:
         raise ValueError(f"KOL {kol_id} not found")
@@ -176,9 +174,7 @@ def _heuristic_score(kol: KOL) -> int:
     if kol.platforms:
         score += min(len(kol.platforms) * 10, 20)  # up to +20 for platform diversity
 
-        total_followers = sum(
-            p.followers for p in kol.platforms if p.followers is not None
-        )
+        total_followers = sum(p.followers for p in kol.platforms if p.followers is not None)
         if total_followers > 100_000:
             score += 20
         elif total_followers > 10_000:
@@ -186,11 +182,7 @@ def _heuristic_score(kol: KOL) -> int:
         elif total_followers > 1_000:
             score += 5
 
-        avg_engagement = [
-            p.engagement_rate
-            for p in kol.platforms
-            if p.engagement_rate is not None
-        ]
+        avg_engagement = [p.engagement_rate for p in kol.platforms if p.engagement_rate is not None]
         if avg_engagement:
             avg = sum(avg_engagement) / len(avg_engagement)
             if avg > 0.05:
@@ -227,10 +219,12 @@ async def batch_score(
             results.append(result)
         except Exception as exc:
             logger.error("Batch scoring failed for KOL %s: %s", kol_id, exc)
-            results.append({
-                "kol_id": str(kol_id),
-                "score": None,
-                "reasoning": "Scoring temporarily unavailable",
-                "error": True,
-            })
+            results.append(
+                {
+                    "kol_id": str(kol_id),
+                    "score": None,
+                    "reasoning": "Scoring temporarily unavailable",
+                    "error": True,
+                }
+            )
     return results

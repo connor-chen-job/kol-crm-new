@@ -11,11 +11,11 @@ from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.database import get_db
-from app.deps import get_current_active_user, require_role
+from app.deps import require_role
 from app.models.crawl_job import CrawlJob, CrawlJobStatus
 from app.models.kol import PlatformType
 from app.models.user import User
-from app.schemas.common import MessageResponse, PaginatedResponse
+from app.schemas.common import PaginatedResponse
 from app.schemas.crawl_job import CrawlJobCreate, CrawlJobResponse
 from app.utils.pagination import paginate
 
@@ -71,9 +71,7 @@ async def get_crawl_job(
     result = await db.execute(select(CrawlJob).where(CrawlJob.id == job_id))
     job = result.scalar_one_or_none()
     if job is None:
-        raise HTTPException(
-            status_code=status.HTTP_404_NOT_FOUND, detail="Crawl job not found"
-        )
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Crawl job not found")
     return job
 
 
@@ -87,9 +85,7 @@ async def cancel_crawl_job(
     result = await db.execute(select(CrawlJob).where(CrawlJob.id == job_id))
     job = result.scalar_one_or_none()
     if job is None:
-        raise HTTPException(
-            status_code=status.HTTP_404_NOT_FOUND, detail="Crawl job not found"
-        )
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Crawl job not found")
 
     if job.status not in (CrawlJobStatus.pending, CrawlJobStatus.running):
         raise HTTPException(

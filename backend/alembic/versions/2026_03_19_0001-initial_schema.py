@@ -5,9 +5,10 @@ Revises: -
 Create Date: 2026-03-19
 """
 
-from alembic import op
 import sqlalchemy as sa
 from sqlalchemy.dialects import postgresql
+
+from alembic import op
 
 # revision identifiers, used by Alembic.
 revision = "0001"
@@ -19,29 +20,56 @@ depends_on = None
 def upgrade() -> None:
     # --- Create enums ---
     user_role = postgresql.ENUM(
-        "admin", "regional_manager", "bd_fulltime", "bd_parttime",
-        name="user_role", create_type=False,
+        "admin",
+        "regional_manager",
+        "bd_fulltime",
+        "bd_parttime",
+        name="user_role",
+        create_type=False,
     )
     kol_source = postgresql.ENUM(
-        "manual", "crawler", "import",
-        name="kol_source", create_type=False,
+        "manual",
+        "crawler",
+        "import",
+        name="kol_source",
+        create_type=False,
     )
     platform_type = postgresql.ENUM(
-        "twitter", "instagram", "telegram", "youtube", "tiktok",
-        name="platform_type", create_type=False,
+        "twitter",
+        "instagram",
+        "telegram",
+        "youtube",
+        "tiktok",
+        name="platform_type",
+        create_type=False,
     )
     campaign_status = postgresql.ENUM(
-        "draft", "active", "completed", "archived",
-        name="campaign_status", create_type=False,
+        "draft",
+        "active",
+        "completed",
+        "archived",
+        name="campaign_status",
+        create_type=False,
     )
     collaboration_status = postgresql.ENUM(
-        "identified", "contacted", "negotiating", "agreed",
-        "content_review", "published", "paid", "cancelled",
-        name="collaboration_status", create_type=False,
+        "identified",
+        "contacted",
+        "negotiating",
+        "agreed",
+        "content_review",
+        "published",
+        "paid",
+        "cancelled",
+        name="collaboration_status",
+        create_type=False,
     )
     crawl_job_status = postgresql.ENUM(
-        "pending", "running", "completed", "failed",
-        name="crawl_job_status", create_type=False,
+        "pending",
+        "running",
+        "completed",
+        "failed",
+        name="crawl_job_status",
+        create_type=False,
     )
 
     user_role.create(op.get_bind(), checkfirst=True)
@@ -100,7 +128,9 @@ def upgrade() -> None:
     op.create_table(
         "kol_platforms",
         sa.Column("id", postgresql.UUID(as_uuid=True), primary_key=True),
-        sa.Column("kol_id", postgresql.UUID(as_uuid=True), sa.ForeignKey("kols.id", ondelete="CASCADE"), nullable=False),
+        sa.Column(
+            "kol_id", postgresql.UUID(as_uuid=True), sa.ForeignKey("kols.id", ondelete="CASCADE"), nullable=False
+        ),
         sa.Column("platform", platform_type, nullable=False),
         sa.Column("handle", sa.String(255), nullable=True),
         sa.Column("url", sa.String(2048), nullable=True),
@@ -131,8 +161,15 @@ def upgrade() -> None:
     op.create_table(
         "collaborations",
         sa.Column("id", postgresql.UUID(as_uuid=True), primary_key=True),
-        sa.Column("campaign_id", postgresql.UUID(as_uuid=True), sa.ForeignKey("campaigns.id", ondelete="CASCADE"), nullable=False),
-        sa.Column("kol_id", postgresql.UUID(as_uuid=True), sa.ForeignKey("kols.id", ondelete="CASCADE"), nullable=False),
+        sa.Column(
+            "campaign_id",
+            postgresql.UUID(as_uuid=True),
+            sa.ForeignKey("campaigns.id", ondelete="CASCADE"),
+            nullable=False,
+        ),
+        sa.Column(
+            "kol_id", postgresql.UUID(as_uuid=True), sa.ForeignKey("kols.id", ondelete="CASCADE"), nullable=False
+        ),
         sa.Column("assigned_bd", postgresql.UUID(as_uuid=True), sa.ForeignKey("users.id"), nullable=False),
         sa.Column("status", collaboration_status, nullable=False, server_default="identified"),
         sa.Column("agreed_price", sa.Numeric(10, 2), nullable=True),
@@ -147,7 +184,12 @@ def upgrade() -> None:
     op.create_table(
         "campaign_links",
         sa.Column("id", postgresql.UUID(as_uuid=True), primary_key=True),
-        sa.Column("collaboration_id", postgresql.UUID(as_uuid=True), sa.ForeignKey("collaborations.id", ondelete="CASCADE"), nullable=False),
+        sa.Column(
+            "collaboration_id",
+            postgresql.UUID(as_uuid=True),
+            sa.ForeignKey("collaborations.id", ondelete="CASCADE"),
+            nullable=False,
+        ),
         sa.Column("platform", platform_type, nullable=False),
         sa.Column("url", sa.String(2048), nullable=False),
         sa.Column("published_at", sa.DateTime(), nullable=True),
@@ -159,7 +201,12 @@ def upgrade() -> None:
     op.create_table(
         "link_metrics",
         sa.Column("id", postgresql.UUID(as_uuid=True), primary_key=True),
-        sa.Column("campaign_link_id", postgresql.UUID(as_uuid=True), sa.ForeignKey("campaign_links.id", ondelete="CASCADE"), nullable=False),
+        sa.Column(
+            "campaign_link_id",
+            postgresql.UUID(as_uuid=True),
+            sa.ForeignKey("campaign_links.id", ondelete="CASCADE"),
+            nullable=False,
+        ),
         sa.Column("recorded_at", sa.DateTime(), nullable=False),
         sa.Column("views", sa.Integer(), nullable=True),
         sa.Column("likes", sa.Integer(), nullable=True),

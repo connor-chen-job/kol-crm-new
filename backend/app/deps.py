@@ -21,6 +21,7 @@ def _get_user_model():
     global _User
     if _User is None:
         from app.models.user import User
+
         _User = User
     return _User
 
@@ -53,9 +54,7 @@ async def get_current_user(
         uid = uuid.UUID(user_id)
     except ValueError:
         raise credentials_exception
-    result = await db.execute(
-        select(User).where(User.id == uid, User.deleted_at.is_(None))
-    )
+    result = await db.execute(select(User).where(User.id == uid, User.deleted_at.is_(None)))
     user = result.scalar_one_or_none()
 
     if user is None:

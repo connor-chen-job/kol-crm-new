@@ -5,19 +5,19 @@ import sys
 from logging.config import fileConfig
 from pathlib import Path
 
-from alembic import context
 from sqlalchemy import pool
 from sqlalchemy.engine import Connection
 from sqlalchemy.ext.asyncio import async_engine_from_config
 
+from alembic import context
+
 # Ensure the backend package is importable
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-from app.config import settings  # noqa: E402
-from app.database import Base  # noqa: E402
-
 # Import all models so that Base.metadata is fully populated
 import app.models  # noqa: E402, F401
+from app.config import settings  # noqa: E402
+from app.database import Base  # noqa: E402
 
 # Alembic Config object
 config = context.config

@@ -8,15 +8,14 @@ import uuid
 from datetime import datetime
 
 from fastapi import HTTPException, status
-from sqlalchemy import select, or_, func
+from sqlalchemy import or_, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.models.kol import KOL, KOLPlatform, PlatformType
 from app.models.user import User
-from app.schemas.kol import KOLCreate, KOLFilter, KOLUpdate, KOLPlatformCreate
+from app.schemas.kol import KOLCreate, KOLFilter, KOLPlatformCreate, KOLUpdate
 from app.utils.pagination import paginate
 from app.utils.permissions import region_filter
-
 
 # ---------------------------------------------------------------------------
 # List / filter
@@ -60,13 +59,15 @@ async def get_kols(
         )
 
     # Follower / engagement filters require a join to KOLPlatform
-    needs_platform_join = any([
-        filters.min_followers,
-        filters.max_followers,
-        filters.min_engagement,
-        filters.max_engagement,
-        filters.platform,
-    ])
+    needs_platform_join = any(
+        [
+            filters.min_followers,
+            filters.max_followers,
+            filters.min_engagement,
+            filters.max_engagement,
+            filters.platform,
+        ]
+    )
 
     if needs_platform_join:
         query = query.join(KOLPlatform, KOL.id == KOLPlatform.kol_id)
@@ -117,9 +118,7 @@ async def create_kol(db: AsyncSession, data: KOLCreate) -> KOL:
 
 
 async def get_kol(db: AsyncSession, kol_id: uuid.UUID) -> KOL:
-    result = await db.execute(
-        select(KOL).where(KOL.id == kol_id, KOL.deleted_at.is_(None))
-    )
+    result = await db.execute(select(KOL).where(KOL.id == kol_id, KOL.deleted_at.is_(None)))
     kol = result.scalar_one_or_none()
     if kol is None:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="KOL not found")
@@ -151,9 +150,7 @@ async def delete_kol(db: AsyncSession, kol_id: uuid.UUID) -> None:
 # ---------------------------------------------------------------------------
 
 
-async def add_platform(
-    db: AsyncSession, kol_id: uuid.UUID, data: KOLPlatformCreate
-) -> KOLPlatform:
+async def add_platform(db: AsyncSession, kol_id: uuid.UUID, data: KOLPlatformCreate) -> KOLPlatform:
     # Ensure KOL exists
     await get_kol(db, kol_id)
 
@@ -169,9 +166,7 @@ async def add_platform(
     return platform
 
 
-async def remove_platform(
-    db: AsyncSession, kol_id: uuid.UUID, platform_id: uuid.UUID
-) -> None:
+async def remove_platform(db: AsyncSession, kol_id: uuid.UUID, platform_id: uuid.UUID) -> None:
     result = await db.execute(
         select(KOLPlatform).where(
             KOLPlatform.id == platform_id,
@@ -210,20 +205,30 @@ async def export_kols_csv(db: AsyncSession, current_user: User) -> str:
 
     output = io.StringIO()
     writer = csv.writer(output)
-    writer.writerow([
-        "id", "name", "contact_person", "region_id",
-        "quality_score", "tags", "source", "created_at",
-    ])
+    writer.writerow(
+        [
+            "id",
+            "name",
+            "contact_person",
+            "region_id",
+            "quality_score",
+            "tags",
+            "source",
+            "created_at",
+        ]
+    )
     for kol in kols:
-        writer.writerow([
-            str(kol.id),
-            _sanitize_csv_cell(kol.name),
-            _sanitize_csv_cell(kol.contact_person or ""),
-            str(kol.region_id) if kol.region_id else "",
-            kol.quality_score or "",
-            _sanitize_csv_cell(";".join(kol.tags) if kol.tags else ""),
-            kol.source.value if kol.source else "",
-            kol.created_at.isoformat() if kol.created_at else "",
-        ])
+        writer.writerow(
+            [
+                str(kol.id),
+                _sanitize_csv_cell(kol.name),
+                _sanitize_csv_cell(kol.contact_person or ""),
+                str(kol.region_id) if kol.region_id else "",
+                kol.quality_score or "",
+                _sanitize_csv_cell(";".join(kol.tags) if kol.tags else ""),
+                kol.source.value if kol.source else "",
+                kol.created_at.isoformat() if kol.created_at else "",
+            ]
+        )
 
     return output.getvalue()

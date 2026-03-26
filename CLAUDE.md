@@ -104,3 +104,55 @@ Default regions: US, EU, APAC, LATAM, MEA
 FastAPI auto-generates docs at:
 - Swagger UI: `http://localhost:8000/docs`
 - ReDoc: `http://localhost:8000/redoc`
+
+## Development Workflow (MANDATORY)
+
+**All code changes MUST go through Pull Request. Never push directly to main.**
+
+### Workflow for every change:
+```bash
+# 1. Create feature branch
+git checkout -b feat/short-description   # or fix/, refactor/, chore/
+
+# 2. Make changes, commit
+git add <files>
+git commit -m "feat: description"
+
+# 3. Push branch and create PR
+git push -u origin feat/short-description
+gh pr create --title "feat: description" --body "## Summary\n- what changed\n\n## Test plan\n- how to verify"
+
+# 4. Wait for CI to pass (lint + tests + security + AI review)
+gh pr checks <pr-number> --watch
+
+# 5. Merge after CI passes
+gh pr merge --squash
+```
+
+### Branch naming: `feat/`, `fix/`, `refactor/`, `chore/`, `test/`
+### Commit convention: `<type>: <description>` (feat | fix | security | refactor | docs | chore | test)
+
+### CI Quality Gates (all must pass):
+1. **Lint** — ruff (backend) + eslint + prettier (frontend)
+2. **Backend Tests** — pytest with coverage >= 40%
+3. **Frontend Tests** — type-check + vitest + build
+4. **Security Scan** — pip-audit + npm audit
+5. **AI Code Review** — automated review for security/correctness (PRs only)
+
+### Code Quality Commands:
+```bash
+# Backend
+cd backend
+ruff check .              # Lint
+ruff format .             # Auto-format
+pytest -v                 # Tests with coverage
+
+# Frontend
+cd frontend
+npm run lint              # ESLint check
+npm run lint:fix          # Auto-fix lint issues
+npm run format:check      # Prettier check
+npm run format            # Auto-format
+npm run test              # Vitest
+npm run type-check        # TypeScript check
+```

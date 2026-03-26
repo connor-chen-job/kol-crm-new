@@ -4,14 +4,14 @@ import enum
 import uuid
 from datetime import datetime
 
-from sqlalchemy import Enum, ForeignKey, Numeric, String, Text, func
+from sqlalchemy import Enum, ForeignKey, Numeric, Text, func
 from sqlalchemy.dialects.postgresql import UUID
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.database import Base
 
 
-class CollaborationStatus(str, enum.Enum):
+class CollaborationStatus(enum.StrEnum):
     identified = "identified"
     contacted = "contacted"
     negotiating = "negotiating"
@@ -25,9 +25,7 @@ class CollaborationStatus(str, enum.Enum):
 class Collaboration(Base):
     __tablename__ = "collaborations"
 
-    id: Mapped[uuid.UUID] = mapped_column(
-        UUID(as_uuid=True), primary_key=True, default=uuid.uuid4
-    )
+    id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
     campaign_id: Mapped[uuid.UUID] = mapped_column(
         UUID(as_uuid=True),
         ForeignKey("campaigns.id", ondelete="CASCADE"),
@@ -48,18 +46,12 @@ class Collaboration(Base):
         nullable=False,
         server_default="identified",
     )
-    agreed_price: Mapped[float | None] = mapped_column(
-        Numeric(10, 2), nullable=True
-    )
+    agreed_price: Mapped[float | None] = mapped_column(Numeric(10, 2), nullable=True)
     contract_notes: Mapped[str | None] = mapped_column(Text, nullable=True)
     publish_deadline: Mapped[datetime | None] = mapped_column(nullable=True)
 
-    created_at: Mapped[datetime] = mapped_column(
-        server_default=func.now(), nullable=False
-    )
-    updated_at: Mapped[datetime] = mapped_column(
-        server_default=func.now(), onupdate=func.now(), nullable=False
-    )
+    created_at: Mapped[datetime] = mapped_column(server_default=func.now(), nullable=False)
+    updated_at: Mapped[datetime] = mapped_column(server_default=func.now(), onupdate=func.now(), nullable=False)
     deleted_at: Mapped[datetime | None] = mapped_column(nullable=True)
 
     # ---- relationships ----

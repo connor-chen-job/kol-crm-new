@@ -5,7 +5,6 @@ from pydantic import BaseModel, ConfigDict, Field, HttpUrl
 
 from app.models.campaign import CampaignStatus
 
-
 # ---------------------------------------------------------------------------
 # Campaign Request schemas
 # ---------------------------------------------------------------------------

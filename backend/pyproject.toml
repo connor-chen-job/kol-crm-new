@@ -26,7 +26,10 @@ dependencies = [
 dev = [
     "pytest>=8.3.0",
     "pytest-asyncio>=0.24.0",
+    "pytest-cov>=6.0.0",
     "httpx>=0.28.0",
+    "ruff>=0.8.0",
+    "pip-audit>=2.7.0",
 ]
 
 [build-system]
@@ -39,3 +42,20 @@ packages = ["app"]
 [tool.pytest.ini_options]
 asyncio_mode = "auto"
 testpaths = ["tests"]
+addopts = "--cov=app --cov-report=term-missing --cov-fail-under=40"
+
+[tool.ruff]
+target-version = "py311"
+line-length = 120
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "UP", "B", "S", "SIM"]
+ignore = ["S101", "S106", "E501", "B008", "B904"]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**" = ["S101", "S105", "S106"]
+"alembic/**" = ["F401", "I001"]
+"app/config.py" = ["S105"]
+"app/schemas/**" = ["S105"]
+"import_xhunt.py" = ["E701", "S105"]
+"seed.py" = ["S105", "S106"]

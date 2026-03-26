@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 import uuid
-from datetime import datetime, timezone
 
 from fastapi import HTTPException, status
 from sqlalchemy import select
@@ -14,13 +13,12 @@ from app.models.campaign import CampaignLink
 from app.models.collaboration import Collaboration, CollaborationStatus
 from app.models.kol import PlatformType
 from app.models.user import User
+from app.schemas.campaign import CampaignLinkCreate
 from app.schemas.collaboration import (
     CollaborationCreate,
     CollaborationUpdate,
 )
-from app.schemas.campaign import CampaignLinkCreate
 from app.utils.pagination import paginate
-
 
 # ---------------------------------------------------------------------------
 # Allowed status transitions
@@ -57,9 +55,7 @@ ALLOWED_TRANSITIONS: dict[CollaborationStatus, list[CollaborationStatus]] = {
 }
 
 
-def validate_status_transition(
-    current: CollaborationStatus, target: CollaborationStatus
-) -> None:
+def validate_status_transition(current: CollaborationStatus, target: CollaborationStatus) -> None:
     """Raise 400 if the transition is not allowed."""
     allowed = ALLOWED_TRANSITIONS.get(current, [])
     if target not in allowed:
@@ -148,9 +144,7 @@ async def create_collaboration(
     return await get_collaboration(db, collab.id)
 
 
-async def get_collaboration(
-    db: AsyncSession, collab_id: uuid.UUID
-) -> Collaboration:
+async def get_collaboration(db: AsyncSession, collab_id: uuid.UUID) -> Collaboration:
     result = await db.execute(
         select(Collaboration)
         .options(selectinload(Collaboration.kol), selectinload(Collaboration.campaign))
@@ -178,9 +172,7 @@ def _set_display_names(collab: Collaboration) -> None:
 _COLLAB_UPDATABLE_FIELDS = {"assigned_bd", "agreed_price", "notes", "content_url", "published_at"}
 
 
-async def update_collaboration(
-    db: AsyncSession, collab_id: uuid.UUID, data: CollaborationUpdate
-) -> Collaboration:
+async def update_collaboration(db: AsyncSession, collab_id: uuid.UUID, data: CollaborationUpdate) -> Collaboration:
     collab = await get_collaboration(db, collab_id)
     update_data = data.model_dump(exclude_unset=True)
     for field, value in update_data.items():
@@ -209,9 +201,7 @@ async def transition_status(
 # ---------------------------------------------------------------------------
 
 
-async def add_campaign_link(
-    db: AsyncSession, collab_id: uuid.UUID, data: CampaignLinkCreate
-) -> CampaignLink:
+async def add_campaign_link(db: AsyncSession, collab_id: uuid.UUID, data: CampaignLinkCreate) -> CampaignLink:
     # Ensure collaboration exists
     await get_collaboration(db, collab_id)
 
@@ -236,12 +226,8 @@ async def add_campaign_link(
     return link
 
 
-async def get_campaign_links(
-    db: AsyncSession, collab_id: uuid.UUID
-) -> list[CampaignLink]:
+async def get_campaign_links(db: AsyncSession, collab_id: uuid.UUID) -> list[CampaignLink]:
     result = await db.execute(
-        select(CampaignLink)
-        .where(CampaignLink.collaboration_id == collab_id)
-        .order_by(CampaignLink.created_at.desc())
+        select(CampaignLink).where(CampaignLink.collaboration_id == collab_id).order_by(CampaignLink.created_at.desc())
     )
     return list(result.scalars().all())

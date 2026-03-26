@@ -38,11 +38,7 @@ async def list_users(
     page_size: int = Query(20, ge=1, le=100),
 ) -> PaginatedResponse:
     """List all users (admin only, paginated)."""
-    query = (
-        select(User)
-        .where(User.deleted_at.is_(None))
-        .order_by(User.created_at.desc())
-    )
+    query = select(User).where(User.deleted_at.is_(None)).order_by(User.created_at.desc())
     return await paginate(db, query, page, page_size)
 
 
@@ -58,9 +54,7 @@ async def create_user(
 ) -> User:
     """Create a new user (admin only)."""
     # Check for duplicate email
-    existing = await db.execute(
-        select(User).where(User.email == data.email)
-    )
+    existing = await db.execute(select(User).where(User.email == data.email))
     if existing.scalar_one_or_none() is not None:
         raise HTTPException(
             status_code=status.HTTP_409_CONFLICT,
@@ -96,14 +90,10 @@ async def get_user(
     current_user: Annotated[User, Depends(get_current_active_user)],
 ) -> User:
     """Get user detail. Any authenticated user can view profiles."""
-    result = await db.execute(
-        select(User).where(User.id == user_id, User.deleted_at.is_(None))
-    )
+    result = await db.execute(select(User).where(User.id == user_id, User.deleted_at.is_(None)))
     user = result.scalar_one_or_none()
     if user is None:
-        raise HTTPException(
-            status_code=status.HTTP_404_NOT_FOUND, detail="User not found"
-        )
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="User not found")
     return user
 
 
@@ -124,14 +114,10 @@ async def update_user(
     db: Annotated[AsyncSession, Depends(get_db)],
 ) -> User:
     """Update a user (admin only)."""
-    result = await db.execute(
-        select(User).where(User.id == user_id, User.deleted_at.is_(None))
-    )
+    result = await db.execute(select(User).where(User.id == user_id, User.deleted_at.is_(None)))
     user = result.scalar_one_or_none()
     if user is None:
-        raise HTTPException(
-            status_code=status.HTTP_404_NOT_FOUND, detail="User not found"
-        )
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="User not found")
 
     update_data = data.model_dump(exclude_unset=True)
     if "role" in update_data and update_data["role"] is not None:
@@ -161,13 +147,9 @@ async def delete_user(
     db: Annotated[AsyncSession, Depends(get_db)],
 ) -> None:
     """Soft-delete a user (admin only)."""
-    result = await db.execute(
-        select(User).where(User.id == user_id, User.deleted_at.is_(None))
-    )
+    result = await db.execute(select(User).where(User.id == user_id, User.deleted_at.is_(None)))
     user = result.scalar_one_or_none()
     if user is None:
-        raise HTTPException(
-            status_code=status.HTTP_404_NOT_FOUND, detail="User not found"
-        )
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="User not found")
     user.deleted_at = datetime.utcnow()
     await db.flush()

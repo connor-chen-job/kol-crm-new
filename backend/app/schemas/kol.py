@@ -1,12 +1,11 @@
 from datetime import datetime
-from enum import Enum
-
+from enum import StrEnum
 from uuid import UUID
 
-from pydantic import BaseModel, ConfigDict, Field, HttpUrl, field_serializer
+from pydantic import BaseModel, ConfigDict, Field, HttpUrl
 
 
-class Platform(str, Enum):
+class Platform(StrEnum):
     YOUTUBE = "youtube"
     TIKTOK = "tiktok"
     INSTAGRAM = "instagram"

@@ -40,9 +40,7 @@ async def create_region(
 ) -> Region:
     """Create a new region (admin only)."""
     # Check for duplicate code
-    existing = await db.execute(
-        select(Region).where(Region.code == data.code)
-    )
+    existing = await db.execute(select(Region).where(Region.code == data.code))
     if existing.scalar_one_or_none() is not None:
         raise HTTPException(
             status_code=status.HTTP_409_CONFLICT,

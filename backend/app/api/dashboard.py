@@ -39,23 +39,15 @@ async def dashboard_stats(
     ).where(Collaboration.deleted_at.is_(None))
 
     if not is_admin:
-        collab_base = collab_base.where(
-            Collaboration.assigned_bd == current_user.id
-        )
+        collab_base = collab_base.where(Collaboration.assigned_bd == current_user.id)
 
     collab_base = collab_base.group_by(Collaboration.status)
     rows = (await db.execute(collab_base)).all()
     status_map = {r.status.value: r.cnt for r in rows}
 
     pending = status_map.get("identified", 0) + status_map.get("contacted", 0)
-    in_progress = (
-        status_map.get("negotiating", 0)
-        + status_map.get("agreed", 0)
-        + status_map.get("content_review", 0)
-    )
-    completed = (
-        status_map.get("published", 0) + status_map.get("paid", 0)
-    )
+    in_progress = status_map.get("negotiating", 0) + status_map.get("agreed", 0) + status_map.get("content_review", 0)
+    completed = status_map.get("published", 0) + status_map.get("paid", 0)
 
     result: dict = {
         "my_kols": total_kols,
@@ -104,9 +96,7 @@ async def my_followups(
     # Fetch KOL names in bulk
     kol_ids = [c.kol_id for c in collabs]
     if kol_ids:
-        kol_result = await db.execute(
-            select(KOL.id, KOL.name).where(KOL.id.in_(kol_ids))
-        )
+        kol_result = await db.execute(select(KOL.id, KOL.name).where(KOL.id.in_(kol_ids)))
         kol_names = {row.id: row.name for row in kol_result.all()}
     else:
         kol_names = {}

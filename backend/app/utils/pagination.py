@@ -2,7 +2,8 @@
 
 from __future__ import annotations
 
-from typing import Any, Sequence, TypeVar
+from collections.abc import Sequence
+from typing import Any, TypeVar
 
 from sqlalchemy import Select, func, select
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -50,10 +51,7 @@ async def paginate(
     result = await db.execute(paginated_query)
     rows: Sequence[Any] = result.scalars().all()
 
-    if response_schema is not None:
-        items = [response_schema.model_validate(row) for row in rows]
-    else:
-        items = list(rows)
+    items = [response_schema.model_validate(row) for row in rows] if response_schema is not None else list(rows)
 
     return PaginatedResponse(
         items=items,

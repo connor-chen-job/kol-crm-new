@@ -28,8 +28,19 @@ jobs:
             set -e
             cd /home/ubuntu/Project/kol-crm-new
 
+            # Save current commit for rollback
+            PREV_COMMIT=$(git rev-parse HEAD)
+            echo "Previous commit: $PREV_COMMIT"
+
             echo "=== Pulling latest code ==="
             git pull origin main
+            NEW_COMMIT=$(git rev-parse HEAD)
+            echo "New commit: $NEW_COMMIT"
+
+            if [ "$PREV_COMMIT" = "$NEW_COMMIT" ]; then
+              echo "No new commits, skipping deploy"
+              exit 0
+            fi
 
             echo "=== Building and deploying ==="
             docker compose -f docker-compose.prod.yml up -d --build --remove-orphans
@@ -38,28 +49,35 @@ jobs:
             sleep 15
 
             echo "=== Health check ==="
+            HEALTHY=false
 
             # Check backend via docker exec (port not exposed to host in prod)
             for i in 1 2 3 4 5 6; do
-              if docker compose -f docker-compose.prod.yml exec -T backend python -c "import urllib.request; urllib.request.urlopen('http://localhost:8000/docs')" 2>/dev/null; then
+              if docker compose -f docker-compose.prod.yml exec -T backend python -c "import urllib.request; urllib.request.urlopen('http://localhost:8000/health')" 2>/dev/null; then
                 echo "Backend is healthy"
+                HEALTHY=true
                 break
-              fi
-              if [ "$i" -eq 6 ]; then
-                echo "Backend health check failed"
-                docker compose -f docker-compose.prod.yml logs backend --tail 20
-                exit 1
               fi
               echo "Waiting for backend... ($i/6)"
               sleep 5
             done
 
-            # Check frontend via curl (port 3000 exposed by Caddy)
-            if curl -sf http://localhost:3000 > /dev/null 2>&1; then
+            # Check frontend
+            if [ "$HEALTHY" = "true" ] && curl -sf http://localhost:3000 > /dev/null 2>&1; then
               echo "Frontend is healthy"
             else
-              echo "Frontend health check failed"
+              HEALTHY=false
+            fi
+
+            # Rollback if unhealthy
+            if [ "$HEALTHY" != "true" ]; then
+              echo "!!! Health check FAILED — rolling back to $PREV_COMMIT"
+              docker compose -f docker-compose.prod.yml logs backend --tail 30
+              git checkout "$PREV_COMMIT"
+              docker compose -f docker-compose.prod.yml up -d --build --remove-orphans
+              sleep 15
+              echo "Rollback complete. Deploy FAILED."
               exit 1
             fi
 
-            echo "=== Deploy complete ==="
+            echo "=== Deploy complete ($NEW_COMMIT) ==="

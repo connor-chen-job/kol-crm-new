@@ -1,11 +1,11 @@
 from datetime import datetime
-from enum import Enum
+from enum import StrEnum
 from uuid import UUID
 
 from pydantic import BaseModel, ConfigDict, EmailStr, Field, field_validator
 
 
-class UserRole(str, Enum):
+class UserRole(StrEnum):
     ADMIN = "admin"
     REGIONAL_MANAGER = "regional_manager"
     BD_FULLTIME = "bd_fulltime"
@@ -31,6 +31,7 @@ class UserCreate(BaseModel):
         if not any(c.isdigit() for c in v):
             raise ValueError("Password must contain at least one digit")
         return v
+
     full_name: str = Field(..., min_length=1, max_length=255)
     role: UserRole = UserRole.BD_FULLTIME
     region_id: UUID | None = None

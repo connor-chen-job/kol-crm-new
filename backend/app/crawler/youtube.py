@@ -22,6 +22,7 @@ class YouTubeCrawler(BaseCrawler):
     def __init__(self, api_key: str | None = None) -> None:
         if api_key is None:
             from app.config import settings
+
             api_key = settings.YOUTUBE_API_KEY or None
         self.api_key = api_key
         self._client: httpx.AsyncClient | None = None
@@ -51,13 +52,16 @@ class YouTubeCrawler(BaseCrawler):
         profiles = []
 
         # Search for channels
-        resp = await client.get(f"{YT_BASE}/search", params={
-            "part": "snippet",
-            "q": query,
-            "type": "channel",
-            "maxResults": min(limit, 50),
-            "key": self.api_key,
-        })
+        resp = await client.get(
+            f"{YT_BASE}/search",
+            params={
+                "part": "snippet",
+                "q": query,
+                "type": "channel",
+                "maxResults": min(limit, 50),
+                "key": self.api_key,
+            },
+        )
         if resp.status_code != 200:
             logger.error("YouTube search error %d: %s", resp.status_code, resp.text[:200])
             return []
@@ -67,11 +71,14 @@ class YouTubeCrawler(BaseCrawler):
             return []
 
         # Get stats for found channels
-        resp = await client.get(f"{YT_BASE}/channels", params={
-            "part": "statistics,snippet",
-            "id": ",".join(channel_ids),
-            "key": self.api_key,
-        })
+        resp = await client.get(
+            f"{YT_BASE}/channels",
+            params={
+                "part": "statistics,snippet",
+                "id": ",".join(channel_ids),
+                "key": self.api_key,
+            },
+        )
         if resp.status_code != 200:
             return []
 
@@ -80,21 +87,23 @@ class YouTubeCrawler(BaseCrawler):
             snippet = ch.get("snippet", {})
             subs = int(stats.get("subscriberCount", 0))
             views = int(stats.get("viewCount", 0))
-            profiles.append(KOLProfile(
-                platform="youtube",
-                handle=snippet.get("title", ""),
-                display_name=snippet.get("title", ""),
-                url=f"https://youtube.com/channel/{ch['id']}",
-                followers=subs,
-                bio=snippet.get("description", "")[:300],
-                extra={
-                    "channel_id": ch["id"],
-                    "custom_url": snippet.get("customUrl", ""),
-                    "total_views": views,
-                    "video_count": int(stats.get("videoCount", 0)),
-                    "country": snippet.get("country", ""),
-                },
-            ))
+            profiles.append(
+                KOLProfile(
+                    platform="youtube",
+                    handle=snippet.get("title", ""),
+                    display_name=snippet.get("title", ""),
+                    url=f"https://youtube.com/channel/{ch['id']}",
+                    followers=subs,
+                    bio=snippet.get("description", "")[:300],
+                    extra={
+                        "channel_id": ch["id"],
+                        "custom_url": snippet.get("customUrl", ""),
+                        "total_views": views,
+                        "video_count": int(stats.get("videoCount", 0)),
+                        "country": snippet.get("country", ""),
+                    },
+                )
+            )
 
         return profiles
 
@@ -157,11 +166,14 @@ class YouTubeCrawler(BaseCrawler):
         client = await self._get_client()
 
         # Get uploads playlist
-        resp = await client.get(f"{YT_BASE}/channels", params={
-            "part": "contentDetails",
-            "id": channel_id,
-            "key": self.api_key,
-        })
+        resp = await client.get(
+            f"{YT_BASE}/channels",
+            params={
+                "part": "contentDetails",
+                "id": channel_id,
+                "key": self.api_key,
+            },
+        )
         if resp.status_code != 200:
             return None
 
@@ -172,12 +184,15 @@ class YouTubeCrawler(BaseCrawler):
         uploads_id = items[0]["contentDetails"]["relatedPlaylists"]["uploads"]
 
         # Get recent videos
-        resp = await client.get(f"{YT_BASE}/playlistItems", params={
-            "part": "contentDetails",
-            "playlistId": uploads_id,
-            "maxResults": 10,
-            "key": self.api_key,
-        })
+        resp = await client.get(
+            f"{YT_BASE}/playlistItems",
+            params={
+                "part": "contentDetails",
+                "playlistId": uploads_id,
+                "maxResults": 10,
+                "key": self.api_key,
+            },
+        )
         if resp.status_code != 200:
             return None
 
@@ -186,11 +201,14 @@ class YouTubeCrawler(BaseCrawler):
             return None
 
         # Get video stats
-        resp = await client.get(f"{YT_BASE}/videos", params={
-            "part": "statistics",
-            "id": ",".join(video_ids),
-            "key": self.api_key,
-        })
+        resp = await client.get(
+            f"{YT_BASE}/videos",
+            params={
+                "part": "statistics",
+                "id": ",".join(video_ids),
+                "key": self.api_key,
+            },
+        )
         if resp.status_code != 200:
             return None
 

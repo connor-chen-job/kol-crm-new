@@ -2,28 +2,23 @@
 
 from __future__ import annotations
 
-from sqlalchemy import func, select, case, literal_column
+from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.models.campaign import Campaign, CampaignLink, CampaignStatus, LinkMetrics
-from app.models.collaboration import Collaboration, CollaborationStatus
-from app.models.kol import KOL, KOLPlatform
-from app.models.user import User
+from app.models.collaboration import Collaboration
+from app.models.kol import KOL
 
 
 async def dashboard_stats(db: AsyncSession) -> dict:
     """Return aggregated dashboard statistics."""
 
     # Total active KOLs
-    kol_count_result = await db.execute(
-        select(func.count(KOL.id)).where(KOL.deleted_at.is_(None))
-    )
+    kol_count_result = await db.execute(select(func.count(KOL.id)).where(KOL.deleted_at.is_(None)))
     total_kols = kol_count_result.scalar_one()
 
     # Total active campaigns
-    campaign_count_result = await db.execute(
-        select(func.count(Campaign.id)).where(Campaign.deleted_at.is_(None))
-    )
+    campaign_count_result = await db.execute(select(func.count(Campaign.id)).where(Campaign.deleted_at.is_(None)))
     total_campaigns = campaign_count_result.scalar_one()
 
     # Active campaigns (status = active)
@@ -37,9 +32,7 @@ async def dashboard_stats(db: AsyncSession) -> dict:
 
     # Total collaborations
     collab_count_result = await db.execute(
-        select(func.count(Collaboration.id)).where(
-            Collaboration.deleted_at.is_(None)
-        )
+        select(func.count(Collaboration.id)).where(Collaboration.deleted_at.is_(None))
     )
     total_collaborations = collab_count_result.scalar_one()
 
@@ -52,15 +45,11 @@ async def dashboard_stats(db: AsyncSession) -> dict:
         .where(Collaboration.deleted_at.is_(None))
         .group_by(Collaboration.status)
     )
-    collaborations_by_status = {
-        row.status.value: row.count for row in status_result.all()
-    }
+    collaborations_by_status = {row.status.value: row.count for row in status_result.all()}
 
     # Total spend (sum of agreed_price for non-deleted collaborations)
     spend_result = await db.execute(
-        select(func.coalesce(func.sum(Collaboration.agreed_price), 0)).where(
-            Collaboration.deleted_at.is_(None)
-        )
+        select(func.coalesce(func.sum(Collaboration.agreed_price), 0)).where(Collaboration.deleted_at.is_(None))
     )
     total_spend = float(spend_result.scalar_one())
 
@@ -130,11 +119,7 @@ async def kol_performance_ranking(
             "total_likes": int(row.total_likes),
             "total_comments": int(row.total_comments),
             "total_shares": int(row.total_shares),
-            "avg_engagement_rate": (
-                round(float(row.avg_engagement_rate), 4)
-                if row.avg_engagement_rate
-                else None
-            ),
+            "avg_engagement_rate": (round(float(row.avg_engagement_rate), 4) if row.avg_engagement_rate else None),
         }
         for row in rows
     ]
@@ -186,32 +171,24 @@ async def campaign_summary(db: AsyncSession) -> list[dict]:
         if total_spend > 0 and total_views > 0:
             roi = round(total_views / total_spend, 2)
 
-        campaigns.append({
-            "campaign_id": str(row.id),
-            "campaign_name": row.name,
-            "status": row.status.value if row.status else None,
-            "budget": budget,
-            "total_spend": total_spend,
-            "budget_utilization": (
-                round(total_spend / budget * 100, 1) if budget > 0 else None
-            ),
-            "collaboration_count": row.collaboration_count,
-            "total_views": total_views,
-            "total_likes": int(row.total_likes),
-            "total_comments": int(row.total_comments),
-            "avg_engagement_rate": (
-                round(float(row.avg_engagement_rate), 4)
-                if row.avg_engagement_rate
-                else None
-            ),
-            "cost_per_view": (
-                round(total_spend / total_views, 4)
-                if total_views > 0
-                else None
-            ),
-            "roi_views_per_dollar": roi,
-            "start_date": row.start_date.isoformat() if row.start_date else None,
-            "end_date": row.end_date.isoformat() if row.end_date else None,
-        })
+        campaigns.append(
+            {
+                "campaign_id": str(row.id),
+                "campaign_name": row.name,
+                "status": row.status.value if row.status else None,
+                "budget": budget,
+                "total_spend": total_spend,
+                "budget_utilization": (round(total_spend / budget * 100, 1) if budget > 0 else None),
+                "collaboration_count": row.collaboration_count,
+                "total_views": total_views,
+                "total_likes": int(row.total_likes),
+                "total_comments": int(row.total_comments),
+                "avg_engagement_rate": (round(float(row.avg_engagement_rate), 4) if row.avg_engagement_rate else None),
+                "cost_per_view": (round(total_spend / total_views, 4) if total_views > 0 else None),
+                "roi_views_per_dollar": roi,
+                "start_date": row.start_date.isoformat() if row.start_date else None,
+                "end_date": row.end_date.isoformat() if row.end_date else None,
+            }
+        )
 
     return campaigns

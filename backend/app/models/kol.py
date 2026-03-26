@@ -19,13 +19,13 @@ from sqlalchemy.orm import Mapped, mapped_column, relationship
 from app.database import Base
 
 
-class KOLSource(str, enum.Enum):
+class KOLSource(enum.StrEnum):
     manual = "manual"
     crawler = "crawler"
     import_ = "import"
 
 
-class PlatformType(str, enum.Enum):
+class PlatformType(enum.StrEnum):
     twitter = "twitter"
     instagram = "instagram"
     telegram = "telegram"
@@ -36,33 +36,23 @@ class PlatformType(str, enum.Enum):
 class KOL(Base):
     __tablename__ = "kols"
 
-    id: Mapped[uuid.UUID] = mapped_column(
-        UUID(as_uuid=True), primary_key=True, default=uuid.uuid4
-    )
+    id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
     name: Mapped[str] = mapped_column(String(255), nullable=False)
     contact_person: Mapped[str] = mapped_column(String(255), nullable=True)
     contact_info: Mapped[dict | None] = mapped_column(JSONB, nullable=True)
-    region_id: Mapped[uuid.UUID | None] = mapped_column(
-        UUID(as_uuid=True), ForeignKey("regions.id"), nullable=True
-    )
+    region_id: Mapped[uuid.UUID | None] = mapped_column(UUID(as_uuid=True), ForeignKey("regions.id"), nullable=True)
     quality_score: Mapped[float | None] = mapped_column(Float, nullable=True)
     source: Mapped[KOLSource] = mapped_column(
         Enum(KOLSource, name="kol_source", native_enum=True),
         nullable=False,
         server_default="manual",
     )
-    tags: Mapped[list[str] | None] = mapped_column(
-        ARRAY(String), nullable=True
-    )
+    tags: Mapped[list[str] | None] = mapped_column(ARRAY(String), nullable=True)
     pricing: Mapped[dict | None] = mapped_column(JSONB, nullable=True)
     notes: Mapped[str | None] = mapped_column(Text, nullable=True)
 
-    created_at: Mapped[datetime] = mapped_column(
-        server_default=func.now(), nullable=False
-    )
-    updated_at: Mapped[datetime] = mapped_column(
-        server_default=func.now(), onupdate=func.now(), nullable=False
-    )
+    created_at: Mapped[datetime] = mapped_column(server_default=func.now(), nullable=False)
+    updated_at: Mapped[datetime] = mapped_column(server_default=func.now(), onupdate=func.now(), nullable=False)
     deleted_at: Mapped[datetime | None] = mapped_column(nullable=True)
 
     # ---- relationships ----
@@ -86,9 +76,7 @@ class KOL(Base):
 class KOLPlatform(Base):
     __tablename__ = "kol_platforms"
 
-    id: Mapped[uuid.UUID] = mapped_column(
-        UUID(as_uuid=True), primary_key=True, default=uuid.uuid4
-    )
+    id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
     kol_id: Mapped[uuid.UUID] = mapped_column(
         UUID(as_uuid=True), ForeignKey("kols.id", ondelete="CASCADE"), nullable=False
     )
@@ -105,12 +93,8 @@ class KOLPlatform(Base):
     avg_retweets_7d: Mapped[int | None] = mapped_column(Integer, nullable=True)
     last_scraped_at: Mapped[datetime | None] = mapped_column(nullable=True)
 
-    created_at: Mapped[datetime] = mapped_column(
-        server_default=func.now(), nullable=False
-    )
-    updated_at: Mapped[datetime] = mapped_column(
-        server_default=func.now(), onupdate=func.now(), nullable=False
-    )
+    created_at: Mapped[datetime] = mapped_column(server_default=func.now(), nullable=False)
+    updated_at: Mapped[datetime] = mapped_column(server_default=func.now(), onupdate=func.now(), nullable=False)
 
     # ---- relationships ----
     kol: Mapped["KOL"] = relationship("KOL", back_populates="platforms")
