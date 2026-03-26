@@ -1,0 +1,50 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(docker compose *)",
+      "Bash(cd *)",
+      "Bash(npm *)",
+      "Bash(npx *)",
+      "Bash(pip *)",
+      "Bash(pytest *)",
+      "Bash(alembic *)",
+      "Bash(uvicorn *)",
+      "Bash(celery *)",
+      "Bash(git *)",
+      "Bash(ls *)",
+      "Bash(cat *)",
+      "Bash(curl *)",
+      "Bash(openssl rand *)"
+    ],
+    "deny": [
+      "Bash(rm -rf /)",
+      "Bash(docker compose down --volumes)",
+      "Bash(alembic downgrade base)",
+      "Bash(git push --force *)"
+    ]
+  },
+  "hooks": {
+    "PostToolUse": [
+      {
+        "matcher": "Write|Edit",
+        "hooks": [
+          {
+            "type": "prompt",
+            "prompt": "Check if the file that was just modified contains any hardcoded secrets, API keys, passwords, or credentials. If found, respond with BLOCK and explain. Otherwise respond with PASS."
+          }
+        ]
+      }
+    ],
+    "PreToolUse": [
+      {
+        "matcher": "Bash(git push*)",
+        "hooks": [
+          {
+            "type": "prompt",
+            "prompt": "BEFORE pushing code, verify that the agent has completed ALL of the following:\n1. Written tests for any new/modified business logic (check git diff for new test files or test changes)\n2. Run backend tests (pytest) and they passed\n3. Run frontend tests (npm run test) if frontend files were changed\n4. Run linting (ruff check for backend, npm run lint for frontend)\n\nCheck the conversation history. If ANY of these steps were skipped, respond with BLOCK and list what's missing. If all were completed (or the changes are test/config/docs-only and don't need new tests), respond with PASS."
+          }
+        ]
+      }
+    ]
+  }
+}
