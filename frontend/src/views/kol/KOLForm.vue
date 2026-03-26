@@ -33,15 +33,17 @@ const dupMatches = ref<string[]>([])
 const dupBlocked = ref(false)
 
 function checkDuplicateHandles() {
-  if (isEdit.value) { dupWarning.value = ''; dupBlocked.value = false; return }
+  if (isEdit.value) {
+    dupWarning.value = ''
+    dupBlocked.value = false
+    return
+  }
   const matches: string[] = []
   for (const entry of platformEntries.value) {
     if (!entry.handle.trim()) continue
     const handle = entry.handle.trim().replace(/^@/, '')
-    const found = kolStore.kols.filter(k =>
-      (k.platforms || []).some(p =>
-        p.handle?.toLowerCase() === handle.toLowerCase()
-      )
+    const found = kolStore.kols.filter((k) =>
+      (k.platforms || []).some((p) => p.handle?.toLowerCase() === handle.toLowerCase()),
     )
     for (const k of found) {
       matches.push(`${k.name} (@${k.platforms?.[0]?.handle})`)
@@ -49,9 +51,8 @@ function checkDuplicateHandles() {
   }
   if (matches.length > 0) {
     dupMatches.value = [...new Set(matches)].slice(0, 5)
-    dupWarning.value = locale.value === 'zh'
-      ? `账号已存在，无法重复录入`
-      : `Handle already exists, cannot add duplicate`
+    dupWarning.value =
+      locale.value === 'zh' ? `账号已存在，无法重复录入` : `Handle already exists, cannot add duplicate`
     dupBlocked.value = true
   } else {
     dupWarning.value = ''
@@ -68,10 +69,14 @@ const rules: FormRules = {
 }
 
 const regionOptions = [
-  { label: 'US', value: 'US' }, { label: 'China', value: 'CN' },
-  { label: 'APAC', value: 'APAC' }, { label: 'Japan', value: 'JP' },
-  { label: 'Korea', value: 'KR' }, { label: 'Europe', value: 'EU' },
-  { label: 'LATAM', value: 'LATAM' }, { label: 'MEA', value: 'MEA' },
+  { label: 'US', value: 'US' },
+  { label: 'China', value: 'CN' },
+  { label: 'APAC', value: 'APAC' },
+  { label: 'Japan', value: 'JP' },
+  { label: 'Korea', value: 'KR' },
+  { label: 'Europe', value: 'EU' },
+  { label: 'LATAM', value: 'LATAM' },
+  { label: 'MEA', value: 'MEA' },
 ]
 
 const productTags = ['Swap', 'Meme', 'RWA', 'Card', 'Future', 'Earn', 'US Stocks', 'QR Payment', 'Predictive Market']
@@ -92,12 +97,18 @@ onMounted(async () => {
         form.tags = [...(kol.tags || [])]
         form.notes = kol.notes || ''
       }
-    } finally { loading.value = false }
+    } finally {
+      loading.value = false
+    }
   }
 })
 
-function addPlatformEntry() { platformEntries.value.push({ platform: '', handle: '', url: '' }) }
-function removePlatformEntry(i: number) { platformEntries.value.splice(i, 1) }
+function addPlatformEntry() {
+  platformEntries.value.push({ platform: '', handle: '', url: '' })
+}
+function removePlatformEntry(i: number) {
+  platformEntries.value.splice(i, 1)
+}
 
 function toggleTag(tag: string) {
   const idx = form.tags.indexOf(tag)
@@ -150,18 +161,20 @@ async function handleSubmit() {
 <template>
   <div class="font-body" v-loading="loading">
     <div class="flex items-center justify-between mb-6">
-      <button @click="router.back()" class="flex items-center gap-1 text-sm text-on-surface-variant hover:text-primary transition cursor-pointer">
+      <button
+        @click="router.back()"
+        class="flex items-center gap-1 text-sm text-on-surface-variant hover:text-primary transition cursor-pointer"
+      >
         <span class="material-symbols-outlined text-lg">arrow_back</span>
         {{ locale === 'zh' ? '返回' : 'Back' }}
       </button>
       <h1 class="font-headline text-xl font-bold text-on-surface">
-        {{ isEdit ? (locale === 'zh' ? '编辑 KOL' : 'Edit KOL') : (locale === 'zh' ? '新建 KOL' : 'New KOL') }}
+        {{ isEdit ? (locale === 'zh' ? '编辑 KOL' : 'Edit KOL') : locale === 'zh' ? '新建 KOL' : 'New KOL' }}
       </h1>
       <div></div>
     </div>
 
     <el-form ref="formRef" :model="form" :rules="rules" label-position="top" class="max-w-3xl mx-auto space-y-5">
-
       <!-- Basic Info -->
       <div class="bg-surface-card rounded-xl p-4 md:p-6 shadow-[0_20px_40px_rgba(77,65,223,0.04)]">
         <h3 class="font-headline font-bold text-on-surface mb-4">{{ locale === 'zh' ? '基本信息' : 'Basic Info' }}</h3>
@@ -176,7 +189,12 @@ async function handleSubmit() {
 
         <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mt-2">
           <el-form-item :label="locale === 'zh' ? '区域' : 'Region'">
-            <el-select v-model="form.region_id" :placeholder="locale === 'zh' ? '选择区域' : 'Select region'" clearable class="w-full">
+            <el-select
+              v-model="form.region_id"
+              :placeholder="locale === 'zh' ? '选择区域' : 'Select region'"
+              clearable
+              class="w-full"
+            >
               <el-option v-for="r in regionOptions" :key="r.value" :label="r.label" :value="r.value" />
             </el-select>
           </el-form-item>
@@ -190,28 +208,32 @@ async function handleSubmit() {
           <div class="mb-2">
             <span class="text-[10px] text-primary uppercase tracking-wider font-bold mr-2">Product</span>
             <span
-              v-for="tag in productTags" :key="'p-'+tag"
+              v-for="tag in productTags"
+              :key="'p-' + tag"
               @click.prevent.stop="toggleTag(tag)"
               :class="[
                 'inline-block px-2.5 py-1 rounded-full text-xs font-medium cursor-pointer mr-1.5 mb-1 select-none',
                 form.tags.includes(tag)
                   ? 'bg-primary text-white'
-                  : 'bg-primary-fixed/40 text-primary hover:bg-primary-fixed'
+                  : 'bg-primary-fixed/40 text-primary hover:bg-primary-fixed',
               ]"
-            >{{ tag }}</span>
+              >{{ tag }}</span
+            >
           </div>
           <div>
             <span class="text-[10px] text-outline uppercase tracking-wider font-bold mr-2">Crypto</span>
             <span
-              v-for="tag in cryptoTags" :key="'c-'+tag"
+              v-for="tag in cryptoTags"
+              :key="'c-' + tag"
               @click.prevent.stop="toggleTag(tag)"
               :class="[
                 'inline-block px-2.5 py-1 rounded-full text-xs font-medium cursor-pointer mr-1.5 mb-1 select-none',
                 form.tags.includes(tag)
                   ? 'bg-primary text-white'
-                  : 'bg-surface-low text-on-surface-variant hover:bg-surface-high'
+                  : 'bg-surface-low text-on-surface-variant hover:bg-surface-high',
               ]"
-            >{{ tag }}</span>
+              >{{ tag }}</span
+            >
           </div>
           <!-- Show selected tags -->
           <div v-if="form.tags.length" class="mt-2 text-xs text-outline">
@@ -227,19 +249,46 @@ async function handleSubmit() {
       <!-- Platforms -->
       <div v-if="!isEdit" class="bg-surface-card rounded-xl p-4 md:p-6 shadow-[0_20px_40px_rgba(77,65,223,0.04)]">
         <div class="flex items-center justify-between mb-4">
-          <h3 class="font-headline font-bold text-on-surface">{{ locale === 'zh' ? '平台账号' : 'Social Platforms' }}</h3>
-          <button @click.prevent="addPlatformEntry" type="button" class="flex items-center gap-1 text-xs text-primary font-medium cursor-pointer min-h-[44px]">
+          <h3 class="font-headline font-bold text-on-surface">
+            {{ locale === 'zh' ? '平台账号' : 'Social Platforms' }}
+          </h3>
+          <button
+            @click.prevent="addPlatformEntry"
+            type="button"
+            class="flex items-center gap-1 text-xs text-primary font-medium cursor-pointer min-h-[44px]"
+          >
             <span class="material-symbols-outlined text-sm">add</span> Add
           </button>
         </div>
-        <div v-for="(entry, i) in platformEntries" :key="i" class="flex flex-col md:flex-row items-stretch md:items-center gap-2 mb-3">
-          <select v-model="entry.platform" class="px-3 py-2.5 rounded-lg bg-surface-low text-sm md:w-32 border-none focus:outline-none focus:ring-2 focus:ring-primary/20 min-h-[44px]">
+        <div
+          v-for="(entry, i) in platformEntries"
+          :key="i"
+          class="flex flex-col md:flex-row items-stretch md:items-center gap-2 mb-3"
+        >
+          <select
+            v-model="entry.platform"
+            class="px-3 py-2.5 rounded-lg bg-surface-low text-sm md:w-32 border-none focus:outline-none focus:ring-2 focus:ring-primary/20 min-h-[44px]"
+          >
             <option value="">Platform</option>
             <option v-for="p in platformOptions" :key="p" :value="p.toLowerCase()">{{ p }}</option>
           </select>
-          <input v-model="entry.handle" placeholder="@handle (e.g. VitalikButerin)" class="px-3 py-2.5 rounded-lg bg-surface-low text-sm flex-1 border-none focus:outline-none focus:ring-2 focus:ring-primary/20 min-h-[44px]" />
-          <input v-model="entry.url" placeholder="Profile URL" class="px-3 py-2.5 rounded-lg bg-surface-low text-sm flex-1 md:flex-[2] border-none focus:outline-none focus:ring-2 focus:ring-primary/20 min-h-[44px]" />
-          <button @click.prevent="removePlatformEntry(i)" type="button" class="p-2 cursor-pointer self-end md:self-auto min-h-[44px]"><span class="material-symbols-outlined text-error text-lg">close</span></button>
+          <input
+            v-model="entry.handle"
+            placeholder="@handle (e.g. VitalikButerin)"
+            class="px-3 py-2.5 rounded-lg bg-surface-low text-sm flex-1 border-none focus:outline-none focus:ring-2 focus:ring-primary/20 min-h-[44px]"
+          />
+          <input
+            v-model="entry.url"
+            placeholder="Profile URL"
+            class="px-3 py-2.5 rounded-lg bg-surface-low text-sm flex-1 md:flex-[2] border-none focus:outline-none focus:ring-2 focus:ring-primary/20 min-h-[44px]"
+          />
+          <button
+            @click.prevent="removePlatformEntry(i)"
+            type="button"
+            class="p-2 cursor-pointer self-end md:self-auto min-h-[44px]"
+          >
+            <span class="material-symbols-outlined text-error text-lg">close</span>
+          </button>
         </div>
         <p v-if="!platformEntries.length" class="text-xs text-outline">Click Add to link social accounts</p>
 
@@ -250,18 +299,28 @@ async function handleSubmit() {
             {{ dupWarning }}
           </div>
           <div class="flex flex-wrap gap-2 mt-1">
-            <span v-for="m in dupMatches" :key="m" class="text-xs text-red-600 bg-red-100 px-2 py-0.5 rounded-full">{{ m }}</span>
+            <span v-for="m in dupMatches" :key="m" class="text-xs text-red-600 bg-red-100 px-2 py-0.5 rounded-full">{{
+              m
+            }}</span>
           </div>
         </div>
       </div>
 
       <!-- Submit -->
       <div class="flex items-center gap-3 pt-2">
-        <button @click.prevent="handleSubmit" :disabled="submitting || dupBlocked" type="button"
-          class="flex-1 md:flex-none px-6 py-3 md:py-2.5 rounded-xl bg-gradient-to-r from-primary to-primary-container text-white text-sm font-semibold shadow-lg shadow-primary/20 transition cursor-pointer disabled:opacity-50 min-h-[44px]">
-          {{ submitting ? 'Saving...' : (isEdit ? 'Save Changes' : 'Create KOL') }}
+        <button
+          @click.prevent="handleSubmit"
+          :disabled="submitting || dupBlocked"
+          type="button"
+          class="flex-1 md:flex-none px-6 py-3 md:py-2.5 rounded-xl bg-gradient-to-r from-primary to-primary-container text-white text-sm font-semibold shadow-lg shadow-primary/20 transition cursor-pointer disabled:opacity-50 min-h-[44px]"
+        >
+          {{ submitting ? 'Saving...' : isEdit ? 'Save Changes' : 'Create KOL' }}
         </button>
-        <button @click.prevent="router.back()" type="button" class="flex-1 md:flex-none px-6 py-3 md:py-2.5 rounded-xl bg-surface-low text-sm text-on-surface-variant font-medium hover:bg-surface-high transition cursor-pointer min-h-[44px]">
+        <button
+          @click.prevent="router.back()"
+          type="button"
+          class="flex-1 md:flex-none px-6 py-3 md:py-2.5 rounded-xl bg-surface-low text-sm text-on-surface-variant font-medium hover:bg-surface-high transition cursor-pointer min-h-[44px]"
+        >
           Cancel
         </button>
       </div>

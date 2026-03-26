@@ -23,7 +23,7 @@ const canExport = computed(() => role.value === UserRole.ADMIN || role.value ===
 const showRegionFilter = computed(() => role.value === UserRole.ADMIN)
 
 // Status filter from URL query (e.g. /kols?status=pending)
-const statusFromUrl = ref(route.query.status as string || '')
+const statusFromUrl = ref((route.query.status as string) || '')
 
 const statusLabels: Record<string, string> = {
   pending: '待联系',
@@ -63,34 +63,35 @@ const filteredKols = computed(() => {
 
   if (f.keyword) {
     const kw = f.keyword.toLowerCase()
-    list = list.filter(k =>
-      k.name.toLowerCase().includes(kw) ||
-      (k.platforms || []).some(p => p.handle?.toLowerCase().includes(kw)) ||
-      (k.tags || []).some(t => t.toLowerCase().includes(kw))
+    list = list.filter(
+      (k) =>
+        k.name.toLowerCase().includes(kw) ||
+        (k.platforms || []).some((p) => p.handle?.toLowerCase().includes(kw)) ||
+        (k.tags || []).some((t) => t.toLowerCase().includes(kw)),
     )
   }
 
   if (f.region_id) {
-    list = list.filter(k => k.region_id === f.region_id)
+    list = list.filter((k) => k.region_id === f.region_id)
   }
 
   if (f.platform) {
-    list = list.filter(k => (k.platforms || []).some(p => p.platform === f.platform))
+    list = list.filter((k) => (k.platforms || []).some((p) => p.platform === f.platform))
   }
 
   if (f.tags && f.tags.length > 0) {
-    list = list.filter(k => f.tags.some((t: string) => (k.tags || []).includes(t)))
+    list = list.filter((k) => f.tags.some((t: string) => (k.tags || []).includes(t)))
   }
 
   if (f.min_followers !== undefined) {
-    list = list.filter(k => {
+    list = list.filter((k) => {
       const p = primaryPlatform(k)
       return p && (p.followers || 0) >= f.min_followers
     })
   }
 
   if (f.max_followers !== undefined) {
-    list = list.filter(k => {
+    list = list.filter((k) => {
       const p = primaryPlatform(k)
       return p && (p.followers || 0) <= f.max_followers
     })
@@ -98,12 +99,12 @@ const filteredKols = computed(() => {
 
   // Source filter (crawler vs manual)
   if (f.source) {
-    list = list.filter(k => k.source === f.source)
+    list = list.filter((k) => k.source === f.source)
   }
 
   // Collab status mock: treat KOLs with certain IDs as "collaborated"
   if (f.collab_status === 'yes') {
-    list = list.filter((_k, i) => i % 3 === 0)  // mock: every 3rd = collaborated
+    list = list.filter((_k, i) => i % 3 === 0) // mock: every 3rd = collaborated
   } else if (f.collab_status === 'no') {
     list = list.filter((_k, i) => i % 3 !== 0)
   }
@@ -112,11 +113,11 @@ const filteredKols = computed(() => {
   if (statusFromUrl.value) {
     const s = statusFromUrl.value
     if (s === 'pending') {
-      list = list.filter((_k, i) => i % 5 === 0)  // mock: ~20% = pending
+      list = list.filter((_k, i) => i % 5 === 0) // mock: ~20% = pending
     } else if (s === 'in_progress') {
-      list = list.filter((_k, i) => i % 5 === 1 || i % 5 === 2)  // mock: ~40% = in progress
+      list = list.filter((_k, i) => i % 5 === 1 || i % 5 === 2) // mock: ~40% = in progress
     } else if (s === 'completed') {
-      list = list.filter((_k, i) => i % 5 === 3)  // mock: ~20% = completed
+      list = list.filter((_k, i) => i % 5 === 3) // mock: ~20% = completed
     }
   }
 
@@ -134,7 +135,8 @@ function downloadTemplate() {
   const headers = 'name,platform,handle,platform_url,region,tags,bd_contact,notes'
   const example1 = 'CryptoAlpha,twitter,CryptoAlpha,https://x.com/CryptoAlpha,US,"DeFi,Trading",Alex,Top DeFi KOL'
   const example2 = 'DeFi Daily,twitter,DeFiDaily,https://x.com/DeFiDaily,CN,"DeFi,Analysis",Kevin,Chinese DeFi analyst'
-  const example3 = 'Coin Bureau,youtube,CoinBureau,https://youtube.com/@CoinBureau,US,"Education,Trading",,YouTube crypto education'
+  const example3 =
+    'Coin Bureau,youtube,CoinBureau,https://youtube.com/@CoinBureau,US,"Education,Trading",,YouTube crypto education'
   const csv = [headers, example1, example2, example3].join('\n')
   const blob = new Blob(['\uFEFF' + csv], { type: 'text/csv;charset=utf-8' })
   const url = URL.createObjectURL(blob)
@@ -157,13 +159,16 @@ async function handleImport() {
 
   try {
     const text = await importFile.value.text()
-    const lines = text.split('\n').map(l => l.trim()).filter(l => l)
+    const lines = text
+      .split('\n')
+      .map((l) => l.trim())
+      .filter((l) => l)
     if (lines.length < 2) {
       ElMessage.error('File is empty or has no data rows')
       return
     }
 
-    const headers = lines[0].split(',').map(h => h.trim().toLowerCase())
+    const headers = lines[0].split(',').map((h) => h.trim().toLowerCase())
     const nameIdx = headers.indexOf('name')
     const platformIdx = headers.indexOf('platform')
     const handleIdx = headers.indexOf('handle')
@@ -205,7 +210,12 @@ async function handleImport() {
       const platform = fields[platformIdx]?.trim().toLowerCase() || 'twitter'
       const platformUrl = (urlIdx >= 0 ? fields[urlIdx]?.trim() : '') || ''
       const region = fields[regionIdx]?.trim() || ''
-      const tags = fields[tagsIdx]?.replace(/"/g, '').split(',').map(t => t.trim()).filter(Boolean) || []
+      const tags =
+        fields[tagsIdx]
+          ?.replace(/"/g, '')
+          .split(',')
+          .map((t) => t.trim())
+          .filter(Boolean) || []
       const bd = fields[bdIdx]?.trim() || ''
       const notes = fields[notesIdx]?.trim() || ''
 
@@ -244,8 +254,15 @@ function parseCSVLine(line: string): string[] {
   let current = ''
   let inQuotes = false
   for (const ch of line) {
-    if (ch === '"') { inQuotes = !inQuotes; continue }
-    if (ch === ',' && !inQuotes) { fields.push(current); current = ''; continue }
+    if (ch === '"') {
+      inQuotes = !inQuotes
+      continue
+    }
+    if (ch === ',' && !inQuotes) {
+      fields.push(current)
+      current = ''
+      continue
+    }
     current += ch
   }
   fields.push(current)
@@ -327,7 +344,9 @@ function goPage(p: number) {
     <!-- Page Header -->
     <div class="flex flex-col md:flex-row md:items-end justify-between gap-3 mb-6">
       <div>
-        <h1 class="font-headline text-2xl md:text-3xl font-extrabold text-on-surface tracking-tight">{{ t('kols.title') }}</h1>
+        <h1 class="font-headline text-2xl md:text-3xl font-extrabold text-on-surface tracking-tight">
+          {{ t('kols.title') }}
+        </h1>
         <p class="mt-1 text-sm text-on-surface-variant">{{ t('kols.subtitle') }}</p>
       </div>
       <div class="flex items-center gap-2">
@@ -362,7 +381,8 @@ function goPage(p: number) {
     <div v-if="statusFromUrl" class="flex items-center gap-3 mb-4 px-4 py-3 bg-primary-fixed/40 rounded-xl">
       <span class="material-symbols-outlined text-primary text-lg">filter_alt</span>
       <span class="text-sm text-on-surface font-medium">
-        {{ t('kols.filtering') }}<span class="font-bold text-primary">{{ t('status.' + statusFromUrl) || statusFromUrl }}</span>
+        {{ t('kols.filtering')
+        }}<span class="font-bold text-primary">{{ t('status.' + statusFromUrl) || statusFromUrl }}</span>
       </span>
       <button
         @click="clearStatusFilter"
@@ -385,7 +405,7 @@ function goPage(p: number) {
     <div class="md:hidden space-y-3">
       <div
         v-for="kol in filteredKols"
-        :key="'m-'+kol.id"
+        :key="'m-' + kol.id"
         @click="handleView(kol.id)"
         class="bg-surface-card rounded-xl p-4 shadow-[0_20px_40px_rgba(77,65,223,0.04)] active:bg-surface-low transition cursor-pointer"
       >
@@ -396,15 +416,25 @@ function goPage(p: number) {
           <div class="flex-1 min-w-0">
             <div class="flex items-center gap-1.5 flex-wrap">
               <span class="text-sm font-semibold text-on-surface">{{ kol.name }}</span>
-              <span v-if="kol.source === 'manual'" class="px-1.5 py-0 rounded text-[9px] font-bold uppercase tracking-wider bg-amber-100 text-amber-700">Manual</span>
-              <span v-else class="px-1.5 py-0 rounded text-[9px] font-bold uppercase tracking-wider bg-blue-100 text-blue-600">Crawler</span>
+              <span
+                v-if="kol.source === 'manual'"
+                class="px-1.5 py-0 rounded text-[9px] font-bold uppercase tracking-wider bg-amber-100 text-amber-700"
+                >Manual</span
+              >
+              <span
+                v-else
+                class="px-1.5 py-0 rounded text-[9px] font-bold uppercase tracking-wider bg-blue-100 text-blue-600"
+                >Crawler</span
+              >
             </div>
             <div v-if="primaryPlatform(kol)" class="text-xs text-outline mt-0.5">
               @{{ primaryPlatform(kol)?.handle }}
             </div>
           </div>
           <div class="text-right shrink-0">
-            <div class="text-sm font-bold text-on-surface">{{ formatNumber(primaryPlatform(kol)?.followers ?? null) }}</div>
+            <div class="text-sm font-bold text-on-surface">
+              {{ formatNumber(primaryPlatform(kol)?.followers ?? null) }}
+            </div>
             <span
               v-if="primaryPlatform(kol)"
               class="inline-block px-2 py-0.5 rounded-full bg-surface-low text-[10px] font-medium text-on-surface-variant mt-0.5"
@@ -443,13 +473,27 @@ function goPage(p: number) {
         <table class="w-full">
           <thead>
             <tr class="text-left">
-              <th class="px-6 py-4 text-[10px] font-semibold uppercase tracking-wider text-outline">{{ t('kols.col_kol') }}</th>
-              <th class="px-4 py-4 text-[10px] font-semibold uppercase tracking-wider text-outline">{{ t('kols.col_platform') }}</th>
-              <th class="px-4 py-4 text-[10px] font-semibold uppercase tracking-wider text-outline">{{ t('kols.col_followers') }}</th>
-              <th class="px-4 py-4 text-[10px] font-semibold uppercase tracking-wider text-outline">{{ t('kols.col_7d') }}</th>
-              <th class="px-4 py-4 text-[10px] font-semibold uppercase tracking-wider text-outline">{{ t('kols.col_last_post') }}</th>
-              <th class="px-4 py-4 text-[10px] font-semibold uppercase tracking-wider text-outline">{{ t('kols.col_tags') }}</th>
-              <th class="px-4 py-4 text-[10px] font-semibold uppercase tracking-wider text-outline">{{ t('kols.col_actions') }}</th>
+              <th class="px-6 py-4 text-[10px] font-semibold uppercase tracking-wider text-outline">
+                {{ t('kols.col_kol') }}
+              </th>
+              <th class="px-4 py-4 text-[10px] font-semibold uppercase tracking-wider text-outline">
+                {{ t('kols.col_platform') }}
+              </th>
+              <th class="px-4 py-4 text-[10px] font-semibold uppercase tracking-wider text-outline">
+                {{ t('kols.col_followers') }}
+              </th>
+              <th class="px-4 py-4 text-[10px] font-semibold uppercase tracking-wider text-outline">
+                {{ t('kols.col_7d') }}
+              </th>
+              <th class="px-4 py-4 text-[10px] font-semibold uppercase tracking-wider text-outline">
+                {{ t('kols.col_last_post') }}
+              </th>
+              <th class="px-4 py-4 text-[10px] font-semibold uppercase tracking-wider text-outline">
+                {{ t('kols.col_tags') }}
+              </th>
+              <th class="px-4 py-4 text-[10px] font-semibold uppercase tracking-wider text-outline">
+                {{ t('kols.col_actions') }}
+              </th>
             </tr>
           </thead>
           <tbody>
@@ -468,8 +512,16 @@ function goPage(p: number) {
                   <div>
                     <div class="flex items-center gap-1.5">
                       <span class="text-sm font-semibold text-on-surface">{{ kol.name }}</span>
-                      <span v-if="kol.source === 'manual'" class="px-1.5 py-0 rounded text-[9px] font-bold uppercase tracking-wider bg-amber-100 text-amber-700">Manual</span>
-                      <span v-else class="px-1.5 py-0 rounded text-[9px] font-bold uppercase tracking-wider bg-blue-100 text-blue-600">Crawler</span>
+                      <span
+                        v-if="kol.source === 'manual'"
+                        class="px-1.5 py-0 rounded text-[9px] font-bold uppercase tracking-wider bg-amber-100 text-amber-700"
+                        >Manual</span
+                      >
+                      <span
+                        v-else
+                        class="px-1.5 py-0 rounded text-[9px] font-bold uppercase tracking-wider bg-blue-100 text-blue-600"
+                        >Crawler</span
+                      >
                     </div>
                     <div v-if="primaryPlatform(kol)" class="text-xs text-outline mt-0.5">
                       @{{ primaryPlatform(kol)?.handle }}
@@ -499,8 +551,14 @@ function goPage(p: number) {
               <!-- 7d Data -->
               <td class="px-4 py-4">
                 <div class="text-xs text-on-surface-variant space-y-0.5">
-                  <div>{{ locale === 'zh' ? '浏览' : 'Views' }} {{ formatNumber(primaryPlatform(kol)?.avg_views_7d ?? null) }}</div>
-                  <div>{{ locale === 'zh' ? '点赞' : 'Likes' }} {{ formatNumber(primaryPlatform(kol)?.avg_likes_7d ?? null) }}</div>
+                  <div>
+                    {{ locale === 'zh' ? '浏览' : 'Views' }}
+                    {{ formatNumber(primaryPlatform(kol)?.avg_views_7d ?? null) }}
+                  </div>
+                  <div>
+                    {{ locale === 'zh' ? '点赞' : 'Likes' }}
+                    {{ formatNumber(primaryPlatform(kol)?.avg_likes_7d ?? null) }}
+                  </div>
                 </div>
               </td>
 
@@ -570,10 +628,11 @@ function goPage(p: number) {
       </div>
 
       <!-- Pagination -->
-      <div v-if="filteredKols.length > 20" class="flex items-center justify-between px-6 py-4 border-t border-outline-variant/20">
-        <div class="text-xs text-outline">
-          共 {{ kolStore.total }} 条
-        </div>
+      <div
+        v-if="filteredKols.length > 20"
+        class="flex items-center justify-between px-6 py-4 border-t border-outline-variant/20"
+      >
+        <div class="text-xs text-outline">共 {{ kolStore.total }} 条</div>
         <div class="flex items-center gap-1">
           <button
             @click="goPage(kolStore.page - 1)"
@@ -590,7 +649,7 @@ function goPage(p: number) {
               'w-8 h-8 rounded-lg flex items-center justify-center text-sm font-medium transition cursor-pointer',
               p === kolStore.page
                 ? 'bg-primary text-white shadow-md shadow-primary/20'
-                : 'text-on-surface-variant hover:bg-surface-low'
+                : 'text-on-surface-variant hover:bg-surface-low',
             ]"
           >
             {{ p }}
@@ -607,7 +666,9 @@ function goPage(p: number) {
     </div>
 
     <!-- Global Reach Map Placeholder (hidden on mobile) -->
-    <div class="hidden md:block mt-8 bg-surface-card rounded-3xl shadow-[0_20px_40px_rgba(77,65,223,0.04)] overflow-hidden">
+    <div
+      class="hidden md:block mt-8 bg-surface-card rounded-3xl shadow-[0_20px_40px_rgba(77,65,223,0.04)] overflow-hidden"
+    >
       <div class="px-6 py-5">
         <h2 class="font-headline text-lg font-bold text-on-surface">Global Reach Map</h2>
         <p class="text-xs text-on-surface-variant mt-0.5">{{ t('kols.map_subtitle') }}</p>
@@ -628,16 +689,28 @@ function goPage(p: number) {
     </div>
 
     <!-- Import Dialog -->
-    <el-dialog v-model="showImportDialog" :title="locale === 'zh' ? '批量导入 KOL' : 'Bulk Import KOLs'" width="560px" destroy-on-close>
+    <el-dialog
+      v-model="showImportDialog"
+      :title="locale === 'zh' ? '批量导入 KOL' : 'Bulk Import KOLs'"
+      width="560px"
+      destroy-on-close
+    >
       <div class="space-y-5 font-body">
         <!-- Step 1: Download template -->
         <div class="bg-surface-low rounded-xl p-4">
           <div class="flex items-center justify-between">
             <div>
-              <div class="text-sm font-semibold text-on-surface">{{ locale === 'zh' ? '1. 下载模板' : '1. Download Template' }}</div>
-              <div class="text-xs text-outline mt-0.5">CSV {{ locale === 'zh' ? '格式，可用 Excel 打开编辑' : 'format, editable in Excel' }}</div>
+              <div class="text-sm font-semibold text-on-surface">
+                {{ locale === 'zh' ? '1. 下载模板' : '1. Download Template' }}
+              </div>
+              <div class="text-xs text-outline mt-0.5">
+                CSV {{ locale === 'zh' ? '格式，可用 Excel 打开编辑' : 'format, editable in Excel' }}
+              </div>
             </div>
-            <button @click="downloadTemplate" class="flex items-center gap-1.5 px-4 py-2 rounded-lg bg-primary text-white text-sm font-medium cursor-pointer">
+            <button
+              @click="downloadTemplate"
+              class="flex items-center gap-1.5 px-4 py-2 rounded-lg bg-primary text-white text-sm font-medium cursor-pointer"
+            >
               <span class="material-symbols-outlined text-lg">download</span>
               {{ locale === 'zh' ? '下载模板' : 'Download' }}
             </button>
@@ -646,9 +719,15 @@ function goPage(p: number) {
 
         <!-- Step 2: Upload file -->
         <div class="bg-surface-low rounded-xl p-4">
-          <div class="text-sm font-semibold text-on-surface mb-2">{{ locale === 'zh' ? '2. 上传填写好的文件' : '2. Upload Filled File' }}</div>
+          <div class="text-sm font-semibold text-on-surface mb-2">
+            {{ locale === 'zh' ? '2. 上传填写好的文件' : '2. Upload Filled File' }}
+          </div>
           <div class="text-xs text-outline mb-3">
-            {{ locale === 'zh' ? '系统会自动通过 handle（如 @VitalikButerin）精准去重，已存在的不会重复录入' : 'System deduplicates by exact handle match (e.g. @VitalikButerin)' }}
+            {{
+              locale === 'zh'
+                ? '系统会自动通过 handle（如 @VitalikButerin）精准去重，已存在的不会重复录入'
+                : 'System deduplicates by exact handle match (e.g. @VitalikButerin)'
+            }}
           </div>
           <input
             type="file"
@@ -660,7 +739,9 @@ function goPage(p: number) {
 
         <!-- Results -->
         <div v-if="importResults" class="bg-surface-low rounded-xl p-4">
-          <div class="text-sm font-semibold text-on-surface mb-2">{{ locale === 'zh' ? '导入结果' : 'Import Results' }}</div>
+          <div class="text-sm font-semibold text-on-surface mb-2">
+            {{ locale === 'zh' ? '导入结果' : 'Import Results' }}
+          </div>
           <div class="grid grid-cols-3 gap-3 text-center mb-3">
             <div>
               <div class="text-lg font-bold text-on-surface">{{ importResults.total }}</div>
@@ -683,7 +764,10 @@ function goPage(p: number) {
 
       <template #footer>
         <div class="flex justify-end gap-3">
-          <button @click="showImportDialog = false" class="px-5 py-2 rounded-lg bg-surface-low text-sm text-on-surface-variant font-medium hover:bg-surface-high transition cursor-pointer">
+          <button
+            @click="showImportDialog = false"
+            class="px-5 py-2 rounded-lg bg-surface-low text-sm text-on-surface-variant font-medium hover:bg-surface-high transition cursor-pointer"
+          >
             {{ locale === 'zh' ? '关闭' : 'Close' }}
           </button>
           <button
@@ -691,7 +775,15 @@ function goPage(p: number) {
             :disabled="!importFile || importing"
             class="px-5 py-2 rounded-lg bg-primary text-white text-sm font-semibold hover:bg-primary-container transition cursor-pointer disabled:opacity-50"
           >
-            {{ importing ? (locale === 'zh' ? '导入中...' : 'Importing...') : (locale === 'zh' ? '开始导入' : 'Start Import') }}
+            {{
+              importing
+                ? locale === 'zh'
+                  ? '导入中...'
+                  : 'Importing...'
+                : locale === 'zh'
+                  ? '开始导入'
+                  : 'Start Import'
+            }}
           </button>
         </div>
       </template>

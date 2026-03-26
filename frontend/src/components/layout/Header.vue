@@ -42,7 +42,9 @@ function handleCommand(command: string) {
     <div class="flex items-center justify-between h-16 px-4 md:px-8">
       <!-- Left: Search (hidden on mobile) -->
       <div class="relative hidden md:block">
-        <span class="material-symbols-outlined absolute left-3.5 top-1/2 -translate-y-1/2 text-outline text-lg">search</span>
+        <span class="material-symbols-outlined absolute left-3.5 top-1/2 -translate-y-1/2 text-outline text-lg"
+          >search</span
+        >
         <input
           type="text"
           :placeholder="t('header.search')"
@@ -60,7 +62,6 @@ function handleCommand(command: string) {
 
       <!-- Right -->
       <div class="flex items-center gap-2 md:gap-3">
-
         <!-- Language toggle -->
         <button
           @click="toggleLocale()"
@@ -79,7 +80,9 @@ function handleCommand(command: string) {
         <el-dropdown trigger="click" @command="handleCommand">
           <div class="flex items-center gap-3 cursor-pointer">
             <div class="text-right">
-              <div class="text-sm font-semibold text-on-surface leading-tight">{{ authStore.user?.full_name || 'User' }}</div>
+              <div class="text-sm font-semibold text-on-surface leading-tight">
+                {{ authStore.user?.full_name || 'User' }}
+              </div>
               <div class="text-xs text-outline leading-tight">{{ t('role.' + (authStore.user?.role || '')) }}</div>
             </div>
             <div class="w-9 h-9 rounded-full bg-primary-fixed flex items-center justify-center">

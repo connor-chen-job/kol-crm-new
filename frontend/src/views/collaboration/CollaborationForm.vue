@@ -128,13 +128,24 @@ async function handleAddLink() {
       <el-card v-if="!isNew" shadow="never" style="margin-bottom: 16px">
         <template #header><span style="font-weight: 600">合作详情</span></template>
         <el-form-item label="协议价格">
-          <el-input-number v-model="form.agreed_price" :min="0" :precision="2" placeholder="价格" style="width: 200px" />
+          <el-input-number
+            v-model="form.agreed_price"
+            :min="0"
+            :precision="2"
+            placeholder="价格"
+            style="width: 200px"
+          />
         </el-form-item>
         <el-form-item label="合同备注">
           <el-input v-model="form.contract_notes" type="textarea" :rows="3" placeholder="合同备注信息" />
         </el-form-item>
         <el-form-item label="发布截止">
-          <el-date-picker v-model="form.publish_deadline" type="date" placeholder="选择发布截止日期" value-format="YYYY-MM-DD" />
+          <el-date-picker
+            v-model="form.publish_deadline"
+            type="date"
+            placeholder="选择发布截止日期"
+            value-format="YYYY-MM-DD"
+          />
         </el-form-item>
       </el-card>
 

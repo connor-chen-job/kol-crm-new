@@ -23,8 +23,8 @@ const filters = reactive({
   min_followers: undefined as number | undefined,
   max_followers: undefined as number | undefined,
   tags: [] as string[],
-  collab_status: '',  // '', 'yes', 'no'
-  source: '',  // '', 'crawler', 'manual'
+  collab_status: '', // '', 'yes', 'no'
+  source: '', // '', 'crawler', 'manual'
 })
 
 const regionOptions = [
@@ -129,7 +129,9 @@ function countActiveFilters(): number {
     <!-- Row 1: Search + Quick Actions -->
     <div class="flex flex-col md:flex-row items-stretch md:items-center gap-3 mb-3">
       <div class="relative flex-1 md:max-w-md">
-        <span class="material-symbols-outlined absolute left-3.5 top-1/2 -translate-y-1/2 text-outline text-lg">search</span>
+        <span class="material-symbols-outlined absolute left-3.5 top-1/2 -translate-y-1/2 text-outline text-lg"
+          >search</span
+        >
         <input
           v-model="filters.keyword"
           type="text"
@@ -164,12 +166,15 @@ function countActiveFilters(): number {
           @click="expanded = !expanded"
           :class="[
             'flex items-center gap-1.5 px-4 py-2.5 rounded-xl text-sm font-medium transition cursor-pointer min-h-[44px]',
-            expanded ? 'bg-primary text-white' : 'bg-surface-low text-on-surface-variant hover:bg-surface-high'
+            expanded ? 'bg-primary text-white' : 'bg-surface-low text-on-surface-variant hover:bg-surface-high',
           ]"
         >
           <span class="material-symbols-outlined text-lg">tune</span>
           {{ t('filter.btn_filter') }}
-          <span v-if="countActiveFilters() > 0" class="ml-0.5 w-5 h-5 rounded-full bg-white/20 text-xs flex items-center justify-center">
+          <span
+            v-if="countActiveFilters() > 0"
+            class="ml-0.5 w-5 h-5 rounded-full bg-white/20 text-xs flex items-center justify-center"
+          >
             {{ countActiveFilters() }}
           </span>
         </button>
@@ -192,27 +197,33 @@ function countActiveFilters(): number {
         </div>
         <div class="flex flex-wrap gap-1.5 mb-2">
           <button
-            v-for="tag in productTags" :key="'p-'+tag"
+            v-for="tag in productTags"
+            :key="'p-' + tag"
             @click="toggleTag(tag)"
             :class="[
               'px-3 py-1 rounded-full text-xs font-medium transition cursor-pointer',
               filters.tags.includes(tag)
                 ? 'bg-primary text-white'
-                : 'bg-primary-fixed/40 text-primary hover:bg-primary-fixed'
+                : 'bg-primary-fixed/40 text-primary hover:bg-primary-fixed',
             ]"
-          >{{ tag }}</button>
+          >
+            {{ tag }}
+          </button>
         </div>
         <div class="flex flex-wrap gap-1.5">
           <button
-            v-for="tag in cryptoTags" :key="'c-'+tag"
+            v-for="tag in cryptoTags"
+            :key="'c-' + tag"
             @click="toggleTag(tag)"
             :class="[
               'px-3 py-1 rounded-full text-xs font-medium transition cursor-pointer',
               filters.tags.includes(tag)
                 ? 'bg-primary text-white'
-                : 'bg-surface-low text-on-surface-variant hover:bg-surface-high'
+                : 'bg-surface-low text-on-surface-variant hover:bg-surface-high',
             ]"
-          >{{ tag }}</button>
+          >
+            {{ tag }}
+          </button>
         </div>
       </div>
 
@@ -222,13 +233,14 @@ function countActiveFilters(): number {
           <div class="text-xs text-outline uppercase tracking-wider font-medium mb-2">{{ t('filter.followers') }}</div>
           <div class="flex flex-wrap gap-1.5">
             <button
-              v-for="preset in followerPresets" :key="preset.label"
+              v-for="preset in followerPresets"
+              :key="preset.label"
               @click="setFollowerPreset(preset.min, preset.max)"
               :class="[
                 'px-3 py-1 rounded-full text-xs font-medium transition cursor-pointer',
                 filters.min_followers === preset.min && filters.max_followers === preset.max
                   ? 'bg-primary text-white'
-                  : 'bg-surface-low text-on-surface-variant hover:bg-surface-high'
+                  : 'bg-surface-low text-on-surface-variant hover:bg-surface-high',
               ]"
             >
               {{ preset.label }}
@@ -238,33 +250,47 @@ function countActiveFilters(): number {
 
         <!-- Source -->
         <div>
-          <div class="text-xs text-outline uppercase tracking-wider font-medium mb-2">{{ locale === 'zh' ? '数据来源' : 'Source' }}</div>
+          <div class="text-xs text-outline uppercase tracking-wider font-medium mb-2">
+            {{ locale === 'zh' ? '数据来源' : 'Source' }}
+          </div>
           <div class="flex gap-1.5">
             <button
-              v-for="opt in sourceOptions" :key="opt.value"
-              @click="filters.source = opt.value; handleSearch()"
+              v-for="opt in sourceOptions"
+              :key="opt.value"
+              @click="
+                filters.source = opt.value
+                handleSearch()
+              "
               :class="[
                 'px-3 py-1 rounded-full text-xs font-medium transition cursor-pointer',
                 filters.source === opt.value
                   ? 'bg-primary text-white'
-                  : 'bg-surface-low text-on-surface-variant hover:bg-surface-high'
+                  : 'bg-surface-low text-on-surface-variant hover:bg-surface-high',
               ]"
-            >{{ opt.label }}</button>
+            >
+              {{ opt.label }}
+            </button>
           </div>
         </div>
 
         <!-- Collaboration Status -->
         <div>
-          <div class="text-xs text-outline uppercase tracking-wider font-medium mb-2">{{ t('filter.collab_status') }}</div>
+          <div class="text-xs text-outline uppercase tracking-wider font-medium mb-2">
+            {{ t('filter.collab_status') }}
+          </div>
           <div class="flex gap-1.5">
             <button
-              v-for="opt in collabOptions" :key="opt.value"
-              @click="filters.collab_status = opt.value; handleSearch()"
+              v-for="opt in collabOptions"
+              :key="opt.value"
+              @click="
+                filters.collab_status = opt.value
+                handleSearch()
+              "
               :class="[
                 'px-3 py-1 rounded-full text-xs font-medium transition cursor-pointer',
                 filters.collab_status === opt.value
                   ? 'bg-primary text-white'
-                  : 'bg-surface-low text-on-surface-variant hover:bg-surface-high'
+                  : 'bg-surface-low text-on-surface-variant hover:bg-surface-high',
               ]"
             >
               {{ opt.label }}
@@ -275,10 +301,7 @@ function countActiveFilters(): number {
 
       <!-- Reset -->
       <div class="flex justify-end pt-2">
-        <button
-          @click="handleReset"
-          class="text-sm text-outline hover:text-error transition cursor-pointer"
-        >
+        <button @click="handleReset" class="text-sm text-outline hover:text-error transition cursor-pointer">
           {{ t('filter.clear_all') }}
         </button>
       </div>

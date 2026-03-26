@@ -148,7 +148,7 @@ const messages: Record<Locale, Record<string, string>> = {
     'role.bd_parttime': 'BD Part-time',
 
     'dash.greeting': 'Hey, {name}',
-    'dash.subtitle': 'Here\'s your dashboard overview. Have a great day.',
+    'dash.subtitle': "Here's your dashboard overview. Have a great day.",
     'dash.my_kols': 'My KOLs',
     'dash.pending': 'To Contact',
     'dash.in_progress': 'In Progress',

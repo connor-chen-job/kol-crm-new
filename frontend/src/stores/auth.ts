@@ -13,8 +13,8 @@ export const useAuthStore = defineStore('auth', () => {
 
   const isAuthenticated = computed(() => !!token.value)
   const isAdmin = computed(() => user.value?.role === UserRole.ADMIN)
-  const isManager = computed(() =>
-    user.value?.role === UserRole.ADMIN || user.value?.role === UserRole.REGIONAL_MANAGER,
+  const isManager = computed(
+    () => user.value?.role === UserRole.ADMIN || user.value?.role === UserRole.REGIONAL_MANAGER,
   )
 
   async function login(payload: LoginPayload) {

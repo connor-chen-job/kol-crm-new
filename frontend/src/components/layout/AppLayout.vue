@@ -45,7 +45,9 @@ function navigate(path: string) {
     </div>
 
     <!-- Mobile Bottom Navigation -->
-    <nav class="fixed bottom-0 left-0 right-0 z-50 bg-white/95 backdrop-blur-xl border-t border-outline-variant/20 md:hidden">
+    <nav
+      class="fixed bottom-0 left-0 right-0 z-50 bg-white/95 backdrop-blur-xl border-t border-outline-variant/20 md:hidden"
+    >
       <div class="flex items-center justify-around h-16">
         <button
           v-for="item in mobileNavItems"
@@ -53,9 +55,7 @@ function navigate(path: string) {
           @click="navigate(item.path)"
           :class="[
             'flex flex-col items-center justify-center gap-0.5 min-w-[64px] min-h-[44px] px-3 py-1 transition cursor-pointer',
-            activeMenu === item.path
-              ? 'text-primary'
-              : 'text-on-surface-variant'
+            activeMenu === item.path ? 'text-primary' : 'text-on-surface-variant',
           ]"
         >
           <span class="material-symbols-outlined text-xl">{{ item.icon }}</span>

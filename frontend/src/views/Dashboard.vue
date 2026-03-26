@@ -30,7 +30,10 @@ const teamMembers = ref([
 
 // Region summary (Admin sees all, Manager sees own)
 const regionSummary = computed(() => {
-  const regions: Record<string, { total: number; new_today: number; pending: number; in_progress: number; completed: number }> = {}
+  const regions: Record<
+    string,
+    { total: number; new_today: number; pending: number; in_progress: number; completed: number }
+  > = {}
   for (const m of teamMembers.value) {
     if (!regions[m.region]) regions[m.region] = { total: 0, new_today: 0, pending: 0, in_progress: 0, completed: 0 }
     regions[m.region].total++
@@ -47,7 +50,7 @@ const filteredTeamMembers = computed(() => {
   if (isAdmin.value) return teamMembers.value
   const myRegion = authStore.user?.region_id
   if (!myRegion) return teamMembers.value
-  return teamMembers.value.filter(m => m.region === myRegion)
+  return teamMembers.value.filter((m) => m.region === myRegion)
 })
 
 // Stats — personalized per role
@@ -86,15 +89,61 @@ const statusColor: Record<string, string> = {
 }
 
 const statCards = computed(() => [
-  { key: 'my_kols', labelKey: 'dash.my_kols', icon: 'group', value: myStats.value.my_kols, iconBg: 'bg-primary-fixed', iconColor: 'text-primary', link: '/kols' },
-  { key: 'pending', labelKey: 'dash.pending', icon: 'schedule', value: myStats.value.pending, iconBg: 'bg-amber-100', iconColor: 'text-amber-600', link: '/kols?status=pending' },
-  { key: 'in_progress', labelKey: 'dash.in_progress', icon: 'chat', value: myStats.value.in_progress, iconBg: 'bg-blue-100', iconColor: 'text-blue-600', link: '/kols?status=in_progress' },
-  { key: 'completed', labelKey: 'dash.completed', icon: 'check_circle', value: myStats.value.completed, iconBg: 'bg-emerald-100', iconColor: 'text-emerald-600', link: '/kols?status=completed' },
+  {
+    key: 'my_kols',
+    labelKey: 'dash.my_kols',
+    icon: 'group',
+    value: myStats.value.my_kols,
+    iconBg: 'bg-primary-fixed',
+    iconColor: 'text-primary',
+    link: '/kols',
+  },
+  {
+    key: 'pending',
+    labelKey: 'dash.pending',
+    icon: 'schedule',
+    value: myStats.value.pending,
+    iconBg: 'bg-amber-100',
+    iconColor: 'text-amber-600',
+    link: '/kols?status=pending',
+  },
+  {
+    key: 'in_progress',
+    labelKey: 'dash.in_progress',
+    icon: 'chat',
+    value: myStats.value.in_progress,
+    iconBg: 'bg-blue-100',
+    iconColor: 'text-blue-600',
+    link: '/kols?status=in_progress',
+  },
+  {
+    key: 'completed',
+    labelKey: 'dash.completed',
+    icon: 'check_circle',
+    value: myStats.value.completed,
+    iconBg: 'bg-emerald-100',
+    iconColor: 'text-emerald-600',
+    link: '/kols?status=completed',
+  },
 ])
 
 const adminCards = computed(() => [
-  { key: 'total_kols', labelKey: 'dash.total_kols', icon: 'public', value: myStats.value.total_kols, iconBg: 'bg-slate-100', iconColor: 'text-slate-600' },
-  { key: 'crawl_jobs', labelKey: 'dash.crawl_jobs', icon: 'bug_report', value: myStats.value.crawl_jobs, iconBg: 'bg-slate-100', iconColor: 'text-slate-600' },
+  {
+    key: 'total_kols',
+    labelKey: 'dash.total_kols',
+    icon: 'public',
+    value: myStats.value.total_kols,
+    iconBg: 'bg-slate-100',
+    iconColor: 'text-slate-600',
+  },
+  {
+    key: 'crawl_jobs',
+    labelKey: 'dash.crawl_jobs',
+    icon: 'bug_report',
+    value: myStats.value.crawl_jobs,
+    iconBg: 'bg-slate-100',
+    iconColor: 'text-slate-600',
+  },
 ])
 
 onMounted(async () => {
@@ -145,7 +194,10 @@ onMounted(async () => {
           <div :class="['w-10 h-10 rounded-xl flex items-center justify-center', card.iconBg]">
             <span :class="['material-symbols-outlined text-xl', card.iconColor]">{{ card.icon }}</span>
           </div>
-          <span class="material-symbols-outlined text-lg text-outline-variant opacity-0 group-hover:opacity-100 transition">arrow_forward</span>
+          <span
+            class="material-symbols-outlined text-lg text-outline-variant opacity-0 group-hover:opacity-100 transition"
+            >arrow_forward</span
+          >
         </div>
         <div class="text-xs text-on-surface-variant font-medium uppercase tracking-wider">{{ t(card.labelKey) }}</div>
         <div class="text-3xl font-extrabold font-headline text-on-surface mt-1">{{ card.value }}</div>
@@ -175,7 +227,9 @@ onMounted(async () => {
         {{ locale === 'zh' ? '各区域数据' : 'All Regions' }}
       </h2>
       <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-3">
-        <div v-for="r in regionSummary" :key="r.region"
+        <div
+          v-for="r in regionSummary"
+          :key="r.region"
           class="bg-surface-card rounded-xl p-4 shadow-[0_20px_40px_rgba(77,65,223,0.04)] hover:shadow-[0_20px_40px_rgba(77,65,223,0.08)] transition"
         >
           <div class="flex items-center justify-between mb-2">
@@ -207,86 +261,130 @@ onMounted(async () => {
     <!-- Manager: own region summary -->
     <div v-else-if="isManager" class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-6">
       <div class="bg-surface-card rounded-xl p-5 shadow-[0_20px_40px_rgba(77,65,223,0.04)]">
-        <div class="text-xs text-outline uppercase tracking-wider font-medium">{{ locale === 'zh' ? '今日区域新增' : 'Region New Today' }}</div>
-        <div class="text-3xl font-extrabold font-headline text-primary mt-1">+{{ regionSummary.find(r => r.region === authStore.user?.region_id)?.new_today || 0 }}</div>
+        <div class="text-xs text-outline uppercase tracking-wider font-medium">
+          {{ locale === 'zh' ? '今日区域新增' : 'Region New Today' }}
+        </div>
+        <div class="text-3xl font-extrabold font-headline text-primary mt-1">
+          +{{ regionSummary.find((r) => r.region === authStore.user?.region_id)?.new_today || 0 }}
+        </div>
         <div class="text-xs text-on-surface-variant mt-1">{{ authStore.user?.region_id }} region</div>
       </div>
       <div class="bg-surface-card rounded-xl p-5 shadow-[0_20px_40px_rgba(77,65,223,0.04)]">
-        <div class="text-xs text-outline uppercase tracking-wider font-medium">{{ locale === 'zh' ? '区域KOL总数' : 'Region Total KOLs' }}</div>
+        <div class="text-xs text-outline uppercase tracking-wider font-medium">
+          {{ locale === 'zh' ? '区域KOL总数' : 'Region Total KOLs' }}
+        </div>
         <div class="text-3xl font-extrabold font-headline text-on-surface mt-1">{{ myStats.my_kols }}</div>
         <div class="text-xs text-emerald-600 mt-1">{{ locale === 'zh' ? '较昨日' : 'vs yesterday' }} +2.7%</div>
       </div>
       <div class="bg-surface-card rounded-xl p-5 shadow-[0_20px_40px_rgba(77,65,223,0.04)]">
-        <div class="text-xs text-outline uppercase tracking-wider font-medium">{{ locale === 'zh' ? '区域待联系' : 'Region Pending' }}</div>
-        <div class="text-3xl font-extrabold font-headline text-amber-600 mt-1">{{ regionSummary.find(r => r.region === authStore.user?.region_id)?.pending || 0 }}</div>
+        <div class="text-xs text-outline uppercase tracking-wider font-medium">
+          {{ locale === 'zh' ? '区域待联系' : 'Region Pending' }}
+        </div>
+        <div class="text-3xl font-extrabold font-headline text-amber-600 mt-1">
+          {{ regionSummary.find((r) => r.region === authStore.user?.region_id)?.pending || 0 }}
+        </div>
         <div class="text-xs text-on-surface-variant mt-1">{{ locale === 'zh' ? '需尽快处理' : 'Needs attention' }}</div>
       </div>
       <div class="bg-surface-card rounded-xl p-5 shadow-[0_20px_40px_rgba(77,65,223,0.04)]">
-        <div class="text-xs text-outline uppercase tracking-wider font-medium">{{ locale === 'zh' ? '本周完成' : 'Completed This Week' }}</div>
-        <div class="text-3xl font-extrabold font-headline text-emerald-600 mt-1">{{ regionSummary.find(r => r.region === authStore.user?.region_id)?.completed || 0 }}</div>
+        <div class="text-xs text-outline uppercase tracking-wider font-medium">
+          {{ locale === 'zh' ? '本周完成' : 'Completed This Week' }}
+        </div>
+        <div class="text-3xl font-extrabold font-headline text-emerald-600 mt-1">
+          {{ regionSummary.find((r) => r.region === authStore.user?.region_id)?.completed || 0 }}
+        </div>
         <div class="text-xs text-on-surface-variant mt-1">{{ locale === 'zh' ? '目标 15' : 'Target 15' }}</div>
       </div>
     </div>
 
     <!-- Team Overview (Manager+) -->
-    <div v-if="isManager" class="bg-surface-card rounded-xl shadow-[0_20px_40px_rgba(77,65,223,0.04)] overflow-hidden mb-6">
+    <div
+      v-if="isManager"
+      class="bg-surface-card rounded-xl shadow-[0_20px_40px_rgba(77,65,223,0.04)] overflow-hidden mb-6"
+    >
       <div class="px-6 py-4 flex items-center justify-between">
         <div>
           <h2 class="font-headline font-bold text-on-surface">
             {{ locale === 'zh' ? '团队看板' : 'Team Overview' }}
           </h2>
           <p class="text-xs text-outline mt-0.5">
-            {{ isAdmin ? (locale === 'zh' ? '全部区域 · BD/PT 人员' : 'All regions · BD/PT members') : (locale === 'zh' ? (authStore.user?.region_id || '') + ' 区域 · BD/PT 人员' : (authStore.user?.region_id || '') + ' region · BD/PT members') }}
+            {{
+              isAdmin
+                ? locale === 'zh'
+                  ? '全部区域 · BD/PT 人员'
+                  : 'All regions · BD/PT members'
+                : locale === 'zh'
+                  ? (authStore.user?.region_id || '') + ' 区域 · BD/PT 人员'
+                  : (authStore.user?.region_id || '') + ' region · BD/PT members'
+            }}
           </p>
         </div>
-        <span class="text-xs text-outline">{{ filteredTeamMembers.length }} {{ locale === 'zh' ? '人' : 'members' }}</span>
+        <span class="text-xs text-outline"
+          >{{ filteredTeamMembers.length }} {{ locale === 'zh' ? '人' : 'members' }}</span
+        >
       </div>
       <div class="overflow-x-auto">
-      <table class="w-full">
-        <thead>
-          <tr class="text-left">
-            <th class="px-6 py-3 text-[10px] font-semibold uppercase tracking-wider text-outline whitespace-nowrap">{{ locale === 'zh' ? '成员' : 'Member' }}</th>
-            <th class="px-4 py-3 text-[10px] font-semibold uppercase tracking-wider text-outline">{{ locale === 'zh' ? '区域' : 'Region' }}</th>
-            <th class="px-4 py-3 text-[10px] font-semibold uppercase tracking-wider text-outline">{{ locale === 'zh' ? '角色' : 'Role' }}</th>
-            <th class="px-4 py-3 text-[10px] font-semibold uppercase tracking-wider text-outline text-center">{{ locale === 'zh' ? '今日新增' : 'New Today' }}</th>
-            <th class="px-4 py-3 text-[10px] font-semibold uppercase tracking-wider text-outline text-center">{{ locale === 'zh' ? '待联系' : 'Pending' }}</th>
-            <th class="px-4 py-3 text-[10px] font-semibold uppercase tracking-wider text-outline text-center">{{ locale === 'zh' ? '跟进中' : 'In Progress' }}</th>
-            <th class="px-4 py-3 text-[10px] font-semibold uppercase tracking-wider text-outline text-center">{{ locale === 'zh' ? '已完成' : 'Done' }}</th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr v-for="m in filteredTeamMembers" :key="m.name" class="hover:bg-surface-low transition">
-            <td class="px-6 py-3">
-              <div class="flex items-center gap-2">
-                <div class="w-7 h-7 rounded-full bg-primary-fixed flex items-center justify-center">
-                  <span class="text-primary font-bold text-[10px]">{{ m.name[0] }}</span>
+        <table class="w-full">
+          <thead>
+            <tr class="text-left">
+              <th class="px-6 py-3 text-[10px] font-semibold uppercase tracking-wider text-outline whitespace-nowrap">
+                {{ locale === 'zh' ? '成员' : 'Member' }}
+              </th>
+              <th class="px-4 py-3 text-[10px] font-semibold uppercase tracking-wider text-outline">
+                {{ locale === 'zh' ? '区域' : 'Region' }}
+              </th>
+              <th class="px-4 py-3 text-[10px] font-semibold uppercase tracking-wider text-outline">
+                {{ locale === 'zh' ? '角色' : 'Role' }}
+              </th>
+              <th class="px-4 py-3 text-[10px] font-semibold uppercase tracking-wider text-outline text-center">
+                {{ locale === 'zh' ? '今日新增' : 'New Today' }}
+              </th>
+              <th class="px-4 py-3 text-[10px] font-semibold uppercase tracking-wider text-outline text-center">
+                {{ locale === 'zh' ? '待联系' : 'Pending' }}
+              </th>
+              <th class="px-4 py-3 text-[10px] font-semibold uppercase tracking-wider text-outline text-center">
+                {{ locale === 'zh' ? '跟进中' : 'In Progress' }}
+              </th>
+              <th class="px-4 py-3 text-[10px] font-semibold uppercase tracking-wider text-outline text-center">
+                {{ locale === 'zh' ? '已完成' : 'Done' }}
+              </th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr v-for="m in filteredTeamMembers" :key="m.name" class="hover:bg-surface-low transition">
+              <td class="px-6 py-3">
+                <div class="flex items-center gap-2">
+                  <div class="w-7 h-7 rounded-full bg-primary-fixed flex items-center justify-center">
+                    <span class="text-primary font-bold text-[10px]">{{ m.name[0] }}</span>
+                  </div>
+                  <span class="text-sm font-medium text-on-surface">{{ m.name }}</span>
                 </div>
-                <span class="text-sm font-medium text-on-surface">{{ m.name }}</span>
-              </div>
-            </td>
-            <td class="px-4 py-3">
-              <span class="px-2 py-0.5 rounded text-[10px] font-bold uppercase bg-surface-low text-on-surface-variant">{{ m.region }}</span>
-            </td>
-            <td class="px-4 py-3">
-              <span class="text-xs text-on-surface-variant">{{ m.role }}</span>
-            </td>
-            <td class="px-4 py-3 text-center">
-              <span :class="['text-sm font-bold', m.new_kols_today > 0 ? 'text-primary' : 'text-outline']">
-                {{ m.new_kols_today > 0 ? '+' + m.new_kols_today : '0' }}
-              </span>
-            </td>
-            <td class="px-4 py-3 text-center">
-              <span class="text-sm font-medium text-amber-600">{{ m.pending }}</span>
-            </td>
-            <td class="px-4 py-3 text-center">
-              <span class="text-sm font-medium text-blue-600">{{ m.in_progress }}</span>
-            </td>
-            <td class="px-4 py-3 text-center">
-              <span class="text-sm font-medium text-emerald-600">{{ m.completed }}</span>
-            </td>
-          </tr>
-        </tbody>
-      </table>
+              </td>
+              <td class="px-4 py-3">
+                <span
+                  class="px-2 py-0.5 rounded text-[10px] font-bold uppercase bg-surface-low text-on-surface-variant"
+                  >{{ m.region }}</span
+                >
+              </td>
+              <td class="px-4 py-3">
+                <span class="text-xs text-on-surface-variant">{{ m.role }}</span>
+              </td>
+              <td class="px-4 py-3 text-center">
+                <span :class="['text-sm font-bold', m.new_kols_today > 0 ? 'text-primary' : 'text-outline']">
+                  {{ m.new_kols_today > 0 ? '+' + m.new_kols_today : '0' }}
+                </span>
+              </td>
+              <td class="px-4 py-3 text-center">
+                <span class="text-sm font-medium text-amber-600">{{ m.pending }}</span>
+              </td>
+              <td class="px-4 py-3 text-center">
+                <span class="text-sm font-medium text-blue-600">{{ m.in_progress }}</span>
+              </td>
+              <td class="px-4 py-3 text-center">
+                <span class="text-sm font-medium text-emerald-600">{{ m.completed }}</span>
+              </td>
+            </tr>
+          </tbody>
+        </table>
       </div>
     </div>
 
@@ -317,7 +415,12 @@ onMounted(async () => {
             <span class="text-sm font-semibold text-on-surface">{{ item.kol_name }}</span>
           </div>
           <div class="flex items-center gap-4">
-            <span :class="['text-xs font-medium px-2.5 py-1 rounded-full', statusColor[item.status] || 'bg-slate-100 text-slate-600']">
+            <span
+              :class="[
+                'text-xs font-medium px-2.5 py-1 rounded-full',
+                statusColor[item.status] || 'bg-slate-100 text-slate-600',
+              ]"
+            >
               {{ t('status.' + item.status) || item.status }}
             </span>
             <span class="text-xs text-outline">{{ item.last_update }}</span>

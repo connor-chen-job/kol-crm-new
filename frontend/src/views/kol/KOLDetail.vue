@@ -21,7 +21,7 @@ const canEdit = computed(() => role.value !== UserRole.BD_PARTTIME)
 
 const primaryPlatform = computed(() => {
   if (!kol.value?.platforms?.length) return null
-  return kol.value.platforms.find(p => p.platform === 'twitter') || kol.value.platforms[0]
+  return kol.value.platforms.find((p) => p.platform === 'twitter') || kol.value.platforms[0]
 })
 
 // Follow-up
@@ -43,8 +43,12 @@ const statusOptions = [
   { label: '暂搁置', value: 'on_hold', color: 'bg-red-100 text-red-700' },
 ]
 
-function statusLabel(val: string) { return statusOptions.find(o => o.value === val)?.label || val }
-function statusColor(val: string) { return statusOptions.find(o => o.value === val)?.color || 'bg-slate-100 text-slate-600' }
+function statusLabel(val: string) {
+  return statusOptions.find((o) => o.value === val)?.label || val
+}
+function statusColor(val: string) {
+  return statusOptions.find((o) => o.value === val)?.color || 'bg-slate-100 text-slate-600'
+}
 
 function addFollowUp() {
   if (!followUpStatus.value) return
@@ -59,7 +63,11 @@ function addFollowUp() {
 
 onMounted(async () => {
   loading.value = true
-  try { await kolStore.fetchKOL(kolId) } finally { loading.value = false }
+  try {
+    await kolStore.fetchKOL(kolId)
+  } finally {
+    loading.value = false
+  }
 })
 
 function fmt(num: number | null | undefined): string {
@@ -92,15 +100,38 @@ const audienceData = {
 
 // Mock recent posts
 const recentPosts = [
-  { text: 'Thread on the future of L2s and data availability...', views: 128000, likes: 4200, retweets: 890, time: '2026-03-21 18:30' },
-  { text: 'New research paper on account abstraction published...', views: 85000, likes: 2800, retweets: 520, time: '2026-03-20 14:00' },
-  { text: 'Thoughts on the current state of DeFi governance...', views: 62000, likes: 1900, retweets: 310, time: '2026-03-19 09:15' },
+  {
+    text: 'Thread on the future of L2s and data availability...',
+    views: 128000,
+    likes: 4200,
+    retweets: 890,
+    time: '2026-03-21 18:30',
+  },
+  {
+    text: 'New research paper on account abstraction published...',
+    views: 85000,
+    likes: 2800,
+    retweets: 520,
+    time: '2026-03-20 14:00',
+  },
+  {
+    text: 'Thoughts on the current state of DeFi governance...',
+    views: 62000,
+    likes: 1900,
+    retweets: 310,
+    time: '2026-03-19 09:15',
+  },
 ]
 
 // Campaign posts / 活动记录
 const campaignPosts = ref<{ name: string; url: string; added_at: string; added_by: string }[]>([
   { name: 'Q1 DeFi 推广', url: 'https://x.com/example/status/123456', added_at: '2026-03-18 16:00', added_by: 'Admin' },
-  { name: 'NFT Launch 活动', url: 'https://x.com/example/status/789012', added_at: '2026-03-10 10:30', added_by: '张经理' },
+  {
+    name: 'NFT Launch 活动',
+    url: 'https://x.com/example/status/789012',
+    added_at: '2026-03-10 10:30',
+    added_by: '张经理',
+  },
 ])
 const newCampaignName = ref('')
 const newCampaignUrl = ref('')
@@ -135,11 +166,18 @@ const tabs = computed(() => [
     <template v-if="kol">
       <!-- Top Bar -->
       <div class="flex items-center justify-between mb-6">
-        <button @click="router.push('/kols')" class="flex items-center gap-1 text-sm text-on-surface-variant hover:text-primary transition cursor-pointer min-h-[44px]">
+        <button
+          @click="router.push('/kols')"
+          class="flex items-center gap-1 text-sm text-on-surface-variant hover:text-primary transition cursor-pointer min-h-[44px]"
+        >
           <span class="material-symbols-outlined text-lg">arrow_back</span>
           {{ t('detail.back') }}
         </button>
-        <button v-if="canEdit" @click="router.push(`/kols/${kolId}/edit`)" class="flex items-center gap-2 px-4 py-2 rounded-full bg-surface-low text-sm text-on-surface-variant font-medium hover:bg-surface-high transition cursor-pointer min-h-[44px]">
+        <button
+          v-if="canEdit"
+          @click="router.push(`/kols/${kolId}/edit`)"
+          class="flex items-center gap-2 px-4 py-2 rounded-full bg-surface-low text-sm text-on-surface-variant font-medium hover:bg-surface-high transition cursor-pointer min-h-[44px]"
+        >
           <span class="material-symbols-outlined text-lg">edit</span>
           编辑
         </button>
@@ -156,12 +194,17 @@ const tabs = computed(() => [
           <div class="flex-1 min-w-0">
             <div class="flex items-center gap-3 mb-1">
               <h1 class="font-headline text-2xl font-extrabold text-on-surface tracking-tight">{{ kol.name }}</h1>
-              <span v-if="primaryPlatform" :class="['px-2.5 py-0.5 rounded-full text-xs font-medium', statusColor(followUpStatus)]">
+              <span
+                v-if="primaryPlatform"
+                :class="['px-2.5 py-0.5 rounded-full text-xs font-medium', statusColor(followUpStatus)]"
+              >
                 {{ statusLabel(followUpStatus) }}
               </span>
             </div>
             <div v-if="primaryPlatform" class="flex items-center gap-2 mb-3">
-              <a :href="primaryPlatform.url || '#'" target="_blank" class="text-sm text-primary hover:underline">@{{ primaryPlatform.handle }}</a>
+              <a :href="primaryPlatform.url || '#'" target="_blank" class="text-sm text-primary hover:underline"
+                >@{{ primaryPlatform.handle }}</a
+              >
               <span class="text-xs text-outline">·</span>
               <span class="text-xs text-outline">{{ kol.region_id || 'Unknown' }}</span>
               <span class="text-xs text-outline">·</span>
@@ -169,23 +212,34 @@ const tabs = computed(() => [
             </div>
             <!-- Tags -->
             <div class="flex gap-1.5 flex-wrap">
-              <span v-for="tag in kol.tags" :key="tag" class="px-2.5 py-0.5 rounded-full bg-primary-fixed/60 text-primary text-xs font-medium">{{ tag }}</span>
+              <span
+                v-for="tag in kol.tags"
+                :key="tag"
+                class="px-2.5 py-0.5 rounded-full bg-primary-fixed/60 text-primary text-xs font-medium"
+                >{{ tag }}</span
+              >
             </div>
           </div>
           <!-- Key Stats -->
           <div class="hidden lg:flex items-center gap-6 shrink-0">
             <div class="text-center">
-              <div class="text-2xl font-extrabold font-headline text-on-surface">{{ fmt(primaryPlatform?.followers) }}</div>
+              <div class="text-2xl font-extrabold font-headline text-on-surface">
+                {{ fmt(primaryPlatform?.followers) }}
+              </div>
               <div class="text-[10px] text-outline uppercase tracking-wider font-medium mt-0.5">Followers</div>
             </div>
             <div class="w-px h-10 bg-outline-variant/30"></div>
             <div class="text-center">
-              <div class="text-2xl font-extrabold font-headline text-primary">{{ primaryPlatform?.engagement_rate || '-' }}%</div>
+              <div class="text-2xl font-extrabold font-headline text-primary">
+                {{ primaryPlatform?.engagement_rate || '-' }}%
+              </div>
               <div class="text-[10px] text-outline uppercase tracking-wider font-medium mt-0.5">Engagement</div>
             </div>
             <div class="w-px h-10 bg-outline-variant/30"></div>
             <div class="text-center">
-              <div class="text-2xl font-extrabold font-headline text-on-surface">{{ fmt(primaryPlatform?.avg_views_7d) }}</div>
+              <div class="text-2xl font-extrabold font-headline text-on-surface">
+                {{ fmt(primaryPlatform?.avg_views_7d) }}
+              </div>
               <div class="text-[10px] text-outline uppercase tracking-wider font-medium mt-0.5">7d Avg Views</div>
             </div>
           </div>
@@ -193,15 +247,18 @@ const tabs = computed(() => [
       </div>
 
       <!-- Tabs -->
-      <div class="flex items-center gap-1 mb-6 border-b border-outline-variant/20 pb-px overflow-x-auto scrollbar-hide -mx-4 px-4 md:mx-0 md:px-0">
+      <div
+        class="flex items-center gap-1 mb-6 border-b border-outline-variant/20 pb-px overflow-x-auto scrollbar-hide -mx-4 px-4 md:mx-0 md:px-0"
+      >
         <button
-          v-for="tab in tabs" :key="tab.key"
+          v-for="tab in tabs"
+          :key="tab.key"
           @click="activeTab = tab.key"
           :class="[
             'flex items-center gap-1.5 px-3 md:px-4 py-2.5 text-sm font-medium transition cursor-pointer whitespace-nowrap -mb-px min-h-[44px]',
             activeTab === tab.key
               ? 'text-primary border-b-2 border-primary'
-              : 'text-on-surface-variant hover:text-on-surface'
+              : 'text-on-surface-variant hover:text-on-surface',
           ]"
         >
           <span class="material-symbols-outlined text-lg">{{ tab.icon }}</span>
@@ -213,15 +270,29 @@ const tabs = computed(() => [
       <div v-if="activeTab === 'overview'" class="space-y-6">
         <!-- Platform Cards -->
         <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-3 md:gap-4">
-          <div v-for="plat in kol.platforms" :key="plat.id" class="bg-surface-card rounded-xl p-5 shadow-[0_20px_40px_rgba(77,65,223,0.04)]">
+          <div
+            v-for="plat in kol.platforms"
+            :key="plat.id"
+            class="bg-surface-card rounded-xl p-5 shadow-[0_20px_40px_rgba(77,65,223,0.04)]"
+          >
             <div class="flex items-center justify-between mb-4">
               <div class="flex items-center gap-2">
                 <span class="material-symbols-outlined text-lg text-primary">
-                  {{ plat.platform === 'twitter' ? 'tag' : plat.platform === 'youtube' ? 'play_circle' : plat.platform === 'telegram' ? 'send' : 'public' }}
+                  {{
+                    plat.platform === 'twitter'
+                      ? 'tag'
+                      : plat.platform === 'youtube'
+                        ? 'play_circle'
+                        : plat.platform === 'telegram'
+                          ? 'send'
+                          : 'public'
+                  }}
                 </span>
                 <span class="text-sm font-semibold text-on-surface capitalize">{{ plat.platform }}</span>
               </div>
-              <a v-if="plat.url" :href="plat.url" target="_blank" class="text-xs text-primary hover:underline">@{{ plat.handle }}</a>
+              <a v-if="plat.url" :href="plat.url" target="_blank" class="text-xs text-primary hover:underline"
+                >@{{ plat.handle }}</a
+              >
             </div>
             <div class="grid grid-cols-2 gap-3">
               <div class="bg-surface-low rounded-lg p-3">
@@ -230,7 +301,9 @@ const tabs = computed(() => [
               </div>
               <div class="bg-surface-low rounded-lg p-3">
                 <div class="text-[10px] text-outline uppercase tracking-wider font-medium">互动率</div>
-                <div class="text-lg font-bold font-headline text-primary mt-0.5">{{ plat.engagement_rate || '-' }}%</div>
+                <div class="text-lg font-bold font-headline text-primary mt-0.5">
+                  {{ plat.engagement_rate || '-' }}%
+                </div>
               </div>
               <div class="bg-surface-low rounded-lg p-3">
                 <div class="text-[10px] text-outline uppercase tracking-wider font-medium">7d 浏览</div>
@@ -242,7 +315,9 @@ const tabs = computed(() => [
               </div>
               <div class="bg-surface-low rounded-lg p-3">
                 <div class="text-[10px] text-outline uppercase tracking-wider font-medium">7d 转发</div>
-                <div class="text-lg font-bold font-headline text-on-surface mt-0.5">{{ fmt(plat.avg_retweets_7d) }}</div>
+                <div class="text-lg font-bold font-headline text-on-surface mt-0.5">
+                  {{ fmt(plat.avg_retweets_7d) }}
+                </div>
               </div>
               <div class="bg-surface-low rounded-lg p-3">
                 <div class="text-[10px] text-outline uppercase tracking-wider font-medium">最近发帖</div>
@@ -251,7 +326,6 @@ const tabs = computed(() => [
             </div>
           </div>
         </div>
-
       </div>
 
       <!-- Tab: Content -->
@@ -261,7 +335,9 @@ const tabs = computed(() => [
             <h3 class="font-headline font-bold text-on-surface">{{ t('detail.recent_content') }}</h3>
             <span class="text-xs text-outline">Source: Twitter</span>
           </div>
-          <div v-for="(post, idx) in recentPosts" :key="idx"
+          <div
+            v-for="(post, idx) in recentPosts"
+            :key="idx"
             :class="['px-6 py-4 hover:bg-surface-low transition', { 'border-t border-outline-variant/20': idx > 0 }]"
           >
             <p class="text-sm text-on-surface mb-3">{{ post.text }}</p>
@@ -323,8 +399,12 @@ const tabs = computed(() => [
 
           <div v-if="campaignPosts.length">
             <div
-              v-for="(post, idx) in campaignPosts" :key="idx"
-              :class="['flex items-center gap-4 px-6 py-4 hover:bg-surface-low transition group', { 'border-t border-outline-variant/20': idx > 0 }]"
+              v-for="(post, idx) in campaignPosts"
+              :key="idx"
+              :class="[
+                'flex items-center gap-4 px-6 py-4 hover:bg-surface-low transition group',
+                { 'border-t border-outline-variant/20': idx > 0 },
+              ]"
             >
               <!-- Icon -->
               <div class="w-9 h-9 rounded-lg bg-primary-fixed flex items-center justify-center shrink-0">
@@ -360,7 +440,9 @@ const tabs = computed(() => [
           <div v-else class="px-6 py-12 text-center">
             <span class="material-symbols-outlined text-3xl text-outline-variant">link_off</span>
             <p class="text-sm text-outline mt-2">{{ t('detail.campaign_empty') }}</p>
-            <p v-if="canEdit" class="text-xs text-outline-variant mt-1">{{ locale === 'zh' ? '在上方录入合作后发布的推文链接' : 'Add campaign post URLs above' }}</p>
+            <p v-if="canEdit" class="text-xs text-outline-variant mt-1">
+              {{ locale === 'zh' ? '在上方录入合作后发布的推文链接' : 'Add campaign post URLs above' }}
+            </p>
           </div>
         </div>
       </div>
@@ -371,7 +453,10 @@ const tabs = computed(() => [
         <div class="bg-surface-card rounded-xl p-5 shadow-[0_20px_40px_rgba(77,65,223,0.04)]">
           <h3 class="font-headline font-bold text-on-surface mb-4">{{ t('detail.followup_update') }}</h3>
           <div class="flex flex-col md:flex-row items-stretch md:items-center gap-3">
-            <select v-model="followUpStatus" class="px-3 py-2.5 rounded-lg bg-surface-low text-sm text-on-surface border-none focus:outline-none focus:ring-2 focus:ring-primary/20 min-h-[44px]">
+            <select
+              v-model="followUpStatus"
+              class="px-3 py-2.5 rounded-lg bg-surface-low text-sm text-on-surface border-none focus:outline-none focus:ring-2 focus:ring-primary/20 min-h-[44px]"
+            >
               <option v-for="opt in statusOptions" :key="opt.value" :value="opt.value">{{ opt.label }}</option>
             </select>
             <input
@@ -381,7 +466,10 @@ const tabs = computed(() => [
               class="flex-1 px-3 py-2.5 rounded-lg bg-surface-low text-sm text-on-surface placeholder:text-outline border-none focus:outline-none focus:ring-2 focus:ring-primary/20 min-h-[44px]"
               @keyup.enter="addFollowUp"
             />
-            <button @click="addFollowUp" class="px-4 py-2.5 rounded-lg bg-primary text-white text-sm font-medium hover:bg-primary-container transition cursor-pointer min-h-[44px]">
+            <button
+              @click="addFollowUp"
+              class="px-4 py-2.5 rounded-lg bg-primary text-white text-sm font-medium hover:bg-primary-container transition cursor-pointer min-h-[44px]"
+            >
               提交
             </button>
           </div>
@@ -425,10 +513,22 @@ const tabs = computed(() => [
         <div class="bg-surface-card rounded-xl p-5 shadow-[0_20px_40px_rgba(77,65,223,0.04)]">
           <h3 class="font-headline text-sm font-bold text-on-surface mb-3">{{ t('detail.basic_info') }}</h3>
           <div class="space-y-2 text-sm">
-            <div class="flex justify-between"><span class="text-outline">{{ locale === 'zh' ? 'BD 联系人' : 'BD Contact' }}</span><span class="text-on-surface">{{ kol.contact_person || '-' }}</span></div>
-            <div class="flex justify-between"><span class="text-outline">{{ locale === 'zh' ? '区域' : 'Region' }}</span><span class="text-on-surface">{{ kol.region_id || '-' }}</span></div>
-            <div class="flex justify-between"><span class="text-outline">{{ locale === 'zh' ? '来源' : 'Source' }}</span><span class="text-on-surface">{{ kol.source }}</span></div>
-            <div class="flex justify-between"><span class="text-outline">{{ locale === 'zh' ? '录入时间' : 'Created' }}</span><span class="text-on-surface">{{ fmtDate(kol.created_at) }}</span></div>
+            <div class="flex justify-between">
+              <span class="text-outline">{{ locale === 'zh' ? 'BD 联系人' : 'BD Contact' }}</span
+              ><span class="text-on-surface">{{ kol.contact_person || '-' }}</span>
+            </div>
+            <div class="flex justify-between">
+              <span class="text-outline">{{ locale === 'zh' ? '区域' : 'Region' }}</span
+              ><span class="text-on-surface">{{ kol.region_id || '-' }}</span>
+            </div>
+            <div class="flex justify-between">
+              <span class="text-outline">{{ locale === 'zh' ? '来源' : 'Source' }}</span
+              ><span class="text-on-surface">{{ kol.source }}</span>
+            </div>
+            <div class="flex justify-between">
+              <span class="text-outline">{{ locale === 'zh' ? '录入时间' : 'Created' }}</span
+              ><span class="text-on-surface">{{ fmtDate(kol.created_at) }}</span>
+            </div>
           </div>
         </div>
       </div>

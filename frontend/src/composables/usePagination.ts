@@ -7,11 +7,7 @@ export interface PaginationOptions {
 }
 
 export function usePagination(options: PaginationOptions = {}) {
-  const {
-    defaultPage = 1,
-    defaultPageSize = 20,
-    pageSizes = [10, 20, 50, 100],
-  } = options
+  const { defaultPage = 1, defaultPageSize = 20, pageSizes = [10, 20, 50, 100] } = options
 
   const page = ref(defaultPage)
   const pageSize = ref(defaultPageSize)

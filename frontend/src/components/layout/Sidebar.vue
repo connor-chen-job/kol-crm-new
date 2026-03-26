@@ -55,7 +55,7 @@ function navigate(path: string) {
           'w-full flex items-center gap-3 px-4 py-3 text-sm transition-all duration-150 cursor-pointer',
           activeMenu === item.path
             ? 'border-l-4 border-primary bg-indigo-50 text-primary font-semibold rounded-r-full'
-            : 'border-l-4 border-transparent text-on-surface-variant hover:bg-slate-100 rounded-r-full'
+            : 'border-l-4 border-transparent text-on-surface-variant hover:bg-slate-100 rounded-r-full',
         ]"
       >
         <span class="material-symbols-outlined text-xl">{{ item.icon }}</span>

@@ -42,18 +42,19 @@ const allPermissions = [
 
 // Default permissions per role
 const roleDefaults: Record<string, string[]> = {
-  [UserRole.ADMIN]: allPermissions.map(p => p.key),
+  [UserRole.ADMIN]: allPermissions.map((p) => p.key),
   [UserRole.REGIONAL_MANAGER]: [
-    'view_region_kols', 'create_kol', 'edit_kol', 'delete_kol', 'export_kol',
-    'manage_campaigns', 'followup_all', 'followup_own',
+    'view_region_kols',
+    'create_kol',
+    'edit_kol',
+    'delete_kol',
+    'export_kol',
+    'manage_campaigns',
+    'followup_all',
+    'followup_own',
   ],
-  [UserRole.BD_FULLTIME]: [
-    'view_region_kols', 'create_kol', 'edit_kol',
-    'manage_campaigns', 'followup_own',
-  ],
-  [UserRole.BD_PARTTIME]: [
-    'view_region_kols', 'followup_own',
-  ],
+  [UserRole.BD_FULLTIME]: ['view_region_kols', 'create_kol', 'edit_kol', 'manage_campaigns', 'followup_own'],
+  [UserRole.BD_PARTTIME]: ['view_region_kols', 'followup_own'],
 }
 
 const roleOptions = [
@@ -71,9 +72,12 @@ const roleColors: Record<string, string> = {
 }
 
 // When role changes, reset permissions to defaults
-watch(() => form.role, (newRole) => {
-  form.permissions = [...(roleDefaults[newRole] || [])]
-})
+watch(
+  () => form.role,
+  (newRole) => {
+    form.permissions = [...(roleDefaults[newRole] || [])]
+  },
+)
 
 function openCreateDialog() {
   isEditing.value = false
@@ -200,11 +204,21 @@ onMounted(() => fetchUsers())
       <table class="w-full">
         <thead>
           <tr class="text-left">
-            <th class="px-6 py-4 text-[10px] font-semibold uppercase tracking-wider text-outline">{{ locale === 'zh' ? '用户' : 'User' }}</th>
-            <th class="px-4 py-4 text-[10px] font-semibold uppercase tracking-wider text-outline">{{ locale === 'zh' ? '角色' : 'Role' }}</th>
-            <th class="px-4 py-4 text-[10px] font-semibold uppercase tracking-wider text-outline">{{ locale === 'zh' ? '权限' : 'Permissions' }}</th>
-            <th class="px-4 py-4 text-[10px] font-semibold uppercase tracking-wider text-outline">{{ locale === 'zh' ? '状态' : 'Status' }}</th>
-            <th class="px-4 py-4 text-[10px] font-semibold uppercase tracking-wider text-outline">{{ locale === 'zh' ? '操作' : 'Actions' }}</th>
+            <th class="px-6 py-4 text-[10px] font-semibold uppercase tracking-wider text-outline">
+              {{ locale === 'zh' ? '用户' : 'User' }}
+            </th>
+            <th class="px-4 py-4 text-[10px] font-semibold uppercase tracking-wider text-outline">
+              {{ locale === 'zh' ? '角色' : 'Role' }}
+            </th>
+            <th class="px-4 py-4 text-[10px] font-semibold uppercase tracking-wider text-outline">
+              {{ locale === 'zh' ? '权限' : 'Permissions' }}
+            </th>
+            <th class="px-4 py-4 text-[10px] font-semibold uppercase tracking-wider text-outline">
+              {{ locale === 'zh' ? '状态' : 'Status' }}
+            </th>
+            <th class="px-4 py-4 text-[10px] font-semibold uppercase tracking-wider text-outline">
+              {{ locale === 'zh' ? '操作' : 'Actions' }}
+            </th>
           </tr>
         </thead>
         <tbody>
@@ -221,8 +235,13 @@ onMounted(() => fetchUsers())
               </div>
             </td>
             <td class="px-4 py-4">
-              <span :class="['px-2.5 py-1 rounded-full text-xs font-medium', roleColors[user.role] || 'bg-slate-100 text-slate-600']">
-                {{ roleOptions.find(r => r.value === user.role)?.label || user.role }}
+              <span
+                :class="[
+                  'px-2.5 py-1 rounded-full text-xs font-medium',
+                  roleColors[user.role] || 'bg-slate-100 text-slate-600',
+                ]"
+              >
+                {{ roleOptions.find((r) => r.value === user.role)?.label || user.role }}
               </span>
             </td>
             <td class="px-4 py-4">
@@ -240,15 +259,30 @@ onMounted(() => fetchUsers())
             </td>
             <td class="px-4 py-4">
               <div class="flex items-center gap-1 opacity-0 group-hover:opacity-100 transition">
-                <button @click="openEditDialog(user)" class="p-1.5 rounded-lg hover:bg-surface-low transition cursor-pointer" title="Edit">
+                <button
+                  @click="openEditDialog(user)"
+                  class="p-1.5 rounded-lg hover:bg-surface-low transition cursor-pointer"
+                  title="Edit"
+                >
                   <span class="material-symbols-outlined text-lg text-on-surface-variant">edit</span>
                 </button>
-                <button @click="toggleActive(user)" class="p-1.5 rounded-lg hover:bg-surface-low transition cursor-pointer" :title="user.is_active ? 'Disable' : 'Enable'">
-                  <span class="material-symbols-outlined text-lg" :class="user.is_active ? 'text-amber-500' : 'text-emerald-500'">
+                <button
+                  @click="toggleActive(user)"
+                  class="p-1.5 rounded-lg hover:bg-surface-low transition cursor-pointer"
+                  :title="user.is_active ? 'Disable' : 'Enable'"
+                >
+                  <span
+                    class="material-symbols-outlined text-lg"
+                    :class="user.is_active ? 'text-amber-500' : 'text-emerald-500'"
+                  >
                     {{ user.is_active ? 'block' : 'check_circle' }}
                   </span>
                 </button>
-                <button @click="handleDelete(user)" class="p-1.5 rounded-lg hover:bg-red-50 transition cursor-pointer" title="Delete">
+                <button
+                  @click="handleDelete(user)"
+                  class="p-1.5 rounded-lg hover:bg-red-50 transition cursor-pointer"
+                  title="Delete"
+                >
                   <span class="material-symbols-outlined text-lg text-error">delete</span>
                 </button>
               </div>
@@ -265,13 +299,22 @@ onMounted(() => fetchUsers())
         <div class="grid grid-cols-2 gap-4">
           <div>
             <label class="text-xs text-outline uppercase tracking-wider font-medium mb-1.5 block">Email</label>
-            <input v-model="form.email" :disabled="isEditing" type="email" placeholder="user@company.com"
-              class="w-full px-3 py-2.5 rounded-lg bg-surface-low text-sm text-on-surface border-none focus:outline-none focus:ring-2 focus:ring-primary/20 disabled:opacity-50" />
+            <input
+              v-model="form.email"
+              :disabled="isEditing"
+              type="email"
+              placeholder="user@company.com"
+              class="w-full px-3 py-2.5 rounded-lg bg-surface-low text-sm text-on-surface border-none focus:outline-none focus:ring-2 focus:ring-primary/20 disabled:opacity-50"
+            />
           </div>
           <div>
             <label class="text-xs text-outline uppercase tracking-wider font-medium mb-1.5 block">Name</label>
-            <input v-model="form.full_name" type="text" placeholder="Full name"
-              class="w-full px-3 py-2.5 rounded-lg bg-surface-low text-sm text-on-surface border-none focus:outline-none focus:ring-2 focus:ring-primary/20" />
+            <input
+              v-model="form.full_name"
+              type="text"
+              placeholder="Full name"
+              class="w-full px-3 py-2.5 rounded-lg bg-surface-low text-sm text-on-surface border-none focus:outline-none focus:ring-2 focus:ring-primary/20"
+            />
           </div>
         </div>
 
@@ -279,8 +322,12 @@ onMounted(() => fetchUsers())
           <label class="text-xs text-outline uppercase tracking-wider font-medium mb-1.5 block">
             Password {{ isEditing ? '(leave blank to keep)' : '' }}
           </label>
-          <input v-model="form.password" type="password" :placeholder="isEditing ? '••••••••' : 'Min 6 characters'"
-            class="w-full px-3 py-2.5 rounded-lg bg-surface-low text-sm text-on-surface border-none focus:outline-none focus:ring-2 focus:ring-primary/20" />
+          <input
+            v-model="form.password"
+            type="password"
+            :placeholder="isEditing ? '••••••••' : 'Min 6 characters'"
+            class="w-full px-3 py-2.5 rounded-lg bg-surface-low text-sm text-on-surface border-none focus:outline-none focus:ring-2 focus:ring-primary/20"
+          />
         </div>
 
         <!-- Role selector -->
@@ -288,13 +335,14 @@ onMounted(() => fetchUsers())
           <label class="text-xs text-outline uppercase tracking-wider font-medium mb-2 block">Role</label>
           <div class="grid grid-cols-4 gap-2">
             <button
-              v-for="r in roleOptions" :key="r.value"
+              v-for="r in roleOptions"
+              :key="r.value"
               @click="form.role = r.value"
               :class="[
                 'px-3 py-2.5 rounded-lg text-sm font-medium transition cursor-pointer text-center',
                 form.role === r.value
                   ? 'bg-primary text-white shadow-md shadow-primary/20'
-                  : 'bg-surface-low text-on-surface-variant hover:bg-surface-high'
+                  : 'bg-surface-low text-on-surface-variant hover:bg-surface-high',
               ]"
             >
               {{ r.label }}
@@ -310,13 +358,14 @@ onMounted(() => fetchUsers())
           </div>
           <div class="grid grid-cols-2 gap-1.5">
             <button
-              v-for="perm in allPermissions" :key="perm.key"
+              v-for="perm in allPermissions"
+              :key="perm.key"
               @click="togglePermission(perm.key)"
               :class="[
                 'flex items-center gap-2 px-3 py-2 rounded-lg text-xs font-medium transition cursor-pointer text-left',
                 form.permissions.includes(perm.key)
                   ? 'bg-primary-fixed/60 text-primary'
-                  : 'bg-surface-low text-on-surface-variant hover:bg-surface-high'
+                  : 'bg-surface-low text-on-surface-variant hover:bg-surface-high',
               ]"
             >
               <span class="material-symbols-outlined text-sm">
@@ -334,7 +383,7 @@ onMounted(() => fetchUsers())
             @click="form.is_active = !form.is_active"
             :class="[
               'px-4 py-1.5 rounded-full text-xs font-medium transition cursor-pointer',
-              form.is_active ? 'bg-emerald-100 text-emerald-700' : 'bg-red-100 text-red-700'
+              form.is_active ? 'bg-emerald-100 text-emerald-700' : 'bg-red-100 text-red-700',
             ]"
           >
             {{ form.is_active ? 'Active' : 'Disabled' }}
@@ -344,11 +393,17 @@ onMounted(() => fetchUsers())
 
       <template #footer>
         <div class="flex justify-end gap-3">
-          <button @click="dialogVisible = false" class="px-5 py-2 rounded-lg bg-surface-low text-sm text-on-surface-variant font-medium hover:bg-surface-high transition cursor-pointer">
+          <button
+            @click="dialogVisible = false"
+            class="px-5 py-2 rounded-lg bg-surface-low text-sm text-on-surface-variant font-medium hover:bg-surface-high transition cursor-pointer"
+          >
             Cancel
           </button>
-          <button @click="handleSubmit" :disabled="submitting"
-            class="px-5 py-2 rounded-lg bg-primary text-white text-sm font-semibold hover:bg-primary-container transition cursor-pointer disabled:opacity-50">
+          <button
+            @click="handleSubmit"
+            :disabled="submitting"
+            class="px-5 py-2 rounded-lg bg-primary text-white text-sm font-semibold hover:bg-primary-container transition cursor-pointer disabled:opacity-50"
+          >
             {{ submitting ? 'Saving...' : 'Save' }}
           </button>
         </div>

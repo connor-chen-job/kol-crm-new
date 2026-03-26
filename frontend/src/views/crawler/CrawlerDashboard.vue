@@ -31,12 +31,42 @@ const crawlForm = ref({
 })
 
 const platformOptions = [
-  { label: 'Twitter / X', value: 'twitter', icon: 'tag', desc: 'XHunt, Kaito, Feedspot', color: 'bg-blue-100 text-blue-600' },
-  { label: 'YouTube', value: 'youtube', icon: 'play_circle', desc: 'YouTube Data API v3', color: 'bg-red-100 text-red-600' },
+  {
+    label: 'Twitter / X',
+    value: 'twitter',
+    icon: 'tag',
+    desc: 'XHunt, Kaito, Feedspot',
+    color: 'bg-blue-100 text-blue-600',
+  },
+  {
+    label: 'YouTube',
+    value: 'youtube',
+    icon: 'play_circle',
+    desc: 'YouTube Data API v3',
+    color: 'bg-red-100 text-red-600',
+  },
   { label: 'Telegram', value: 'telegram', icon: 'send', desc: 'Telethon / MTProto', color: 'bg-sky-100 text-sky-600' },
-  { label: 'Discord', value: 'discord', icon: 'forum', desc: 'Discord Bot API', color: 'bg-indigo-100 text-indigo-600' },
-  { label: 'Instagram', value: 'instagram', icon: 'photo_camera', desc: 'Graph API', color: 'bg-pink-100 text-pink-600' },
-  { label: 'TikTok', value: 'tiktok', icon: 'music_note', desc: 'TikTok Research API', color: 'bg-gray-100 text-gray-600' },
+  {
+    label: 'Discord',
+    value: 'discord',
+    icon: 'forum',
+    desc: 'Discord Bot API',
+    color: 'bg-indigo-100 text-indigo-600',
+  },
+  {
+    label: 'Instagram',
+    value: 'instagram',
+    icon: 'photo_camera',
+    desc: 'Graph API',
+    color: 'bg-pink-100 text-pink-600',
+  },
+  {
+    label: 'TikTok',
+    value: 'tiktok',
+    icon: 'music_note',
+    desc: 'TikTok Research API',
+    color: 'bg-gray-100 text-gray-600',
+  },
 ]
 
 const sourceOptions = [
@@ -56,7 +86,7 @@ const statusConfig: Record<string, { label: string; labelEn: string; bg: string 
 
 const filteredJobs = computed(() => {
   if (activeFilter.value === 'all') return jobs.value
-  return jobs.value.filter(j => j.platform === activeFilter.value)
+  return jobs.value.filter((j) => j.platform === activeFilter.value)
 })
 
 const platformStats = computed(() => {
@@ -64,7 +94,10 @@ const platformStats = computed(() => {
   for (const j of jobs.value) {
     if (!stats[j.platform]) stats[j.platform] = { total: 0, completed: 0, running: 0, kols: 0 }
     stats[j.platform].total++
-    if (j.status === 'completed') { stats[j.platform].completed++; stats[j.platform].kols += j.results_count }
+    if (j.status === 'completed') {
+      stats[j.platform].completed++
+      stats[j.platform].kols += j.results_count
+    }
     if (j.status === 'running') stats[j.platform].running++
   }
   return stats
@@ -110,7 +143,10 @@ async function triggerCrawl() {
 function fmtTime(ts: string | null): string {
   if (!ts) return '-'
   return new Date(ts).toLocaleString(locale.value === 'zh' ? 'zh-CN' : 'en-US', {
-    month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit'
+    month: 'short',
+    day: 'numeric',
+    hour: '2-digit',
+    minute: '2-digit',
   })
 }
 
@@ -150,20 +186,29 @@ onMounted(() => fetchJobs())
     <!-- Platform cards -->
     <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-3 mb-6">
       <div
-        v-for="p in platformOptions" :key="p.value"
+        v-for="p in platformOptions"
+        :key="p.value"
         @click="activeFilter = activeFilter === p.value ? 'all' : p.value"
         :class="[
           'rounded-xl p-4 transition cursor-pointer',
           activeFilter === p.value
             ? 'bg-primary text-white shadow-lg shadow-primary/20'
-            : 'bg-surface-card shadow-[0_20px_40px_rgba(77,65,223,0.04)] hover:shadow-[0_20px_40px_rgba(77,65,223,0.08)]'
+            : 'bg-surface-card shadow-[0_20px_40px_rgba(77,65,223,0.04)] hover:shadow-[0_20px_40px_rgba(77,65,223,0.08)]',
         ]"
       >
         <div class="flex items-center gap-2 mb-2">
-          <span :class="['material-symbols-outlined text-xl', activeFilter === p.value ? 'text-white' : p.color.split(' ')[1]]">{{ p.icon }}</span>
+          <span
+            :class="[
+              'material-symbols-outlined text-xl',
+              activeFilter === p.value ? 'text-white' : p.color.split(' ')[1],
+            ]"
+            >{{ p.icon }}</span
+          >
           <span class="text-sm font-semibold">{{ p.label }}</span>
         </div>
-        <div :class="['text-[10px] uppercase tracking-wider', activeFilter === p.value ? 'text-white/70' : 'text-outline']">
+        <div
+          :class="['text-[10px] uppercase tracking-wider', activeFilter === p.value ? 'text-white/70' : 'text-outline']"
+        >
           {{ platformStats[p.value]?.kols || 0 }} KOLs · {{ platformStats[p.value]?.total || 0 }} jobs
         </div>
       </div>
@@ -204,7 +249,9 @@ onMounted(() => fetchJobs())
           </label>
           <input
             v-model.number="crawlForm.max_results"
-            type="number" min="10" max="500"
+            type="number"
+            min="10"
+            max="500"
             class="w-full px-3 py-2.5 rounded-lg bg-surface-low text-sm text-on-surface border-none focus:outline-none focus:ring-2 focus:ring-primary/20"
           />
         </div>
@@ -246,32 +293,60 @@ onMounted(() => fetchJobs())
         <table class="w-full">
           <thead>
             <tr class="text-left">
-              <th class="px-6 py-3 text-[10px] font-semibold uppercase tracking-wider text-outline">{{ locale === 'zh' ? '平台' : 'Platform' }}</th>
-              <th class="px-4 py-3 text-[10px] font-semibold uppercase tracking-wider text-outline">{{ locale === 'zh' ? '状态' : 'Status' }}</th>
-              <th class="px-4 py-3 text-[10px] font-semibold uppercase tracking-wider text-outline">{{ locale === 'zh' ? '参数' : 'Params' }}</th>
-              <th class="px-4 py-3 text-[10px] font-semibold uppercase tracking-wider text-outline">{{ locale === 'zh' ? '结果' : 'Results' }}</th>
-              <th class="px-4 py-3 text-[10px] font-semibold uppercase tracking-wider text-outline">{{ locale === 'zh' ? '耗时' : 'Duration' }}</th>
-              <th class="px-4 py-3 text-[10px] font-semibold uppercase tracking-wider text-outline">{{ locale === 'zh' ? '时间' : 'Time' }}</th>
+              <th class="px-6 py-3 text-[10px] font-semibold uppercase tracking-wider text-outline">
+                {{ locale === 'zh' ? '平台' : 'Platform' }}
+              </th>
+              <th class="px-4 py-3 text-[10px] font-semibold uppercase tracking-wider text-outline">
+                {{ locale === 'zh' ? '状态' : 'Status' }}
+              </th>
+              <th class="px-4 py-3 text-[10px] font-semibold uppercase tracking-wider text-outline">
+                {{ locale === 'zh' ? '参数' : 'Params' }}
+              </th>
+              <th class="px-4 py-3 text-[10px] font-semibold uppercase tracking-wider text-outline">
+                {{ locale === 'zh' ? '结果' : 'Results' }}
+              </th>
+              <th class="px-4 py-3 text-[10px] font-semibold uppercase tracking-wider text-outline">
+                {{ locale === 'zh' ? '耗时' : 'Duration' }}
+              </th>
+              <th class="px-4 py-3 text-[10px] font-semibold uppercase tracking-wider text-outline">
+                {{ locale === 'zh' ? '时间' : 'Time' }}
+              </th>
             </tr>
           </thead>
           <tbody>
             <tr
-              v-for="job in filteredJobs" :key="job.id"
+              v-for="job in filteredJobs"
+              :key="job.id"
               :class="['hover:bg-surface-low transition', { 'opacity-50': job.status === 'cancelled' }]"
             >
               <td class="px-6 py-3.5">
                 <div class="flex items-center gap-2">
-                  <span :class="['material-symbols-outlined text-lg', platformOptions.find(p => p.value === job.platform)?.color.split(' ')[1] || 'text-outline']">
-                    {{ platformOptions.find(p => p.value === job.platform)?.icon || 'public' }}
+                  <span
+                    :class="[
+                      'material-symbols-outlined text-lg',
+                      platformOptions.find((p) => p.value === job.platform)?.color.split(' ')[1] || 'text-outline',
+                    ]"
+                  >
+                    {{ platformOptions.find((p) => p.value === job.platform)?.icon || 'public' }}
                   </span>
                   <span class="text-sm font-medium text-on-surface capitalize">{{ job.platform }}</span>
                 </div>
               </td>
               <td class="px-4 py-3.5">
-                <span :class="['text-xs font-medium px-2.5 py-1 rounded-full', statusConfig[job.status]?.bg || 'bg-slate-100 text-slate-600']">
-                  {{ locale === 'zh' ? statusConfig[job.status]?.label : statusConfig[job.status]?.labelEn || job.status }}
+                <span
+                  :class="[
+                    'text-xs font-medium px-2.5 py-1 rounded-full',
+                    statusConfig[job.status]?.bg || 'bg-slate-100 text-slate-600',
+                  ]"
+                >
+                  {{
+                    locale === 'zh' ? statusConfig[job.status]?.label : statusConfig[job.status]?.labelEn || job.status
+                  }}
                 </span>
-                <span v-if="job.status === 'running'" class="inline-block w-1.5 h-1.5 rounded-full bg-blue-500 animate-pulse ml-1"></span>
+                <span
+                  v-if="job.status === 'running'"
+                  class="inline-block w-1.5 h-1.5 rounded-full bg-blue-500 animate-pulse ml-1"
+                ></span>
               </td>
               <td class="px-4 py-3.5">
                 <div class="text-xs text-on-surface-variant max-w-[250px]">
@@ -283,9 +358,13 @@ onMounted(() => fetchJobs())
                 </div>
               </td>
               <td class="px-4 py-3.5">
-                <span v-if="job.results_count > 0" class="text-sm font-bold text-on-surface">{{ job.results_count }}</span>
+                <span v-if="job.results_count > 0" class="text-sm font-bold text-on-surface">{{
+                  job.results_count
+                }}</span>
                 <span v-else class="text-sm text-outline">-</span>
-                <span v-if="job.error_message" class="block text-[10px] text-error mt-0.5 truncate max-w-[150px]">{{ job.error_message }}</span>
+                <span v-if="job.error_message" class="block text-[10px] text-error mt-0.5 truncate max-w-[150px]">{{
+                  job.error_message
+                }}</span>
               </td>
               <td class="px-4 py-3.5 text-xs text-on-surface-variant">
                 {{ duration(job.started_at, job.completed_at) }}

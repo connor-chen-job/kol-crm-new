@@ -39,12 +39,7 @@ export const useCollaborationStore = defineStore('collaboration', () => {
   async function fetchCollaborations() {
     loading.value = true
     try {
-      const { data } = await apiGetCollaborations(
-        page.value,
-        pageSize.value,
-        statusFilter.value,
-        campaignFilter.value,
-      )
+      const { data } = await apiGetCollaborations(page.value, pageSize.value, statusFilter.value, campaignFilter.value)
       collaborations.value = data.items
       total.value = data.total
     } finally {

@@ -75,11 +75,7 @@ function formatCurrency(val: number | null): string {
     </div>
 
     <div class="board-container">
-      <div
-        v-for="status in statuses"
-        :key="status"
-        class="board-column"
-      >
+      <div v-for="status in statuses" :key="status" class="board-column">
         <div class="column-header" :style="{ borderTopColor: columnColors[status] }">
           <span class="column-title">{{ columnLabels[status] }}</span>
           <el-badge :value="store.boardColumns[status]?.length || 0" type="info" />
@@ -109,11 +105,7 @@ function formatCurrency(val: number | null): string {
               </el-button>
             </div>
           </el-card>
-          <el-empty
-            v-if="!store.boardColumns[status]?.length"
-            :image-size="40"
-            description="暂无合作"
-          />
+          <el-empty v-if="!store.boardColumns[status]?.length" :image-size="40" description="暂无合作" />
         </div>
       </div>
     </div>
