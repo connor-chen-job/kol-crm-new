@@ -114,20 +114,93 @@ FastAPI auto-generates docs at:
 # 1. Create feature branch
 git checkout -b feat/short-description   # or fix/, refactor/, chore/
 
-# 2. Make changes, commit
+# 2. Write code
+
+# 3. Write tests for new/changed code (MANDATORY, see "Testing Requirements" below)
+
+# 4. Run lint + tests locally, fix until green
+cd backend && ruff check . && ruff format --check . && pytest -v
+cd frontend && npm run lint && npm run format:check && npm run test && npm run type-check
+
+# 5. Commit
 git add <files>
 git commit -m "feat: description"
 
-# 3. Push branch and create PR
+# 6. Push branch and create PR
 git push -u origin feat/short-description
 gh pr create --title "feat: description" --body "## Summary\n- what changed\n\n## Test plan\n- how to verify"
 
-# 4. Wait for CI to pass (lint + tests + security + AI review)
+# 7. Wait for CI to pass (lint + tests + security + AI review)
 gh pr checks <pr-number> --watch
 
-# 5. Merge after CI passes
+# 8. Merge after CI passes
 gh pr merge --squash
 ```
+
+### Testing Requirements (MANDATORY for all agents)
+
+**Every code change that adds or modifies business logic MUST include corresponding tests. Code without tests will not pass CI coverage gates.**
+
+#### When you MUST write tests:
+- New API endpoint → add test in `backend/tests/test_<module>.py`
+- Modified API behavior → update existing test or add regression test
+- New service function → add test covering success + error paths
+- New Vue component logic → add test in `frontend/src/<path>/__tests__/<name>.test.ts`
+- New store action/getter → add test in `frontend/src/stores/__tests__/<name>.test.ts`
+- Bug fix → add test that reproduces the bug, then verify the fix
+
+#### When you can skip tests:
+- Pure config changes (env vars, Docker settings)
+- Documentation-only changes
+- CSS/styling-only changes with no logic
+- Dependency version bumps
+
+#### Test patterns to follow:
+
+**Backend** (pytest + async):
+```python
+# backend/tests/test_<module>.py
+import pytest
+from httpx import AsyncClient
+from tests.conftest import auth_header
+
+class TestFeatureName:
+    async def test_success_case(self, client: AsyncClient, admin_user):
+        resp = await client.get("/api/v1/endpoint", headers=auth_header(admin_user))
+        assert resp.status_code == 200
+
+    async def test_unauthorized(self, client: AsyncClient):
+        resp = await client.get("/api/v1/endpoint")
+        assert resp.status_code == 401
+
+    async def test_forbidden_for_wrong_role(self, client: AsyncClient, bd_user):
+        resp = await client.get("/api/v1/admin-only", headers=auth_header(bd_user))
+        assert resp.status_code == 403
+```
+
+**Frontend** (vitest + vue-test-utils):
+```typescript
+// frontend/src/stores/__tests__/feature.test.ts
+import { describe, it, expect, beforeEach } from 'vitest'
+import { setActivePinia, createPinia } from 'pinia'
+import { useFeatureStore } from '../feature'
+
+describe('useFeatureStore', () => {
+  beforeEach(() => { setActivePinia(createPinia()) })
+
+  it('should initialize with default state', () => {
+    const store = useFeatureStore()
+    expect(store.items).toEqual([])
+  })
+})
+```
+
+#### Pre-commit checklist (run before every commit):
+1. ✅ New code has corresponding tests
+2. ✅ `pytest -v` passes (backend)
+3. ✅ `npm run test` passes (frontend)
+4. ✅ `ruff check .` clean (backend)
+5. ✅ `npm run lint` clean (frontend)
 
 ### Branch naming: `feat/`, `fix/`, `refactor/`, `chore/`, `test/`
 ### Commit convention: `<type>: <description>` (feat | fix | security | refactor | docs | chore | test)
