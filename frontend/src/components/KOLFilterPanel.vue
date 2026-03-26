@@ -257,10 +257,7 @@ function countActiveFilters(): number {
             <button
               v-for="opt in sourceOptions"
               :key="opt.value"
-              @click="
-                filters.source = opt.value
-                handleSearch()
-              "
+              @click="filters.source = opt.value; handleSearch()"
               :class="[
                 'px-3 py-1 rounded-full text-xs font-medium transition cursor-pointer',
                 filters.source === opt.value
@@ -282,10 +279,7 @@ function countActiveFilters(): number {
             <button
               v-for="opt in collabOptions"
               :key="opt.value"
-              @click="
-                filters.collab_status = opt.value
-                handleSearch()
-              "
+              @click="filters.collab_status = opt.value; handleSearch()"
               :class="[
                 'px-3 py-1 rounded-full text-xs font-medium transition cursor-pointer',
                 filters.collab_status === opt.value
