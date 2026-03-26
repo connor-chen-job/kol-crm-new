@@ -162,21 +162,21 @@ const tabs = computed(() => [
 </script>
 
 <template>
-  <div class="font-body" v-loading="loading">
+  <div v-loading="loading" class="font-body">
     <template v-if="kol">
       <!-- Top Bar -->
       <div class="flex items-center justify-between mb-6">
         <button
-          @click="router.push('/kols')"
           class="flex items-center gap-1 text-sm text-on-surface-variant hover:text-primary transition cursor-pointer min-h-[44px]"
+          @click="router.push('/kols')"
         >
           <span class="material-symbols-outlined text-lg">arrow_back</span>
           {{ t('detail.back') }}
         </button>
         <button
           v-if="canEdit"
-          @click="router.push(`/kols/${kolId}/edit`)"
           class="flex items-center gap-2 px-4 py-2 rounded-full bg-surface-low text-sm text-on-surface-variant font-medium hover:bg-surface-high transition cursor-pointer min-h-[44px]"
+          @click="router.push(`/kols/${kolId}/edit`)"
         >
           <span class="material-symbols-outlined text-lg">edit</span>
           编辑
@@ -253,13 +253,13 @@ const tabs = computed(() => [
         <button
           v-for="tab in tabs"
           :key="tab.key"
-          @click="activeTab = tab.key"
           :class="[
             'flex items-center gap-1.5 px-3 md:px-4 py-2.5 text-sm font-medium transition cursor-pointer whitespace-nowrap -mb-px min-h-[44px]',
             activeTab === tab.key
               ? 'text-primary border-b-2 border-primary'
               : 'text-on-surface-variant hover:text-on-surface',
           ]"
+          @click="activeTab = tab.key"
         >
           <span class="material-symbols-outlined text-lg">{{ tab.icon }}</span>
           {{ tab.label }}
@@ -380,9 +380,9 @@ const tabs = computed(() => [
               @keyup.enter="addCampaignPost"
             />
             <button
-              @click="addCampaignPost"
               :disabled="!newCampaignName.trim() || !newCampaignUrl.trim()"
               class="flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-lg bg-primary text-white text-sm font-medium hover:bg-primary-container transition cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed min-h-[44px]"
+              @click="addCampaignPost"
             >
               <span class="material-symbols-outlined text-lg">add_link</span>
               添加
@@ -428,9 +428,9 @@ const tabs = computed(() => [
               <!-- Delete (only for editors) -->
               <button
                 v-if="canEdit"
-                @click="removeCampaignPost(idx)"
                 class="p-1.5 rounded-lg hover:bg-red-50 transition cursor-pointer opacity-0 group-hover:opacity-100"
                 title="删除"
+                @click="removeCampaignPost(idx)"
               >
                 <span class="material-symbols-outlined text-lg text-error">close</span>
               </button>
@@ -467,8 +467,8 @@ const tabs = computed(() => [
               @keyup.enter="addFollowUp"
             />
             <button
-              @click="addFollowUp"
               class="px-4 py-2.5 rounded-lg bg-primary text-white text-sm font-medium hover:bg-primary-container transition cursor-pointer min-h-[44px]"
+              @click="addFollowUp"
             >
               提交
             </button>

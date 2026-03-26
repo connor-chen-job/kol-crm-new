@@ -64,9 +64,9 @@ function handleCommand(command: string) {
       <div class="flex items-center gap-2 md:gap-3">
         <!-- Language toggle -->
         <button
-          @click="toggleLocale()"
           class="px-2.5 py-1 rounded-full bg-surface-low text-xs font-semibold text-on-surface-variant hover:bg-surface-high transition cursor-pointer"
           :title="locale === 'zh' ? 'Switch to English' : '切换到中文'"
+          @click="toggleLocale()"
         >
           {{ locale === 'zh' ? 'EN' : '中' }}
         </button>

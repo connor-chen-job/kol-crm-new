@@ -173,7 +173,7 @@ onMounted(async () => {
 </script>
 
 <template>
-  <div class="font-body" v-loading="loading">
+  <div v-loading="loading" class="font-body">
     <!-- Hero Header -->
     <div class="mb-8">
       <h1 class="font-headline text-2xl md:text-3xl font-extrabold text-on-surface tracking-tight">
@@ -187,8 +187,8 @@ onMounted(async () => {
       <div
         v-for="card in statCards"
         :key="card.key"
-        @click="router.push(card.link)"
         class="bg-surface-card rounded-xl p-5 shadow-[0_20px_40px_rgba(77,65,223,0.04)] transition hover:shadow-[0_20px_40px_rgba(77,65,223,0.08)] cursor-pointer group"
+        @click="router.push(card.link)"
       >
         <div class="flex items-start justify-between mb-4">
           <div :class="['w-10 h-10 rounded-xl flex items-center justify-center', card.iconBg]">
@@ -393,8 +393,8 @@ onMounted(async () => {
       <div class="flex items-center justify-between px-6 py-5">
         <h2 class="font-headline text-lg font-bold text-on-surface">{{ t('dash.my_followups') }}</h2>
         <button
-          @click="router.push('/kols')"
           class="text-sm text-primary font-semibold hover:text-primary-container transition cursor-pointer"
+          @click="router.push('/kols')"
         >
           {{ t('dash.view_all_kols') }}
         </button>

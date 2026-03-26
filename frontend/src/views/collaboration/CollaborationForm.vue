@@ -103,7 +103,7 @@ async function handleAddLink() {
 </script>
 
 <template>
-  <div class="collaboration-form" v-loading="loading">
+  <div v-loading="loading" class="collaboration-form">
     <div class="page-actions">
       <el-button :icon="ArrowLeft" @click="router.push('/collaborations')">返回看板</el-button>
       <StatusBadge v-if="store.currentCollaboration" :status="store.currentCollaboration.status" />

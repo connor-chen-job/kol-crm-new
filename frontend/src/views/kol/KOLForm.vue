@@ -159,11 +159,11 @@ async function handleSubmit() {
 </script>
 
 <template>
-  <div class="font-body" v-loading="loading">
+  <div v-loading="loading" class="font-body">
     <div class="flex items-center justify-between mb-6">
       <button
-        @click="router.back()"
         class="flex items-center gap-1 text-sm text-on-surface-variant hover:text-primary transition cursor-pointer"
+        @click="router.back()"
       >
         <span class="material-symbols-outlined text-lg">arrow_back</span>
         {{ locale === 'zh' ? '返回' : 'Back' }}
@@ -210,13 +210,13 @@ async function handleSubmit() {
             <span
               v-for="tag in productTags"
               :key="'p-' + tag"
-              @click.prevent.stop="toggleTag(tag)"
               :class="[
                 'inline-block px-2.5 py-1 rounded-full text-xs font-medium cursor-pointer mr-1.5 mb-1 select-none',
                 form.tags.includes(tag)
                   ? 'bg-primary text-white'
                   : 'bg-primary-fixed/40 text-primary hover:bg-primary-fixed',
               ]"
+              @click.prevent.stop="toggleTag(tag)"
               >{{ tag }}</span
             >
           </div>
@@ -225,13 +225,13 @@ async function handleSubmit() {
             <span
               v-for="tag in cryptoTags"
               :key="'c-' + tag"
-              @click.prevent.stop="toggleTag(tag)"
               :class="[
                 'inline-block px-2.5 py-1 rounded-full text-xs font-medium cursor-pointer mr-1.5 mb-1 select-none',
                 form.tags.includes(tag)
                   ? 'bg-primary text-white'
                   : 'bg-surface-low text-on-surface-variant hover:bg-surface-high',
               ]"
+              @click.prevent.stop="toggleTag(tag)"
               >{{ tag }}</span
             >
           </div>
@@ -253,9 +253,9 @@ async function handleSubmit() {
             {{ locale === 'zh' ? '平台账号' : 'Social Platforms' }}
           </h3>
           <button
-            @click.prevent="addPlatformEntry"
             type="button"
             class="flex items-center gap-1 text-xs text-primary font-medium cursor-pointer min-h-[44px]"
+            @click.prevent="addPlatformEntry"
           >
             <span class="material-symbols-outlined text-sm">add</span> Add
           </button>
@@ -283,9 +283,9 @@ async function handleSubmit() {
             class="px-3 py-2.5 rounded-lg bg-surface-low text-sm flex-1 md:flex-[2] border-none focus:outline-none focus:ring-2 focus:ring-primary/20 min-h-[44px]"
           />
           <button
-            @click.prevent="removePlatformEntry(i)"
             type="button"
             class="p-2 cursor-pointer self-end md:self-auto min-h-[44px]"
+            @click.prevent="removePlatformEntry(i)"
           >
             <span class="material-symbols-outlined text-error text-lg">close</span>
           </button>
@@ -309,17 +309,17 @@ async function handleSubmit() {
       <!-- Submit -->
       <div class="flex items-center gap-3 pt-2">
         <button
-          @click.prevent="handleSubmit"
           :disabled="submitting || dupBlocked"
           type="button"
           class="flex-1 md:flex-none px-6 py-3 md:py-2.5 rounded-xl bg-gradient-to-r from-primary to-primary-container text-white text-sm font-semibold shadow-lg shadow-primary/20 transition cursor-pointer disabled:opacity-50 min-h-[44px]"
+          @click.prevent="handleSubmit"
         >
           {{ submitting ? 'Saving...' : isEdit ? 'Save Changes' : 'Create KOL' }}
         </button>
         <button
-          @click.prevent="router.back()"
           type="button"
           class="flex-1 md:flex-none px-6 py-3 md:py-2.5 rounded-xl bg-surface-low text-sm text-on-surface-variant font-medium hover:bg-surface-high transition cursor-pointer min-h-[44px]"
+          @click.prevent="router.back()"
         >
           Cancel
         </button>

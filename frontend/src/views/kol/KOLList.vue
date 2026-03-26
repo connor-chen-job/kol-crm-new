@@ -340,7 +340,7 @@ function goPage(p: number) {
 </script>
 
 <template>
-  <div class="font-body" v-loading="kolStore.loading">
+  <div v-loading="kolStore.loading" class="font-body">
     <!-- Page Header -->
     <div class="flex flex-col md:flex-row md:items-end justify-between gap-3 mb-6">
       <div>
@@ -352,24 +352,24 @@ function goPage(p: number) {
       <div class="flex items-center gap-2">
         <button
           v-if="canExport"
-          @click="handleExport"
           class="flex items-center gap-2 px-4 py-2.5 rounded-full bg-surface-low text-on-surface-variant text-sm font-medium hover:bg-surface-high transition cursor-pointer"
+          @click="handleExport"
         >
           <span class="material-symbols-outlined text-lg">download</span>
           <span class="hidden md:inline">{{ t('kols.export') }}</span>
         </button>
         <button
           v-if="canCreate"
-          @click="showImportDialog = true"
           class="flex items-center gap-2 px-4 py-2.5 rounded-full bg-surface-low text-on-surface-variant text-sm font-medium hover:bg-surface-high transition cursor-pointer"
+          @click="showImportDialog = true"
         >
           <span class="material-symbols-outlined text-lg">upload_file</span>
           <span class="hidden md:inline">{{ locale === 'zh' ? '批量导入' : 'Import' }}</span>
         </button>
         <button
           v-if="canCreate"
-          @click="router.push('/kols/new')"
           class="flex items-center gap-2 px-4 py-2.5 rounded-full bg-gradient-to-r from-primary to-primary-container text-white text-sm font-semibold shadow-lg shadow-primary/20 transition cursor-pointer"
+          @click="router.push('/kols/new')"
         >
           <span class="material-symbols-outlined text-lg">add</span>
           {{ t('kols.add') }}
@@ -385,8 +385,8 @@ function goPage(p: number) {
         }}<span class="font-bold text-primary">{{ t('status.' + statusFromUrl) || statusFromUrl }}</span>
       </span>
       <button
-        @click="clearStatusFilter"
         class="ml-auto flex items-center gap-1 text-xs text-primary hover:text-primary-container transition cursor-pointer"
+        @click="clearStatusFilter"
       >
         <span class="material-symbols-outlined text-sm">close</span>
         {{ t('kols.clear_filter') }}
@@ -406,8 +406,8 @@ function goPage(p: number) {
       <div
         v-for="kol in filteredKols"
         :key="'m-' + kol.id"
-        @click="handleView(kol.id)"
         class="bg-surface-card rounded-xl p-4 shadow-[0_20px_40px_rgba(77,65,223,0.04)] active:bg-surface-low transition cursor-pointer"
+        @click="handleView(kol.id)"
       >
         <div class="flex items-center gap-3">
           <div class="w-11 h-11 rounded-full bg-primary-fixed flex items-center justify-center shrink-0">
@@ -592,25 +592,25 @@ function goPage(p: number) {
               <td class="px-4 py-4" @click.stop>
                 <div class="flex items-center gap-1 opacity-0 group-hover:opacity-100 transition">
                   <button
-                    @click="handleView(kol.id)"
                     class="p-1.5 rounded-lg hover:bg-surface-low transition cursor-pointer"
                     :title="locale === 'zh' ? '查看' : 'View'"
+                    @click="handleView(kol.id)"
                   >
                     <span class="material-symbols-outlined text-lg text-on-surface-variant">visibility</span>
                   </button>
                   <button
                     v-if="canEdit"
-                    @click="handleEdit(kol.id)"
                     class="p-1.5 rounded-lg hover:bg-surface-low transition cursor-pointer"
                     :title="locale === 'zh' ? '编辑' : 'Edit'"
+                    @click="handleEdit(kol.id)"
                   >
                     <span class="material-symbols-outlined text-lg text-on-surface-variant">edit</span>
                   </button>
                   <button
                     v-if="canDelete"
-                    @click="handleDelete(kol.id)"
                     class="p-1.5 rounded-lg hover:bg-red-50 transition cursor-pointer"
                     :title="locale === 'zh' ? '删除' : 'Delete'"
+                    @click="handleDelete(kol.id)"
                   >
                     <span class="material-symbols-outlined text-lg text-error">delete</span>
                   </button>
@@ -635,29 +635,29 @@ function goPage(p: number) {
         <div class="text-xs text-outline">共 {{ kolStore.total }} 条</div>
         <div class="flex items-center gap-1">
           <button
-            @click="goPage(kolStore.page - 1)"
             :disabled="kolStore.page <= 1"
             class="w-8 h-8 rounded-lg flex items-center justify-center text-sm hover:bg-surface-low disabled:opacity-30 transition cursor-pointer disabled:cursor-default"
+            @click="goPage(kolStore.page - 1)"
           >
             <span class="material-symbols-outlined text-lg">chevron_left</span>
           </button>
           <button
             v-for="p in pageNumbers"
             :key="p"
-            @click="goPage(p)"
             :class="[
               'w-8 h-8 rounded-lg flex items-center justify-center text-sm font-medium transition cursor-pointer',
               p === kolStore.page
                 ? 'bg-primary text-white shadow-md shadow-primary/20'
                 : 'text-on-surface-variant hover:bg-surface-low',
             ]"
+            @click="goPage(p)"
           >
             {{ p }}
           </button>
           <button
-            @click="goPage(kolStore.page + 1)"
             :disabled="kolStore.page >= totalPages"
             class="w-8 h-8 rounded-lg flex items-center justify-center text-sm hover:bg-surface-low disabled:opacity-30 transition cursor-pointer disabled:cursor-default"
+            @click="goPage(kolStore.page + 1)"
           >
             <span class="material-symbols-outlined text-lg">chevron_right</span>
           </button>
@@ -708,8 +708,8 @@ function goPage(p: number) {
               </div>
             </div>
             <button
-              @click="downloadTemplate"
               class="flex items-center gap-1.5 px-4 py-2 rounded-lg bg-primary text-white text-sm font-medium cursor-pointer"
+              @click="downloadTemplate"
             >
               <span class="material-symbols-outlined text-lg">download</span>
               {{ locale === 'zh' ? '下载模板' : 'Download' }}
@@ -732,8 +732,8 @@ function goPage(p: number) {
           <input
             type="file"
             accept=".csv,.xlsx,.xls"
-            @change="onFileChange"
             class="block w-full text-sm text-on-surface-variant file:mr-4 file:py-2 file:px-4 file:rounded-lg file:border-0 file:text-sm file:font-medium file:bg-primary file:text-white hover:file:bg-primary-container file:cursor-pointer"
+            @change="onFileChange"
           />
         </div>
 
@@ -765,15 +765,15 @@ function goPage(p: number) {
       <template #footer>
         <div class="flex justify-end gap-3">
           <button
-            @click="showImportDialog = false"
             class="px-5 py-2 rounded-lg bg-surface-low text-sm text-on-surface-variant font-medium hover:bg-surface-high transition cursor-pointer"
+            @click="showImportDialog = false"
           >
             {{ locale === 'zh' ? '关闭' : 'Close' }}
           </button>
           <button
-            @click="handleImport"
             :disabled="!importFile || importing"
             class="px-5 py-2 rounded-lg bg-primary text-white text-sm font-semibold hover:bg-primary-container transition cursor-pointer disabled:opacity-50"
+            @click="handleImport"
           >
             {{
               importing

@@ -34,7 +34,7 @@ function formatCurrency(val: number): string {
 </script>
 
 <template>
-  <div class="campaign-detail" v-loading="loading">
+  <div v-loading="loading" class="campaign-detail">
     <div class="page-actions">
       <el-button :icon="ArrowLeft" @click="router.push('/campaigns')">返回列表</el-button>
       <el-button type="primary" :icon="DataLine" @click="router.push(`/campaigns/${campaignId}/report`)"

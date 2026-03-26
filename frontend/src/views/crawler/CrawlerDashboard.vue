@@ -163,7 +163,7 @@ onMounted(() => fetchJobs())
 </script>
 
 <template>
-  <div class="font-body" v-loading="loading">
+  <div v-loading="loading" class="font-body">
     <!-- Header -->
     <div class="flex items-end justify-between mb-6">
       <div>
@@ -175,8 +175,8 @@ onMounted(() => fetchJobs())
         </p>
       </div>
       <button
-        @click="fetchJobs"
         class="flex items-center gap-1.5 px-4 py-2 rounded-xl bg-surface-low text-sm text-on-surface-variant font-medium hover:bg-surface-high transition cursor-pointer"
+        @click="fetchJobs"
       >
         <span class="material-symbols-outlined text-lg">refresh</span>
         {{ locale === 'zh' ? '刷新' : 'Refresh' }}
@@ -188,13 +188,13 @@ onMounted(() => fetchJobs())
       <div
         v-for="p in platformOptions"
         :key="p.value"
-        @click="activeFilter = activeFilter === p.value ? 'all' : p.value"
         :class="[
           'rounded-xl p-4 transition cursor-pointer',
           activeFilter === p.value
             ? 'bg-primary text-white shadow-lg shadow-primary/20'
             : 'bg-surface-card shadow-[0_20px_40px_rgba(77,65,223,0.04)] hover:shadow-[0_20px_40px_rgba(77,65,223,0.08)]',
         ]"
+        @click="activeFilter = activeFilter === p.value ? 'all' : p.value"
       >
         <div class="flex items-center gap-2 mb-2">
           <span
@@ -267,9 +267,9 @@ onMounted(() => fetchJobs())
           />
         </div>
         <button
-          @click="triggerCrawl"
           :disabled="submitting || !crawlForm.platform"
           class="flex items-center gap-1.5 px-5 py-2.5 rounded-lg bg-gradient-to-r from-primary to-primary-container text-white text-sm font-semibold shadow-lg shadow-primary/20 hover:shadow-xl transition cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
+          @click="triggerCrawl"
         >
           <span class="material-symbols-outlined text-lg">rocket_launch</span>
           {{ locale === 'zh' ? '启动' : 'Launch' }}

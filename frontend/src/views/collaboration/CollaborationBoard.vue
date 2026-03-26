@@ -68,7 +68,7 @@ function formatCurrency(val: number | null): string {
 </script>
 
 <template>
-  <div class="collaboration-board" v-loading="loading">
+  <div v-loading="loading" class="collaboration-board">
     <div class="board-header">
       <h3>合作看板</h3>
       <el-button type="primary" :icon="Plus" @click="router.push('/collaborations/new')">新建合作</el-button>

@@ -110,8 +110,8 @@ async function demoLogin(email: string) {
           <el-form-item>
             <button
               :disabled="loading"
-              @click.prevent="handleLogin"
               class="w-full py-3 rounded-xl bg-gradient-to-r from-primary to-primary-container text-white font-semibold text-sm shadow-lg shadow-primary/20 hover:shadow-xl hover:shadow-primary/30 transition disabled:opacity-50 cursor-pointer"
+              @click.prevent="handleLogin"
             >
               {{ loading ? '登录中...' : '登录' }}
             </button>

@@ -179,7 +179,7 @@ onMounted(() => fetchUsers())
 </script>
 
 <template>
-  <div class="font-body" v-loading="loading">
+  <div v-loading="loading" class="font-body">
     <!-- Header -->
     <div class="flex items-end justify-between mb-6">
       <div>
@@ -191,8 +191,8 @@ onMounted(() => fetchUsers())
         </p>
       </div>
       <button
-        @click="openCreateDialog"
         class="flex items-center gap-2 px-5 py-2.5 rounded-xl bg-gradient-to-r from-primary to-primary-container text-white text-sm font-semibold shadow-lg shadow-primary/20 transition cursor-pointer"
+        @click="openCreateDialog"
       >
         <span class="material-symbols-outlined text-lg">person_add</span>
         {{ locale === 'zh' ? '新建用户' : 'Add User' }}
@@ -260,16 +260,16 @@ onMounted(() => fetchUsers())
             <td class="px-4 py-4">
               <div class="flex items-center gap-1 opacity-0 group-hover:opacity-100 transition">
                 <button
-                  @click="openEditDialog(user)"
                   class="p-1.5 rounded-lg hover:bg-surface-low transition cursor-pointer"
                   title="Edit"
+                  @click="openEditDialog(user)"
                 >
                   <span class="material-symbols-outlined text-lg text-on-surface-variant">edit</span>
                 </button>
                 <button
-                  @click="toggleActive(user)"
                   class="p-1.5 rounded-lg hover:bg-surface-low transition cursor-pointer"
                   :title="user.is_active ? 'Disable' : 'Enable'"
+                  @click="toggleActive(user)"
                 >
                   <span
                     class="material-symbols-outlined text-lg"
@@ -279,9 +279,9 @@ onMounted(() => fetchUsers())
                   </span>
                 </button>
                 <button
-                  @click="handleDelete(user)"
                   class="p-1.5 rounded-lg hover:bg-red-50 transition cursor-pointer"
                   title="Delete"
+                  @click="handleDelete(user)"
                 >
                   <span class="material-symbols-outlined text-lg text-error">delete</span>
                 </button>
@@ -337,13 +337,13 @@ onMounted(() => fetchUsers())
             <button
               v-for="r in roleOptions"
               :key="r.value"
-              @click="form.role = r.value"
               :class="[
                 'px-3 py-2.5 rounded-lg text-sm font-medium transition cursor-pointer text-center',
                 form.role === r.value
                   ? 'bg-primary text-white shadow-md shadow-primary/20'
                   : 'bg-surface-low text-on-surface-variant hover:bg-surface-high',
               ]"
+              @click="form.role = r.value"
             >
               {{ r.label }}
             </button>
@@ -360,13 +360,13 @@ onMounted(() => fetchUsers())
             <button
               v-for="perm in allPermissions"
               :key="perm.key"
-              @click="togglePermission(perm.key)"
               :class="[
                 'flex items-center gap-2 px-3 py-2 rounded-lg text-xs font-medium transition cursor-pointer text-left',
                 form.permissions.includes(perm.key)
                   ? 'bg-primary-fixed/60 text-primary'
                   : 'bg-surface-low text-on-surface-variant hover:bg-surface-high',
               ]"
+              @click="togglePermission(perm.key)"
             >
               <span class="material-symbols-outlined text-sm">
                 {{ form.permissions.includes(perm.key) ? 'check_box' : 'check_box_outline_blank' }}
@@ -380,11 +380,11 @@ onMounted(() => fetchUsers())
         <div v-if="isEditing" class="flex items-center justify-between">
           <label class="text-xs text-outline uppercase tracking-wider font-medium">Status</label>
           <button
-            @click="form.is_active = !form.is_active"
             :class="[
               'px-4 py-1.5 rounded-full text-xs font-medium transition cursor-pointer',
               form.is_active ? 'bg-emerald-100 text-emerald-700' : 'bg-red-100 text-red-700',
             ]"
+            @click="form.is_active = !form.is_active"
           >
             {{ form.is_active ? 'Active' : 'Disabled' }}
           </button>
@@ -394,15 +394,15 @@ onMounted(() => fetchUsers())
       <template #footer>
         <div class="flex justify-end gap-3">
           <button
-            @click="dialogVisible = false"
             class="px-5 py-2 rounded-lg bg-surface-low text-sm text-on-surface-variant font-medium hover:bg-surface-high transition cursor-pointer"
+            @click="dialogVisible = false"
           >
             Cancel
           </button>
           <button
-            @click="handleSubmit"
             :disabled="submitting"
             class="px-5 py-2 rounded-lg bg-primary text-white text-sm font-semibold hover:bg-primary-container transition cursor-pointer disabled:opacity-50"
+            @click="handleSubmit"
           >
             {{ submitting ? 'Saving...' : 'Save' }}
           </button>

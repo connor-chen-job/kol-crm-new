@@ -52,11 +52,11 @@ function navigate(path: string) {
         <button
           v-for="item in mobileNavItems"
           :key="item.labelKey"
-          @click="navigate(item.path)"
           :class="[
             'flex flex-col items-center justify-center gap-0.5 min-w-[64px] min-h-[44px] px-3 py-1 transition cursor-pointer',
             activeMenu === item.path ? 'text-primary' : 'text-on-surface-variant',
           ]"
+          @click="navigate(item.path)"
         >
           <span class="material-symbols-outlined text-xl">{{ item.icon }}</span>
           <span class="text-[10px] font-medium">{{ t(item.labelKey) }}</span>
