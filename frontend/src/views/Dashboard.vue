@@ -13,47 +13,9 @@ const loading = ref(false)
 
 const role = computed(() => authStore.user?.role)
 const isAdmin = computed(() => role.value === UserRole.ADMIN)
-const isManager = computed(() => role.value === UserRole.ADMIN || role.value === UserRole.REGIONAL_MANAGER)
 const userName = computed(() => authStore.user?.full_name || 'User')
 
-// Team data (for Manager+ roles) — with region
-const teamMembers = ref([
-  { name: 'Ethan', role: 'BD', region: 'CN', new_kols_today: 3, pending: 5, in_progress: 8, completed: 3 },
-  { name: 'Sophia', role: 'BD', region: 'CN', new_kols_today: 1, pending: 2, in_progress: 3, completed: 1 },
-  { name: 'Lucas', role: 'BD', region: 'APAC', new_kols_today: 2, pending: 4, in_progress: 6, completed: 2 },
-  { name: 'Mia', role: 'BD', region: 'APAC', new_kols_today: 0, pending: 1, in_progress: 2, completed: 0 },
-  { name: 'Alex', role: 'BD', region: 'US', new_kols_today: 4, pending: 6, in_progress: 10, completed: 5 },
-  { name: 'Olivia', role: 'BD', region: 'US', new_kols_today: 1, pending: 3, in_progress: 4, completed: 2 },
-  { name: 'Jan', role: 'BD', region: 'EU', new_kols_today: 2, pending: 3, in_progress: 5, completed: 3 },
-  { name: 'Yuki', role: 'BD', region: 'JP', new_kols_today: 1, pending: 2, in_progress: 3, completed: 1 },
-])
-
-// Region summary (Admin sees all, Manager sees own)
-const regionSummary = computed(() => {
-  const regions: Record<
-    string,
-    { total: number; new_today: number; pending: number; in_progress: number; completed: number }
-  > = {}
-  for (const m of teamMembers.value) {
-    if (!regions[m.region]) regions[m.region] = { total: 0, new_today: 0, pending: 0, in_progress: 0, completed: 0 }
-    regions[m.region].total++
-    regions[m.region].new_today += m.new_kols_today
-    regions[m.region].pending += m.pending
-    regions[m.region].in_progress += m.in_progress
-    regions[m.region].completed += m.completed
-  }
-  return Object.entries(regions).map(([region, data]) => ({ region, ...data }))
-})
-
-// For Manager: only show their region members
-const filteredTeamMembers = computed(() => {
-  if (isAdmin.value) return teamMembers.value
-  const myRegion = authStore.user?.region_id
-  if (!myRegion) return teamMembers.value
-  return teamMembers.value.filter((m) => m.region === myRegion)
-})
-
-// Stats — personalized per role
+// Stats from real API
 const myStats = ref({
   my_kols: 0,
   pending: 0,
@@ -63,8 +25,11 @@ const myStats = ref({
   crawl_jobs: 0,
 })
 
-// My follow-up list
+// Follow-ups from real API
 const myFollowUps = ref<{ kol_name: string; status: string; last_update: string; kol_id: string }[]>([])
+
+// Team members from real API (admin/users)
+const teamMembers = ref<any[]>([])
 
 const statusLabel: Record<string, string> = {
   pending: '待联系',
@@ -86,6 +51,13 @@ const statusColor: Record<string, string> = {
   published: 'bg-emerald-100 text-emerald-700',
   paid: 'bg-emerald-100 text-emerald-700',
   on_hold: 'bg-red-100 text-red-700',
+}
+
+const roleLabels: Record<string, string> = {
+  admin: 'Admin',
+  regional_manager: 'Manager',
+  bd_fulltime: 'BD',
+  bd_parttime: 'BD',
 }
 
 const statCards = computed(() => [
@@ -159,15 +131,32 @@ onMounted(async () => {
       crawl_jobs: data.crawl_jobs ?? 0,
     }
   } catch {
-    // fallback
+    // API may not exist yet
   }
 
   try {
     const { data } = await client.get('/dashboard/my-followups')
     myFollowUps.value = data
   } catch {
-    // fallback
+    // Endpoint may not exist
   }
+
+  // Fetch team members from admin API (only for admin/manager)
+  if (isAdmin.value) {
+    try {
+      const { data } = await client.get('/admin/users')
+      teamMembers.value = (data.items || []).map((u: any) => ({
+        name: u.full_name,
+        email: u.email,
+        role: roleLabels[u.role] || u.role,
+        region: u.region_id || '-',
+        is_active: u.is_active,
+      }))
+    } catch {
+      // May not have permission
+    }
+  }
+
   loading.value = false
 })
 </script>
@@ -221,143 +210,58 @@ onMounted(async () => {
       </div>
     </div>
 
-    <!-- All Regions Overview (Admin only) -->
-    <div v-if="isAdmin" class="mb-6">
-      <h2 class="font-headline font-bold text-on-surface mb-3">
-        {{ locale === 'zh' ? '各区域数据' : 'All Regions' }}
-      </h2>
-      <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-3">
-        <div
-          v-for="r in regionSummary"
-          :key="r.region"
-          class="bg-surface-card rounded-xl p-4 shadow-[0_20px_40px_rgba(77,65,223,0.04)] hover:shadow-[0_20px_40px_rgba(77,65,223,0.08)] transition"
-        >
-          <div class="flex items-center justify-between mb-2">
-            <span class="text-sm font-bold text-on-surface">{{ r.region }}</span>
-            <span class="text-xs text-outline">{{ r.total }} BD</span>
-          </div>
-          <div class="grid grid-cols-2 gap-2 text-center">
-            <div class="bg-primary-fixed/30 rounded-lg py-1.5">
-              <div class="text-lg font-extrabold font-headline text-primary">+{{ r.new_today }}</div>
-              <div class="text-[9px] text-outline uppercase">{{ locale === 'zh' ? '今日' : 'Today' }}</div>
-            </div>
-            <div class="bg-amber-50 rounded-lg py-1.5">
-              <div class="text-lg font-extrabold font-headline text-amber-600">{{ r.pending }}</div>
-              <div class="text-[9px] text-outline uppercase">{{ locale === 'zh' ? '待联系' : 'Pending' }}</div>
-            </div>
-            <div class="bg-blue-50 rounded-lg py-1.5">
-              <div class="text-lg font-extrabold font-headline text-blue-600">{{ r.in_progress }}</div>
-              <div class="text-[9px] text-outline uppercase">{{ locale === 'zh' ? '跟进中' : 'Active' }}</div>
-            </div>
-            <div class="bg-emerald-50 rounded-lg py-1.5">
-              <div class="text-lg font-extrabold font-headline text-emerald-600">{{ r.completed }}</div>
-              <div class="text-[9px] text-outline uppercase">{{ locale === 'zh' ? '完成' : 'Done' }}</div>
-            </div>
-          </div>
-        </div>
-      </div>
-    </div>
-
-    <!-- Manager: own region summary -->
-    <div v-else-if="isManager" class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-6">
-      <div class="bg-surface-card rounded-xl p-5 shadow-[0_20px_40px_rgba(77,65,223,0.04)]">
-        <div class="text-xs text-outline uppercase tracking-wider font-medium">
-          {{ locale === 'zh' ? '今日区域新增' : 'Region New Today' }}
-        </div>
-        <div class="text-3xl font-extrabold font-headline text-primary mt-1">
-          +{{ regionSummary.find((r) => r.region === authStore.user?.region_id)?.new_today || 0 }}
-        </div>
-        <div class="text-xs text-on-surface-variant mt-1">{{ authStore.user?.region_id }} region</div>
-      </div>
-      <div class="bg-surface-card rounded-xl p-5 shadow-[0_20px_40px_rgba(77,65,223,0.04)]">
-        <div class="text-xs text-outline uppercase tracking-wider font-medium">
-          {{ locale === 'zh' ? '区域KOL总数' : 'Region Total KOLs' }}
-        </div>
-        <div class="text-3xl font-extrabold font-headline text-on-surface mt-1">{{ myStats.my_kols }}</div>
-        <div class="text-xs text-emerald-600 mt-1">{{ locale === 'zh' ? '较昨日' : 'vs yesterday' }} +2.7%</div>
-      </div>
-      <div class="bg-surface-card rounded-xl p-5 shadow-[0_20px_40px_rgba(77,65,223,0.04)]">
-        <div class="text-xs text-outline uppercase tracking-wider font-medium">
-          {{ locale === 'zh' ? '区域待联系' : 'Region Pending' }}
-        </div>
-        <div class="text-3xl font-extrabold font-headline text-amber-600 mt-1">
-          {{ regionSummary.find((r) => r.region === authStore.user?.region_id)?.pending || 0 }}
-        </div>
-        <div class="text-xs text-on-surface-variant mt-1">{{ locale === 'zh' ? '需尽快处理' : 'Needs attention' }}</div>
-      </div>
-      <div class="bg-surface-card rounded-xl p-5 shadow-[0_20px_40px_rgba(77,65,223,0.04)]">
-        <div class="text-xs text-outline uppercase tracking-wider font-medium">
-          {{ locale === 'zh' ? '本周完成' : 'Completed This Week' }}
-        </div>
-        <div class="text-3xl font-extrabold font-headline text-emerald-600 mt-1">
-          {{ regionSummary.find((r) => r.region === authStore.user?.region_id)?.completed || 0 }}
-        </div>
-        <div class="text-xs text-on-surface-variant mt-1">{{ locale === 'zh' ? '目标 15' : 'Target 15' }}</div>
-      </div>
-    </div>
-
-    <!-- Team Overview (Manager+) -->
+    <!-- Team Members (Admin only, from real API) -->
     <div
-      v-if="isManager"
+      v-if="isAdmin && teamMembers.length > 0"
       class="bg-surface-card rounded-xl shadow-[0_20px_40px_rgba(77,65,223,0.04)] overflow-hidden mb-6"
     >
       <div class="px-6 py-4 flex items-center justify-between">
         <div>
           <h2 class="font-headline font-bold text-on-surface">
-            {{ locale === 'zh' ? '团队看板' : 'Team Overview' }}
+            {{ locale === 'zh' ? '团队成员' : 'Team Members' }}
           </h2>
-          <p class="text-xs text-outline mt-0.5">
-            {{
-              isAdmin
-                ? locale === 'zh'
-                  ? '全部区域 · BD/PT 人员'
-                  : 'All regions · BD/PT members'
-                : locale === 'zh'
-                  ? (authStore.user?.region_id || '') + ' 区域 · BD/PT 人员'
-                  : (authStore.user?.region_id || '') + ' region · BD/PT members'
-            }}
-          </p>
+          <p class="text-xs text-outline mt-0.5">{{ teamMembers.length }} {{ locale === 'zh' ? '人' : 'users' }}</p>
         </div>
-        <span class="text-xs text-outline"
-          >{{ filteredTeamMembers.length }} {{ locale === 'zh' ? '人' : 'members' }}</span
+        <button
+          class="text-sm text-primary font-semibold hover:text-primary-container transition cursor-pointer"
+          @click="router.push('/admin/users')"
         >
+          {{ locale === 'zh' ? '管理' : 'Manage' }}
+        </button>
       </div>
       <div class="overflow-x-auto">
         <table class="w-full">
           <thead>
             <tr class="text-left">
-              <th class="px-6 py-3 text-[10px] font-semibold uppercase tracking-wider text-outline whitespace-nowrap">
+              <th class="px-6 py-3 text-[10px] font-semibold uppercase tracking-wider text-outline">
                 {{ locale === 'zh' ? '成员' : 'Member' }}
+              </th>
+              <th class="px-4 py-3 text-[10px] font-semibold uppercase tracking-wider text-outline">
+                {{ locale === 'zh' ? '角色' : 'Role' }}
               </th>
               <th class="px-4 py-3 text-[10px] font-semibold uppercase tracking-wider text-outline">
                 {{ locale === 'zh' ? '区域' : 'Region' }}
               </th>
               <th class="px-4 py-3 text-[10px] font-semibold uppercase tracking-wider text-outline">
-                {{ locale === 'zh' ? '角色' : 'Role' }}
-              </th>
-              <th class="px-4 py-3 text-[10px] font-semibold uppercase tracking-wider text-outline text-center">
-                {{ locale === 'zh' ? '今日新增' : 'New Today' }}
-              </th>
-              <th class="px-4 py-3 text-[10px] font-semibold uppercase tracking-wider text-outline text-center">
-                {{ locale === 'zh' ? '待联系' : 'Pending' }}
-              </th>
-              <th class="px-4 py-3 text-[10px] font-semibold uppercase tracking-wider text-outline text-center">
-                {{ locale === 'zh' ? '跟进中' : 'In Progress' }}
-              </th>
-              <th class="px-4 py-3 text-[10px] font-semibold uppercase tracking-wider text-outline text-center">
-                {{ locale === 'zh' ? '已完成' : 'Done' }}
+                {{ locale === 'zh' ? '状态' : 'Status' }}
               </th>
             </tr>
           </thead>
           <tbody>
-            <tr v-for="m in filteredTeamMembers" :key="m.name" class="hover:bg-surface-low transition">
+            <tr v-for="m in teamMembers" :key="m.email" class="hover:bg-surface-low transition">
               <td class="px-6 py-3">
                 <div class="flex items-center gap-2">
                   <div class="w-7 h-7 rounded-full bg-primary-fixed flex items-center justify-center">
                     <span class="text-primary font-bold text-[10px]">{{ m.name[0] }}</span>
                   </div>
-                  <span class="text-sm font-medium text-on-surface">{{ m.name }}</span>
+                  <div>
+                    <span class="text-sm font-medium text-on-surface">{{ m.name }}</span>
+                    <div class="text-[10px] text-outline">{{ m.email }}</div>
+                  </div>
                 </div>
+              </td>
+              <td class="px-4 py-3">
+                <span class="text-xs text-on-surface-variant">{{ m.role }}</span>
               </td>
               <td class="px-4 py-3">
                 <span
@@ -366,21 +270,12 @@ onMounted(async () => {
                 >
               </td>
               <td class="px-4 py-3">
-                <span class="text-xs text-on-surface-variant">{{ m.role }}</span>
-              </td>
-              <td class="px-4 py-3 text-center">
-                <span :class="['text-sm font-bold', m.new_kols_today > 0 ? 'text-primary' : 'text-outline']">
-                  {{ m.new_kols_today > 0 ? '+' + m.new_kols_today : '0' }}
-                </span>
-              </td>
-              <td class="px-4 py-3 text-center">
-                <span class="text-sm font-medium text-amber-600">{{ m.pending }}</span>
-              </td>
-              <td class="px-4 py-3 text-center">
-                <span class="text-sm font-medium text-blue-600">{{ m.in_progress }}</span>
-              </td>
-              <td class="px-4 py-3 text-center">
-                <span class="text-sm font-medium text-emerald-600">{{ m.completed }}</span>
+                <div class="flex items-center gap-1.5">
+                  <span :class="['w-2 h-2 rounded-full', m.is_active ? 'bg-emerald-500' : 'bg-slate-300']"></span>
+                  <span class="text-xs" :class="m.is_active ? 'text-emerald-600' : 'text-slate-400'">
+                    {{ m.is_active ? 'Active' : 'Inactive' }}
+                  </span>
+                </div>
               </td>
             </tr>
           </tbody>
@@ -388,8 +283,11 @@ onMounted(async () => {
       </div>
     </div>
 
-    <!-- My Follow-ups -->
-    <div class="bg-surface-card rounded-xl shadow-[0_20px_40px_rgba(77,65,223,0.04)] overflow-hidden">
+    <!-- My Follow-ups (only show if data exists) -->
+    <div
+      v-if="myFollowUps.length > 0"
+      class="bg-surface-card rounded-xl shadow-[0_20px_40px_rgba(77,65,223,0.04)] overflow-hidden"
+    >
       <div class="flex items-center justify-between px-6 py-5">
         <h2 class="font-headline text-lg font-bold text-on-surface">{{ t('dash.my_followups') }}</h2>
         <button
@@ -400,7 +298,7 @@ onMounted(async () => {
         </button>
       </div>
 
-      <div v-if="myFollowUps.length > 0">
+      <div>
         <div
           v-for="(item, idx) in myFollowUps"
           :key="idx"
@@ -427,8 +325,23 @@ onMounted(async () => {
           </div>
         </div>
       </div>
+    </div>
 
-      <div v-else-if="!loading" class="px-6 py-12 text-center">
+    <!-- Empty state when no follow-ups -->
+    <div
+      v-if="myFollowUps.length === 0 && !loading"
+      class="bg-surface-card rounded-xl shadow-[0_20px_40px_rgba(77,65,223,0.04)] overflow-hidden"
+    >
+      <div class="flex items-center justify-between px-6 py-5">
+        <h2 class="font-headline text-lg font-bold text-on-surface">{{ t('dash.my_followups') }}</h2>
+        <button
+          class="text-sm text-primary font-semibold hover:text-primary-container transition cursor-pointer"
+          @click="router.push('/kols')"
+        >
+          {{ t('dash.view_all_kols') }}
+        </button>
+      </div>
+      <div class="px-6 py-12 text-center">
         <span class="material-symbols-outlined text-4xl text-outline-variant mb-2">inbox</span>
         <p class="text-sm text-outline">{{ t('dash.no_followups') }}</p>
       </div>
