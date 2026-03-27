@@ -66,7 +66,8 @@ watch(platformEntries, checkDuplicateHandles, { deep: true })
 
 // No el-form rules — using manual validation in handleSubmit
 
-const regionOptions = [
+// Fetch regions from API — fallback to hardcoded if API unavailable
+const regionOptions = ref([
   { label: 'US', value: 'US' },
   { label: 'China', value: 'CN' },
   { label: 'APAC', value: 'APAC' },
@@ -75,7 +76,21 @@ const regionOptions = [
   { label: 'Europe', value: 'EU' },
   { label: 'LATAM', value: 'LATAM' },
   { label: 'MEA', value: 'MEA' },
-]
+])
+
+async function loadRegions() {
+  try {
+    const { data } = await import('@/api/client').then((m) => m.default.get('/regions'))
+    if (Array.isArray(data) && data.length > 0) {
+      regionOptions.value = data.map((r: any) => ({
+        label: r.name || r.code,
+        value: r.id,
+      }))
+    }
+  } catch {
+    // Keep hardcoded fallback for mock mode
+  }
+}
 
 const productTags = ['Swap', 'Meme', 'RWA', 'Card', 'Future', 'Earn', 'US Stocks', 'QR Payment', 'Predictive Market']
 const cryptoTags = ['DeFi', 'NFT', 'Trading', 'AI', 'Gaming', 'Infrastructure', 'Analysis', 'VC']
@@ -83,6 +98,7 @@ const cryptoTags = ['DeFi', 'NFT', 'Trading', 'AI', 'Gaming', 'Infrastructure', 
 const platformOptions = ['Twitter', 'YouTube', 'Telegram', 'Discord', 'Instagram', 'TikTok']
 
 onMounted(async () => {
+  await loadRegions()
   if (kolStore.kols.length === 0) await kolStore.fetchKOLs()
   if (isEdit.value) {
     loading.value = true
@@ -154,8 +170,15 @@ async function handleSubmit() {
               handle: p.handle.trim().replace(/^@/, ''),
               url: p.url || undefined,
             })
-          } catch (e) {
-            console.warn('Failed to add platform:', p, e)
+          } catch (e: any) {
+            const detail = e?.response?.data?.detail
+            const errMsg =
+              typeof detail === 'string'
+                ? detail
+                : Array.isArray(detail)
+                  ? detail.map((d: any) => d.msg).join(', ')
+                  : 'Unknown error'
+            ElMessage.warning({ message: `Platform @${p.handle}: ${errMsg}`, duration: 5000 })
           }
         }
       }
@@ -164,7 +187,17 @@ async function handleSubmit() {
     }
   } catch (err: any) {
     console.error('Submit error:', err)
-    ElMessage.error(err?.response?.data?.detail || (locale.value === 'zh' ? '操作失败' : 'Operation failed'))
+    let msg = locale.value === 'zh' ? '操作失败' : 'Operation failed'
+    const detail = err?.response?.data?.detail
+    if (typeof detail === 'string') {
+      msg = detail
+    } else if (Array.isArray(detail)) {
+      // Pydantic validation errors
+      msg = detail.map((e: any) => `${e.loc?.join('.')} — ${e.msg}`).join('; ')
+    } else if (err?.message) {
+      msg += `: ${err.message}`
+    }
+    ElMessage.error({ message: msg, duration: 5000, showClose: true })
   } finally {
     submitting.value = false
   }
