@@ -27,10 +27,7 @@ const primaryPlatform = computed(() => {
 // Follow-up
 const followUpStatus = ref('contacted')
 const followUpNote = ref('')
-const followUpHistory = ref([
-  { status: 'contacted', note: '已通过 TG 联系，等待回复', time: '2026-03-19 14:30', user: 'Admin' },
-  { status: 'pending', note: '从 KOL 池中标记跟进', time: '2026-03-18 10:00', user: 'Admin' },
-])
+const followUpHistory = ref<{ status: string; note: string; time: string; user: string }[]>([])
 
 const statusOptions = [
   { label: '待联系', value: 'pending', color: 'bg-slate-100 text-slate-600' },
@@ -82,57 +79,13 @@ function fmtDate(d: string | null | undefined): string {
   return new Date(d).toLocaleDateString('zh-CN', { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' })
 }
 
-// Mock audience data for demo
-const audienceData = {
-  regions: [
-    { name: '美国', pct: 32 },
-    { name: '中国', pct: 18 },
-    { name: '印度', pct: 12 },
-    { name: '英国', pct: 8 },
-    { name: '其他', pct: 30 },
-  ],
-  languages: [
-    { name: '英语', pct: 65 },
-    { name: '中文', pct: 20 },
-    { name: '其他', pct: 15 },
-  ],
-}
+// Content — fetched from API, empty by default
+const recentPosts = ref<{ text: string; views: number; likes: number; retweets: number; time: string }[]>([])
 
-// Mock recent posts
-const recentPosts = [
-  {
-    text: 'Thread on the future of L2s and data availability...',
-    views: 128000,
-    likes: 4200,
-    retweets: 890,
-    time: '2026-03-21 18:30',
-  },
-  {
-    text: 'New research paper on account abstraction published...',
-    views: 85000,
-    likes: 2800,
-    retweets: 520,
-    time: '2026-03-20 14:00',
-  },
-  {
-    text: 'Thoughts on the current state of DeFi governance...',
-    views: 62000,
-    likes: 1900,
-    retweets: 310,
-    time: '2026-03-19 09:15',
-  },
-]
+// TODO: fetch from API when campaign link metrics are available
 
 // Campaign posts / 活动记录
-const campaignPosts = ref<{ name: string; url: string; added_at: string; added_by: string }[]>([
-  { name: 'Q1 DeFi 推广', url: 'https://x.com/example/status/123456', added_at: '2026-03-18 16:00', added_by: 'Admin' },
-  {
-    name: 'NFT Launch 活动',
-    url: 'https://x.com/example/status/789012',
-    added_at: '2026-03-10 10:30',
-    added_by: '张经理',
-  },
-])
+const campaignPosts = ref<{ name: string; url: string; added_at: string; added_by: string }[]>([])
 const newCampaignName = ref('')
 const newCampaignUrl = ref('')
 
@@ -330,32 +283,41 @@ const tabs = computed(() => [
 
       <!-- Tab: Content -->
       <div v-if="activeTab === 'content'" class="space-y-4">
-        <div class="bg-surface-card rounded-xl shadow-[0_20px_40px_rgba(77,65,223,0.04)] overflow-hidden">
-          <div class="px-6 py-4 flex items-center justify-between">
+        <!-- Campaign posts with metrics -->
+        <div
+          v-if="campaignPosts.length"
+          class="bg-surface-card rounded-xl shadow-[0_20px_40px_rgba(77,65,223,0.04)] overflow-hidden"
+        >
+          <div class="px-6 py-4">
             <h3 class="font-headline font-bold text-on-surface">{{ t('detail.recent_content') }}</h3>
-            <span class="text-xs text-outline">Source: Twitter</span>
           </div>
           <div
-            v-for="(post, idx) in recentPosts"
+            v-for="(post, idx) in campaignPosts"
             :key="idx"
             :class="['px-6 py-4 hover:bg-surface-low transition', { 'border-t border-outline-variant/20': idx > 0 }]"
           >
-            <p class="text-sm text-on-surface mb-3">{{ post.text }}</p>
-            <div class="flex items-center gap-5 text-xs text-outline">
-              <span class="flex items-center gap-1">
-                <span class="material-symbols-outlined text-sm">visibility</span>
-                {{ fmt(post.views) }}
-              </span>
-              <span class="flex items-center gap-1">
-                <span class="material-symbols-outlined text-sm">favorite</span>
-                {{ fmt(post.likes) }}
-              </span>
-              <span class="flex items-center gap-1">
-                <span class="material-symbols-outlined text-sm">repeat</span>
-                {{ fmt(post.retweets) }}
-              </span>
-              <span class="ml-auto">{{ post.time }}</span>
+            <div class="flex items-center gap-3 mb-2">
+              <span class="material-symbols-outlined text-lg text-primary">campaign</span>
+              <span class="text-sm font-semibold text-on-surface">{{ post.name }}</span>
             </div>
+            <a :href="post.url" target="_blank" class="text-xs text-primary hover:underline block mb-2">{{
+              post.url
+            }}</a>
+            <div class="text-xs text-outline">{{ post.added_by }} · {{ post.added_at }}</div>
+          </div>
+        </div>
+
+        <!-- Empty state -->
+        <div v-else class="bg-surface-card rounded-xl shadow-[0_20px_40px_rgba(77,65,223,0.04)] overflow-hidden">
+          <div class="px-6 py-12 text-center">
+            <span class="material-symbols-outlined text-4xl text-outline-variant">article</span>
+            <p class="text-sm text-outline mt-2">
+              {{
+                locale === 'zh'
+                  ? '暂无内容数据，请在「活动记录」Tab 录入合作推文链接'
+                  : 'No content data yet. Add campaign post URLs in the Campaigns tab.'
+              }}
+            </p>
           </div>
         </div>
       </div>
