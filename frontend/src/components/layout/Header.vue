@@ -13,8 +13,8 @@ const isDemo = import.meta.env.VITE_DEMO === 'true'
 const demoRoles = [
   { email: 'admin@kol-crm.com', label: 'Admin', role: 'admin' },
   { email: 'manager@kol-crm.com', label: 'Manager', role: 'regional_manager' },
-  { email: 'bd@kol-crm.com', label: 'BD', role: 'bd_fulltime' },
-  { email: 'part@kol-crm.com', label: 'PT', role: 'bd_parttime' },
+  { email: 'bd@kol-crm.com', label: 'PayFi', role: 'payfi_bd' },
+  { email: 'part@kol-crm.com', label: 'Trading', role: 'trading_bd' },
 ]
 
 function switchRole(email: string) {

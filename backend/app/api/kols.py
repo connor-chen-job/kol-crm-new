@@ -67,7 +67,7 @@ async def list_kols(
     "",
     response_model=KOLResponse,
     status_code=201,
-    dependencies=[Depends(require_role("admin", "regional_manager", "bd_fulltime"))],
+    dependencies=[Depends(require_role("admin", "regional_manager", "payfi_bd", "trading_bd"))],
 )
 async def create_kol(
     data: KOLCreate,
@@ -107,7 +107,7 @@ async def update_kol(
     kol_id: uuid.UUID,
     data: KOLUpdate,
     db: Annotated[AsyncSession, Depends(get_db)],
-    current_user: Annotated[User, Depends(require_role("admin", "regional_manager", "bd_fulltime"))],
+    current_user: Annotated[User, Depends(require_role("admin", "regional_manager", "payfi_bd", "trading_bd"))],
 ) -> KOLResponse:
     """Update a KOL."""
     await check_data_access(db, KOL, kol_id, current_user)
@@ -134,7 +134,7 @@ async def add_platform(
     kol_id: uuid.UUID,
     data: KOLPlatformCreate,
     db: Annotated[AsyncSession, Depends(get_db)],
-    current_user: Annotated[User, Depends(require_role("admin", "regional_manager", "bd_fulltime"))],
+    current_user: Annotated[User, Depends(require_role("admin", "regional_manager", "payfi_bd", "trading_bd"))],
 ) -> KOLPlatformResponse:
     """Add a platform to a KOL."""
     await check_data_access(db, KOL, kol_id, current_user)
@@ -146,7 +146,7 @@ async def remove_platform(
     kol_id: uuid.UUID,
     platform_id: uuid.UUID,
     db: Annotated[AsyncSession, Depends(get_db)],
-    current_user: Annotated[User, Depends(require_role("admin", "regional_manager", "bd_fulltime"))],
+    current_user: Annotated[User, Depends(require_role("admin", "regional_manager", "payfi_bd", "trading_bd"))],
 ) -> None:
     """Remove a platform from a KOL."""
     await check_data_access(db, KOL, kol_id, current_user)

@@ -66,8 +66,8 @@ const statusColor: Record<string, string> = {
 const roleLabels: Record<string, string> = {
   admin: 'Admin',
   regional_manager: 'Manager',
-  bd_fulltime: 'BD',
-  bd_parttime: 'BD',
+  payfi_bd: 'PayFi BD',
+  trading_bd: 'Trading BD',
 }
 
 const statCards = computed(() => [

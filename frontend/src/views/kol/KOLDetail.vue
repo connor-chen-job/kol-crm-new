@@ -17,7 +17,7 @@ const activeTab = ref('overview')
 const kolId = route.params.id as string
 const kol = computed(() => kolStore.currentKOL)
 const role = computed(() => authStore.user?.role)
-const canEdit = computed(() => role.value !== UserRole.BD_PARTTIME)
+const canEdit = computed(() => true)
 
 const primaryPlatform = computed(() => {
   if (!kol.value?.platforms?.length) return null

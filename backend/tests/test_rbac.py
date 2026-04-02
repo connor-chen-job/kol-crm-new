@@ -45,13 +45,14 @@ class TestReportsManagerOnly:
 class TestKOLPermissions:
     """KOL write operations require appropriate roles."""
 
-    async def test_parttime_cannot_create_kol(self, client: AsyncClient, parttime_user: User):
+    async def test_trading_bd_can_create_kol(self, client: AsyncClient, parttime_user: User):
+        """Trading BD can create KOLs."""
         resp = await client.post(
             "/api/v1/kols",
-            json={"name": "Test KOL"},
+            json={"name": "Test KOL", "contact_person": "Tester"},
             headers=auth_header(parttime_user),
         )
-        assert resp.status_code == 403
+        assert resp.status_code == 201
 
     async def test_bd_can_create_kol(self, client: AsyncClient, bd_user: User, test_region):
         resp = await client.post(

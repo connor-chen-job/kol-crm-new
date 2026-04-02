@@ -91,7 +91,7 @@ async def list_collaborations(
 async def create_collaboration(
     data: CollaborationCreate,
     db: Annotated[AsyncSession, Depends(get_db)],
-    current_user: Annotated[User, Depends(require_role("admin", "regional_manager", "bd_fulltime"))],
+    current_user: Annotated[User, Depends(require_role("admin", "regional_manager", "payfi_bd", "trading_bd"))],
 ) -> CollaborationResponse:
     """Create a new collaboration."""
     await check_data_access(db, KOL, data.kol_id, current_user)
@@ -114,7 +114,7 @@ async def update_collaboration(
     collab_id: uuid.UUID,
     data: CollaborationUpdate,
     db: Annotated[AsyncSession, Depends(get_db)],
-    current_user: Annotated[User, Depends(require_role("admin", "regional_manager", "bd_fulltime"))],
+    current_user: Annotated[User, Depends(require_role("admin", "regional_manager", "payfi_bd", "trading_bd"))],
 ) -> CollaborationResponse:
     """Update collaboration fields (excluding status)."""
     await _check_collab_access(db, collab_id, current_user)
@@ -126,7 +126,7 @@ async def transition_collaboration_status(
     collab_id: uuid.UUID,
     body: CollaborationStatusUpdate,
     db: Annotated[AsyncSession, Depends(get_db)],
-    current_user: Annotated[User, Depends(require_role("admin", "regional_manager", "bd_fulltime"))],
+    current_user: Annotated[User, Depends(require_role("admin", "regional_manager", "payfi_bd", "trading_bd"))],
 ) -> CollaborationResponse:
     """Transition collaboration status with validation of allowed transitions."""
     await _check_collab_access(db, collab_id, current_user)
@@ -145,7 +145,7 @@ async def whitelist_collaboration(
     collab_id: uuid.UUID,
     data: WhitelistStatusUpdate,
     db: Annotated[AsyncSession, Depends(get_db)],
-    current_user: Annotated[User, Depends(require_role("admin", "regional_manager", "bd_fulltime"))],
+    current_user: Annotated[User, Depends(require_role("admin", "regional_manager", "payfi_bd", "trading_bd"))],
 ) -> CollaborationResponse:
     """Transition collaboration to whitelisted status with whitelist data collection."""
     await _check_collab_access(db, collab_id, current_user)
@@ -161,7 +161,7 @@ async def add_campaign_link(
     collab_id: uuid.UUID,
     data: CampaignLinkCreate,
     db: Annotated[AsyncSession, Depends(get_db)],
-    current_user: Annotated[User, Depends(require_role("admin", "regional_manager", "bd_fulltime"))],
+    current_user: Annotated[User, Depends(require_role("admin", "regional_manager", "payfi_bd", "trading_bd"))],
 ) -> CampaignLinkResponse:
     """Attach a campaign link to a collaboration."""
     await _check_collab_access(db, collab_id, current_user)

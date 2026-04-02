@@ -80,7 +80,7 @@ const routes: { method: string; pattern: RegExp; handler: RouteHandler }[] = [
         }
       if (role === 'regional_manager')
         return { my_kols: 45, pending: 8, in_progress: 12, completed: 5, total_kols: mockKOLs.length, crawl_jobs: 0 }
-      if (role === 'bd_fulltime')
+      if (role === 'payfi_bd')
         return { my_kols: 18, pending: 5, in_progress: 8, completed: 3, total_kols: 0, crawl_jobs: 0 }
       return { my_kols: 6, pending: 2, in_progress: 3, completed: 1, total_kols: 0, crawl_jobs: 0 }
     },
@@ -92,7 +92,7 @@ const routes: { method: string; pattern: RegExp; handler: RouteHandler }[] = [
       const role = currentDemoUser?.role || 'admin'
       if (role === 'admin') return mockMyFollowUps
       if (role === 'regional_manager') return mockMyFollowUps.slice(0, 5)
-      if (role === 'bd_fulltime') return mockMyFollowUps.slice(0, 3)
+      if (role === 'payfi_bd') return mockMyFollowUps.slice(0, 3)
       return mockMyFollowUps.slice(0, 2)
     },
   },

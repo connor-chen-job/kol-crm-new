@@ -20,8 +20,8 @@ const messages: Record<Locale, Record<string, string>> = {
     // Roles
     'role.admin': 'Admin',
     'role.regional_manager': 'Regional Manager',
-    'role.bd_fulltime': 'BD Full-time',
-    'role.bd_parttime': 'BD Part-time',
+    'role.payfi_bd': 'PayFi BD',
+    'role.trading_bd': 'Trading BD',
 
     // Dashboard
     'dash.greeting': 'Hey, {name}',
@@ -143,8 +143,8 @@ const messages: Record<Locale, Record<string, string>> = {
 
     'role.admin': 'Admin',
     'role.regional_manager': 'Regional Manager',
-    'role.bd_fulltime': 'BD Full-time',
-    'role.bd_parttime': 'BD Part-time',
+    'role.payfi_bd': 'PayFi BD',
+    'role.trading_bd': 'Trading BD',
 
     'dash.greeting': 'Hey, {name}',
     'dash.subtitle': "Here's your dashboard overview. Have a great day.",

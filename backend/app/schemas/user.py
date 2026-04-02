@@ -8,8 +8,8 @@ from pydantic import BaseModel, ConfigDict, EmailStr, Field, field_validator
 class UserRole(StrEnum):
     ADMIN = "admin"
     REGIONAL_MANAGER = "regional_manager"
-    BD_FULLTIME = "bd_fulltime"
-    BD_PARTTIME = "bd_parttime"
+    PAYFI_BD = "payfi_bd"
+    TRADING_BD = "trading_bd"
 
 
 # ---------------------------------------------------------------------------
@@ -33,7 +33,7 @@ class UserCreate(BaseModel):
         return v
 
     full_name: str = Field(..., min_length=1, max_length=255)
-    role: UserRole = UserRole.BD_FULLTIME
+    role: UserRole = UserRole.PAYFI_BD
     region_id: UUID | None = None
 
 

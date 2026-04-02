@@ -64,13 +64,13 @@ describe('Auth Store', () => {
     expect(store.isManager).toBe(true)
   })
 
-  it('isManager returns false for bd_fulltime', () => {
+  it('isManager returns false for payfi_bd', () => {
     const store = useAuthStore()
     store.user = {
       id: '3',
       email: 'bd@test.com',
       full_name: 'BD',
-      role: UserRole.BD_FULLTIME,
+      role: UserRole.PAYFI_BD,
       is_active: true,
       created_at: '',
       updated_at: '',

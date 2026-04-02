@@ -18,7 +18,7 @@ const form = reactive({
   email: '',
   full_name: '',
   password: '',
-  role: UserRole.BD_FULLTIME as UserRole,
+  role: UserRole.PAYFI_BD as UserRole,
   is_active: true,
   permissions: [] as string[],
 })
@@ -53,22 +53,22 @@ const roleDefaults: Record<string, string[]> = {
     'followup_all',
     'followup_own',
   ],
-  [UserRole.BD_FULLTIME]: ['view_region_kols', 'create_kol', 'edit_kol', 'manage_campaigns', 'followup_own'],
-  [UserRole.BD_PARTTIME]: ['view_region_kols', 'followup_own'],
+  [UserRole.PAYFI_BD]: ['view_region_kols', 'create_kol', 'edit_kol', 'manage_campaigns', 'followup_own'],
+  [UserRole.TRADING_BD]: ['view_region_kols', 'followup_own'],
 }
 
 const roleOptions = [
   { label: 'Admin', value: UserRole.ADMIN },
   { label: 'Regional Manager', value: UserRole.REGIONAL_MANAGER },
-  { label: 'BD Full-time', value: UserRole.BD_FULLTIME },
-  { label: 'BD Part-time', value: UserRole.BD_PARTTIME },
+  { label: 'PayFi BD', value: UserRole.PAYFI_BD },
+  { label: 'Trading BD', value: UserRole.TRADING_BD },
 ]
 
 const roleColors: Record<string, string> = {
   [UserRole.ADMIN]: 'bg-red-100 text-red-700',
   [UserRole.REGIONAL_MANAGER]: 'bg-amber-100 text-amber-700',
-  [UserRole.BD_FULLTIME]: 'bg-blue-100 text-blue-700',
-  [UserRole.BD_PARTTIME]: 'bg-slate-100 text-slate-600',
+  [UserRole.PAYFI_BD]: 'bg-blue-100 text-blue-700',
+  [UserRole.TRADING_BD]: 'bg-slate-100 text-slate-600',
 }
 
 // When role changes, reset permissions to defaults
@@ -85,9 +85,9 @@ function openCreateDialog() {
   form.email = ''
   form.full_name = ''
   form.password = ''
-  form.role = UserRole.BD_FULLTIME
+  form.role = UserRole.PAYFI_BD
   form.is_active = true
-  form.permissions = [...roleDefaults[UserRole.BD_FULLTIME]]
+  form.permissions = [...roleDefaults[UserRole.PAYFI_BD]]
   dialogVisible.value = true
 }
 

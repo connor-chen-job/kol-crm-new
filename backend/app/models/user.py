@@ -14,8 +14,8 @@ from app.database import Base
 class UserRole(enum.StrEnum):
     admin = "admin"
     regional_manager = "regional_manager"
-    bd_fulltime = "bd_fulltime"
-    bd_parttime = "bd_parttime"
+    payfi_bd = "payfi_bd"
+    trading_bd = "trading_bd"
 
 
 class User(Base):

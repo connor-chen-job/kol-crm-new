@@ -93,7 +93,7 @@ async def bd_user(db: AsyncSession, test_region: Region) -> User:
         email=f"bd-{uuid.uuid4().hex[:6]}@test.com",
         hashed_password=get_password_hash(TEST_PASSWORD),
         full_name="Test BD",
-        role=UserRole.bd_fulltime,
+        role=UserRole.payfi_bd,
         region_id=test_region.id,
     )
     db.add(user)
@@ -108,7 +108,7 @@ async def parttime_user(db: AsyncSession, test_region: Region) -> User:
         email=f"pt-{uuid.uuid4().hex[:6]}@test.com",
         hashed_password=get_password_hash(TEST_PASSWORD),
         full_name="Test PT",
-        role=UserRole.bd_parttime,
+        role=UserRole.trading_bd,
         region_id=test_region.id,
     )
     db.add(user)

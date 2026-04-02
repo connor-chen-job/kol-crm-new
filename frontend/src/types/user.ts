@@ -1,8 +1,8 @@
 export enum UserRole {
   ADMIN = 'admin',
   REGIONAL_MANAGER = 'regional_manager',
-  BD_FULLTIME = 'bd_fulltime',
-  BD_PARTTIME = 'bd_parttime',
+  PAYFI_BD = 'payfi_bd',
+  TRADING_BD = 'trading_bd',
 }
 
 export interface User {
