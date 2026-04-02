@@ -26,6 +26,7 @@ export interface KOL {
   notes: string
   quality_score: number | null
   source: string
+  latest_collab_status: string | null
   created_at: string
   updated_at: string
   platforms: KOLPlatform[]

@@ -11,11 +11,51 @@ from fastapi import HTTPException, status
 from sqlalchemy import or_, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.models.collaboration import Collaboration
 from app.models.kol import KOL, KOLPlatform, PlatformType
 from app.models.user import User
 from app.schemas.kol import KOLCreate, KOLFilter, KOLPlatformCreate, KOLUpdate
 from app.utils.pagination import paginate
 from app.utils.permissions import region_filter
+
+# ---------------------------------------------------------------------------
+# Collaboration status helper
+# ---------------------------------------------------------------------------
+
+
+async def _attach_collab_status(db: AsyncSession, kols: list[KOL]) -> None:
+    """Batch-query the latest collaboration status for each KOL and set
+    ``latest_collab_status`` on the ORM objects (transient attribute)."""
+    if not kols:
+        return
+
+    kol_ids = [k.id for k in kols]
+
+    # For each kol_id, get the most recent non-deleted collaboration's status
+    subq = (
+        select(
+            Collaboration.kol_id,
+            Collaboration.status,
+        )
+        .where(
+            Collaboration.deleted_at.is_(None),
+            Collaboration.kol_id.in_(kol_ids),
+        )
+        .order_by(Collaboration.kol_id, Collaboration.updated_at.desc())
+        .distinct(Collaboration.kol_id)
+        .subquery()
+    )
+
+    result = await db.execute(select(subq.c.kol_id, subq.c.status))
+    status_map: dict[uuid.UUID, str] = {row.kol_id: row.status for row in result.all()}
+
+    for kol in kols:
+        status_val = status_map.get(kol.id)
+        if status_val is not None:
+            kol.latest_collab_status = status_val.value if hasattr(status_val, "value") else str(status_val)
+        else:
+            kol.latest_collab_status = None
+
 
 # ---------------------------------------------------------------------------
 # List / filter
@@ -93,7 +133,9 @@ async def get_kols(
         query = query.distinct()
 
     query = query.order_by(KOL.created_at.desc())
-    return await paginate(db, query, page, page_size)
+    result = await paginate(db, query, page, page_size)
+    await _attach_collab_status(db, result.items)
+    return result
 
 
 # ---------------------------------------------------------------------------
@@ -129,6 +171,7 @@ async def get_kol(db: AsyncSession, kol_id: uuid.UUID) -> KOL:
     kol = result.scalar_one_or_none()
     if kol is None:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="KOL not found")
+    await _attach_collab_status(db, [kol])
     return kol
 
 

@@ -4,6 +4,7 @@ import { useRouter, useRoute } from 'vue-router'
 import { useKOLStore } from '@/stores/kol'
 import { useAuthStore } from '@/stores/auth'
 import KOLFilterPanel from '@/components/KOLFilterPanel.vue'
+import StatusBadge from '@/components/StatusBadge.vue'
 import type { KOL, KOLFilter } from '@/types/kol'
 import { UserRole } from '@/types/user'
 import { ElMessage, ElMessageBox } from 'element-plus'
@@ -491,6 +492,7 @@ function goPage(p: number) {
               <th class="px-4 py-4 text-[10px] font-semibold uppercase tracking-wider text-outline">
                 {{ t('kols.col_tags') }}
               </th>
+              <th class="px-4 py-4 text-[10px] font-semibold uppercase tracking-wider text-outline">Status</th>
               <th class="px-4 py-4 text-[10px] font-semibold uppercase tracking-wider text-outline">
                 {{ t('kols.col_actions') }}
               </th>
@@ -586,6 +588,12 @@ function goPage(p: number) {
                     +{{ kol.tags.length - 2 }}
                   </span>
                 </div>
+              </td>
+
+              <!-- Status -->
+              <td class="px-4 py-4">
+                <StatusBadge v-if="kol.latest_collab_status" :status="kol.latest_collab_status" />
+                <span v-else class="text-xs text-outline">-</span>
               </td>
 
               <!-- Actions -->

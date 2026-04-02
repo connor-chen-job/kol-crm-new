@@ -4,6 +4,7 @@ import { useRoute, useRouter } from 'vue-router'
 import { useKOLStore } from '@/stores/kol'
 import { useAuthStore } from '@/stores/auth'
 import { UserRole } from '@/types/user'
+import StatusBadge from '@/components/StatusBadge.vue'
 import { useI18n } from '@/i18n'
 
 const { t, locale } = useI18n()
@@ -208,8 +209,9 @@ const tabs = computed(() => [
           <div class="flex-1 min-w-0">
             <div class="flex items-center gap-3 mb-1">
               <h1 class="font-headline text-2xl font-extrabold text-on-surface tracking-tight">{{ kol.name }}</h1>
+              <StatusBadge v-if="kol.latest_collab_status" :status="kol.latest_collab_status" />
               <span
-                v-if="primaryPlatform"
+                v-else-if="primaryPlatform"
                 :class="['px-2.5 py-0.5 rounded-full text-xs font-medium', statusColor(followUpStatus)]"
               >
                 {{ statusLabel(followUpStatus) }}

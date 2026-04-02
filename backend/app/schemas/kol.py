@@ -99,6 +99,7 @@ class KOLResponse(BaseModel):
     quality_score: float | None = None
     source: str | None = None
     platforms: list[KOLPlatformResponse] = Field(default_factory=list)
+    latest_collab_status: str | None = None
     created_at: datetime | None = None
     updated_at: datetime | None = None
 
@@ -120,6 +121,7 @@ class KOLListResponse(BaseModel):
     quality_score: float | None = None
     source: str | None = None
     platforms: list[KOLPlatformResponse] = Field(default_factory=list)
+    latest_collab_status: str | None = None
     created_at: datetime | None = None
 
     @field_serializer("id", "region_id")
