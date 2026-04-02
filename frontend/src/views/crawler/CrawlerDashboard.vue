@@ -77,11 +77,11 @@ const sourceOptions = [
 ]
 
 const statusConfig: Record<string, { label: string; labelEn: string; bg: string }> = {
-  pending: { label: '等待中', labelEn: 'Pending', bg: 'bg-slate-100 text-slate-600' },
-  running: { label: '运行中', labelEn: 'Running', bg: 'bg-blue-100 text-blue-700' },
-  completed: { label: '已完成', labelEn: 'Completed', bg: 'bg-emerald-100 text-emerald-700' },
-  failed: { label: '失败', labelEn: 'Failed', bg: 'bg-red-100 text-red-700' },
-  cancelled: { label: '已取消', labelEn: 'Cancelled', bg: 'bg-amber-100 text-amber-700' },
+  pending: { label: 'Pending', labelEn: 'Pending', bg: 'bg-slate-100 text-slate-600' },
+  running: { label: 'Running', labelEn: 'Running', bg: 'bg-blue-100 text-blue-700' },
+  completed: { label: 'Completed', labelEn: 'Completed', bg: 'bg-emerald-100 text-emerald-700' },
+  failed: { label: 'Failed', labelEn: 'Failed', bg: 'bg-red-100 text-red-700' },
+  cancelled: { label: 'Cancelled', labelEn: 'Cancelled', bg: 'bg-amber-100 text-amber-700' },
 }
 
 const filteredJobs = computed(() => {
@@ -173,19 +173,15 @@ onMounted(() => fetchJobs())
     <!-- Header -->
     <div class="flex items-end justify-between mb-6">
       <div>
-        <h1 class="font-headline text-3xl font-extrabold text-on-surface tracking-tight">
-          {{ locale === 'zh' ? '爬虫管理' : 'Crawler Management' }}
-        </h1>
-        <p class="mt-1 text-sm text-on-surface-variant">
-          {{ locale === 'zh' ? '管理和监控 KOL 数据抓取任务' : 'Manage and monitor KOL data crawl jobs' }}
-        </p>
+        <h1 class="font-headline text-3xl font-extrabold text-on-surface tracking-tight">Crawler Management</h1>
+        <p class="mt-1 text-sm text-on-surface-variant">Manage and monitor KOL data crawl jobs</p>
       </div>
       <button
         class="flex items-center gap-1.5 px-4 py-2 rounded-xl bg-surface-low text-sm text-on-surface-variant font-medium hover:bg-surface-high transition cursor-pointer"
         @click="fetchJobs"
       >
         <span class="material-symbols-outlined text-lg">refresh</span>
-        {{ locale === 'zh' ? '刷新' : 'Refresh' }}
+        Refresh
       </button>
     </div>
 
@@ -222,37 +218,29 @@ onMounted(() => fetchJobs())
 
     <!-- Create Job -->
     <div class="bg-surface-card rounded-xl p-5 shadow-[0_20px_40px_rgba(77,65,223,0.04)] mb-6">
-      <h2 class="font-headline font-bold text-on-surface mb-4">
-        {{ locale === 'zh' ? '创建爬虫任务' : 'Create Crawl Job' }}
-      </h2>
+      <h2 class="font-headline font-bold text-on-surface mb-4">Create Crawl Job</h2>
       <div class="flex items-end gap-3 flex-wrap">
         <div class="flex-1 min-w-[150px]">
-          <label class="text-xs text-outline uppercase tracking-wider font-medium mb-1 block">
-            {{ locale === 'zh' ? '平台' : 'Platform' }}
-          </label>
+          <label class="text-xs text-outline uppercase tracking-wider font-medium mb-1 block"> Platform </label>
           <select
             v-model="crawlForm.platform"
             class="w-full px-3 py-2.5 rounded-lg bg-surface-low text-sm text-on-surface border-none focus:outline-none focus:ring-2 focus:ring-primary/20"
           >
-            <option value="">{{ locale === 'zh' ? '选择平台' : 'Select platform' }}</option>
+            <option value="">Select platform</option>
             <option v-for="p in platformOptions" :key="p.value" :value="p.value">{{ p.label }}</option>
           </select>
         </div>
         <div class="flex-[2] min-w-[200px]">
-          <label class="text-xs text-outline uppercase tracking-wider font-medium mb-1 block">
-            {{ locale === 'zh' ? '关键词 / 数据源' : 'Keyword / Source' }}
-          </label>
+          <label class="text-xs text-outline uppercase tracking-wider font-medium mb-1 block"> Keyword / Source </label>
           <input
             v-model="crawlForm.keyword"
             type="text"
-            :placeholder="locale === 'zh' ? '例：DeFi KOL, xhunt top 100' : 'e.g. DeFi KOL, xhunt top 100'"
+            placeholder="e.g. DeFi KOL, xhunt top 100"
             class="w-full px-3 py-2.5 rounded-lg bg-surface-low text-sm text-on-surface placeholder:text-outline border-none focus:outline-none focus:ring-2 focus:ring-primary/20"
           />
         </div>
         <div class="w-[100px]">
-          <label class="text-xs text-outline uppercase tracking-wider font-medium mb-1 block">
-            {{ locale === 'zh' ? '数量' : 'Limit' }}
-          </label>
+          <label class="text-xs text-outline uppercase tracking-wider font-medium mb-1 block"> Limit </label>
           <input
             v-model.number="crawlForm.max_results"
             type="number"
@@ -262,9 +250,7 @@ onMounted(() => fetchJobs())
           />
         </div>
         <div class="w-[100px]">
-          <label class="text-xs text-outline uppercase tracking-wider font-medium mb-1 block">
-            {{ locale === 'zh' ? '地区' : 'Region' }}
-          </label>
+          <label class="text-xs text-outline uppercase tracking-wider font-medium mb-1 block"> Region </label>
           <input
             v-model="crawlForm.region"
             type="text"
@@ -278,7 +264,7 @@ onMounted(() => fetchJobs())
           @click="triggerCrawl"
         >
           <span class="material-symbols-outlined text-lg">rocket_launch</span>
-          {{ locale === 'zh' ? '启动' : 'Launch' }}
+          Launch
         </button>
       </div>
     </div>
@@ -287,36 +273,24 @@ onMounted(() => fetchJobs())
     <div class="bg-surface-card rounded-xl shadow-[0_20px_40px_rgba(77,65,223,0.04)] overflow-hidden">
       <div class="flex items-center justify-between px-6 py-4">
         <h2 class="font-headline font-bold text-on-surface">
-          {{ locale === 'zh' ? '任务列表' : 'Job History' }}
+          Job History
           <span v-if="activeFilter !== 'all'" class="text-primary text-sm font-normal ml-2">
             ({{ activeFilter }})
           </span>
         </h2>
-        <span class="text-xs text-outline">{{ filteredJobs.length }} {{ locale === 'zh' ? '条' : 'jobs' }}</span>
+        <span class="text-xs text-outline">{{ filteredJobs.length }} jobs</span>
       </div>
 
       <div class="overflow-x-auto">
         <table class="w-full">
           <thead>
             <tr class="text-left">
-              <th class="px-6 py-3 text-[10px] font-semibold uppercase tracking-wider text-outline">
-                {{ locale === 'zh' ? '平台' : 'Platform' }}
-              </th>
-              <th class="px-4 py-3 text-[10px] font-semibold uppercase tracking-wider text-outline">
-                {{ locale === 'zh' ? '状态' : 'Status' }}
-              </th>
-              <th class="px-4 py-3 text-[10px] font-semibold uppercase tracking-wider text-outline">
-                {{ locale === 'zh' ? '参数' : 'Params' }}
-              </th>
-              <th class="px-4 py-3 text-[10px] font-semibold uppercase tracking-wider text-outline">
-                {{ locale === 'zh' ? '结果' : 'Results' }}
-              </th>
-              <th class="px-4 py-3 text-[10px] font-semibold uppercase tracking-wider text-outline">
-                {{ locale === 'zh' ? '耗时' : 'Duration' }}
-              </th>
-              <th class="px-4 py-3 text-[10px] font-semibold uppercase tracking-wider text-outline">
-                {{ locale === 'zh' ? '时间' : 'Time' }}
-              </th>
+              <th class="px-6 py-3 text-[10px] font-semibold uppercase tracking-wider text-outline">Platform</th>
+              <th class="px-4 py-3 text-[10px] font-semibold uppercase tracking-wider text-outline">Status</th>
+              <th class="px-4 py-3 text-[10px] font-semibold uppercase tracking-wider text-outline">Params</th>
+              <th class="px-4 py-3 text-[10px] font-semibold uppercase tracking-wider text-outline">Results</th>
+              <th class="px-4 py-3 text-[10px] font-semibold uppercase tracking-wider text-outline">Duration</th>
+              <th class="px-4 py-3 text-[10px] font-semibold uppercase tracking-wider text-outline">Time</th>
             </tr>
           </thead>
           <tbody>
@@ -345,9 +319,7 @@ onMounted(() => fetchJobs())
                     statusConfig[job.status]?.bg || 'bg-slate-100 text-slate-600',
                   ]"
                 >
-                  {{
-                    locale === 'zh' ? statusConfig[job.status]?.label : statusConfig[job.status]?.labelEn || job.status
-                  }}
+                  {{ statusConfig[job.status]?.labelEn || job.status }}
                 </span>
                 <span
                   v-if="job.status === 'running'"
@@ -385,7 +357,7 @@ onMounted(() => fetchJobs())
 
       <div v-if="filteredJobs.length === 0 && !loading" class="px-6 py-12 text-center">
         <span class="material-symbols-outlined text-3xl text-outline-variant">search_off</span>
-        <p class="text-sm text-outline mt-2">{{ locale === 'zh' ? '暂无爬虫任务' : 'No crawl jobs found' }}</p>
+        <p class="text-sm text-outline mt-2">No crawl jobs found</p>
       </div>
     </div>
   </div>

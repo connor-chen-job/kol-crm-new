@@ -51,8 +51,7 @@ function checkDuplicateHandles() {
   }
   if (matches.length > 0) {
     dupMatches.value = [...new Set(matches)].slice(0, 5)
-    dupWarning.value =
-      locale.value === 'zh' ? `账号已存在，无法重复录入` : `Handle already exists, cannot add duplicate`
+    dupWarning.value = `Handle already exists, cannot add duplicate`
     dupBlocked.value = true
   } else {
     dupWarning.value = ''
@@ -133,13 +132,13 @@ function toggleTag(tag: string) {
 async function handleSubmit() {
   // Simple validation — just check name
   if (!form.name.trim()) {
-    ElMessage.error(locale.value === 'zh' ? '请输入 KOL 名称' : 'KOL name is required')
+    ElMessage.error('KOL name is required')
     return
   }
 
   // Block if duplicate handle
   if (dupBlocked.value) {
-    ElMessage.error(locale.value === 'zh' ? '存在重复账号，无法提交' : 'Duplicate handle detected, cannot submit')
+    ElMessage.error('Duplicate handle detected, cannot submit')
     return
   }
 
@@ -157,7 +156,7 @@ async function handleSubmit() {
   try {
     if (isEdit.value) {
       await kolStore.updateKOL(kolId.value, payload)
-      ElMessage.success(locale.value === 'zh' ? '更新成功' : 'Updated')
+      ElMessage.success('Updated')
       router.push(`/kols/${kolId.value}`)
     } else {
       const newKol = await kolStore.createKOL(payload)
@@ -182,12 +181,12 @@ async function handleSubmit() {
           }
         }
       }
-      ElMessage.success(locale.value === 'zh' ? '创建成功' : 'Created')
+      ElMessage.success('Created')
       router.push('/kols')
     }
   } catch (err: any) {
     console.error('Submit error:', err)
-    let msg = locale.value === 'zh' ? '操作失败' : 'Operation failed'
+    let msg = 'Operation failed'
     const detail = err?.response?.data?.detail
     if (typeof detail === 'string') {
       msg = detail
@@ -212,10 +211,10 @@ async function handleSubmit() {
         @click="router.back()"
       >
         <span class="material-symbols-outlined text-lg">arrow_back</span>
-        {{ locale === 'zh' ? '返回' : 'Back' }}
+        Back
       </button>
       <h1 class="font-headline text-xl font-bold text-on-surface">
-        {{ isEdit ? (locale === 'zh' ? '编辑 KOL' : 'Edit KOL') : locale === 'zh' ? '新建 KOL' : 'New KOL' }}
+        {{ isEdit ? 'Edit KOL' : 'New KOL' }}
       </h1>
       <div></div>
     </div>
@@ -223,12 +222,10 @@ async function handleSubmit() {
     <div ref="formRef" class="max-w-3xl mx-auto space-y-5">
       <!-- Basic Info -->
       <div class="bg-surface-card rounded-xl p-4 md:p-6 shadow-[0_20px_40px_rgba(77,65,223,0.04)]">
-        <h3 class="font-headline font-bold text-on-surface mb-4">{{ locale === 'zh' ? '基本信息' : 'Basic Info' }}</h3>
+        <h3 class="font-headline font-bold text-on-surface mb-4">Basic Info</h3>
         <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
           <div>
-            <label class="text-xs text-outline uppercase tracking-wider font-medium mb-1.5 block"
-              >{{ locale === 'zh' ? 'KOL 名称' : 'KOL Name' }} *</label
-            >
+            <label class="text-xs text-outline uppercase tracking-wider font-medium mb-1.5 block">KOL Name *</label>
             <input
               v-model="form.name"
               placeholder="e.g. CryptoAlpha"
@@ -236,9 +233,7 @@ async function handleSubmit() {
             />
           </div>
           <div>
-            <label class="text-xs text-outline uppercase tracking-wider font-medium mb-1.5 block">{{
-              locale === 'zh' ? 'BD 联系人' : 'BD Contact'
-            }}</label>
+            <label class="text-xs text-outline uppercase tracking-wider font-medium mb-1.5 block">BD Contact</label>
             <input
               v-model="form.contact_person"
               placeholder="e.g. Alex"
@@ -253,7 +248,7 @@ async function handleSubmit() {
               v-model="form.region_id"
               class="w-full px-3 py-2.5 rounded-lg bg-surface-low text-sm text-on-surface border-none focus:outline-none focus:ring-2 focus:ring-primary/20 min-h-[44px]"
             >
-              <option value="">{{ locale === 'zh' ? '选择区域' : 'Select region' }}</option>
+              <option value="">Select region</option>
               <option v-for="r in regionOptions" :key="r.value" :value="r.value">{{ r.label }}</option>
             </select>
           </div>
@@ -261,9 +256,7 @@ async function handleSubmit() {
 
         <!-- Tags — use plain buttons, no el-select re-render -->
         <div class="mt-4">
-          <label class="text-xs text-outline uppercase tracking-wider font-medium mb-2 block">
-            {{ locale === 'zh' ? '标签' : 'Tags' }}
-          </label>
+          <label class="text-xs text-outline uppercase tracking-wider font-medium mb-2 block"> Tags </label>
           <div class="mb-2">
             <span class="text-[10px] text-primary uppercase tracking-wider font-bold mr-2">Product</span>
             <span
@@ -295,9 +288,7 @@ async function handleSubmit() {
             >
           </div>
           <!-- Show selected tags -->
-          <div v-if="form.tags.length" class="mt-2 text-xs text-outline">
-            {{ locale === 'zh' ? '已选' : 'Selected' }}: {{ form.tags.join(', ') }}
-          </div>
+          <div v-if="form.tags.length" class="mt-2 text-xs text-outline">Selected: {{ form.tags.join(', ') }}</div>
         </div>
 
         <div class="mb-3">
@@ -313,9 +304,7 @@ async function handleSubmit() {
       <!-- Platforms -->
       <div v-if="!isEdit" class="bg-surface-card rounded-xl p-4 md:p-6 shadow-[0_20px_40px_rgba(77,65,223,0.04)]">
         <div class="flex items-center justify-between mb-4">
-          <h3 class="font-headline font-bold text-on-surface">
-            {{ locale === 'zh' ? '平台账号' : 'Social Platforms' }}
-          </h3>
+          <h3 class="font-headline font-bold text-on-surface">Social Platforms</h3>
           <button
             type="button"
             class="flex items-center gap-1 text-xs text-primary font-medium cursor-pointer min-h-[44px]"

@@ -25,19 +25,19 @@ const form = reactive({
 
 // Permission definitions
 const allPermissions = [
-  { key: 'view_all_kols', label: 'View all KOLs', labelZh: '查看所有 KOL' },
-  { key: 'view_region_kols', label: 'View region KOLs', labelZh: '查看本区域 KOL' },
-  { key: 'create_kol', label: 'Create KOL', labelZh: '新建 KOL' },
-  { key: 'edit_kol', label: 'Edit KOL', labelZh: '编辑 KOL' },
-  { key: 'delete_kol', label: 'Delete KOL', labelZh: '删除 KOL' },
-  { key: 'export_kol', label: 'Export KOL', labelZh: '导出 KOL' },
-  { key: 'manage_campaigns', label: 'Manage campaigns', labelZh: '管理活动记录' },
-  { key: 'followup_all', label: 'Follow-up all KOLs', labelZh: '跟进所有 KOL' },
-  { key: 'followup_own', label: 'Follow-up own KOLs', labelZh: '跟进自己的 KOL' },
-  { key: 'view_crawler', label: 'View crawler', labelZh: '查看爬虫' },
-  { key: 'manage_crawler', label: 'Manage crawler', labelZh: '管理爬虫任务' },
-  { key: 'manage_users', label: 'Manage users', labelZh: '管理用户' },
-  { key: 'region_filter', label: 'Region filter', labelZh: '区域筛选' },
+  { key: 'view_all_kols', label: 'View all KOLs', labelZh: 'View all KOLs' },
+  { key: 'view_region_kols', label: 'View region KOLs', labelZh: 'View region KOLs' },
+  { key: 'create_kol', label: 'Create KOL', labelZh: 'Create KOL' },
+  { key: 'edit_kol', label: 'Edit KOL', labelZh: 'Edit KOL' },
+  { key: 'delete_kol', label: 'Delete KOL', labelZh: 'Delete KOL' },
+  { key: 'export_kol', label: 'Export KOL', labelZh: 'Export KOL' },
+  { key: 'manage_campaigns', label: 'Manage campaigns', labelZh: 'Manage campaigns' },
+  { key: 'followup_all', label: 'Follow-up all KOLs', labelZh: 'Follow-up all KOLs' },
+  { key: 'followup_own', label: 'Follow-up own KOLs', labelZh: 'Follow-up own KOLs' },
+  { key: 'view_crawler', label: 'View crawler', labelZh: 'View crawler' },
+  { key: 'manage_crawler', label: 'Manage crawler', labelZh: 'Manage crawler' },
+  { key: 'manage_users', label: 'Manage users', labelZh: 'Manage users' },
+  { key: 'region_filter', label: 'Region filter', labelZh: 'Region filter' },
 ]
 
 // Default permissions per role
@@ -183,19 +183,15 @@ onMounted(() => fetchUsers())
     <!-- Header -->
     <div class="flex items-end justify-between mb-6">
       <div>
-        <h1 class="font-headline text-3xl font-extrabold text-on-surface tracking-tight">
-          {{ locale === 'zh' ? '用户管理' : 'User Management' }}
-        </h1>
-        <p class="mt-1 text-sm text-on-surface-variant">
-          {{ locale === 'zh' ? '管理用户账号和角色权限' : 'Manage user accounts and role permissions' }}
-        </p>
+        <h1 class="font-headline text-3xl font-extrabold text-on-surface tracking-tight">User Management</h1>
+        <p class="mt-1 text-sm text-on-surface-variant">Manage user accounts and role permissions</p>
       </div>
       <button
         class="flex items-center gap-2 px-5 py-2.5 rounded-xl bg-gradient-to-r from-primary to-primary-container text-white text-sm font-semibold shadow-lg shadow-primary/20 transition cursor-pointer"
         @click="openCreateDialog"
       >
         <span class="material-symbols-outlined text-lg">person_add</span>
-        {{ locale === 'zh' ? '新建用户' : 'Add User' }}
+        Add User
       </button>
     </div>
 
@@ -204,21 +200,11 @@ onMounted(() => fetchUsers())
       <table class="w-full">
         <thead>
           <tr class="text-left">
-            <th class="px-6 py-4 text-[10px] font-semibold uppercase tracking-wider text-outline">
-              {{ locale === 'zh' ? '用户' : 'User' }}
-            </th>
-            <th class="px-4 py-4 text-[10px] font-semibold uppercase tracking-wider text-outline">
-              {{ locale === 'zh' ? '角色' : 'Role' }}
-            </th>
-            <th class="px-4 py-4 text-[10px] font-semibold uppercase tracking-wider text-outline">
-              {{ locale === 'zh' ? '权限' : 'Permissions' }}
-            </th>
-            <th class="px-4 py-4 text-[10px] font-semibold uppercase tracking-wider text-outline">
-              {{ locale === 'zh' ? '状态' : 'Status' }}
-            </th>
-            <th class="px-4 py-4 text-[10px] font-semibold uppercase tracking-wider text-outline">
-              {{ locale === 'zh' ? '操作' : 'Actions' }}
-            </th>
+            <th class="px-6 py-4 text-[10px] font-semibold uppercase tracking-wider text-outline">User</th>
+            <th class="px-4 py-4 text-[10px] font-semibold uppercase tracking-wider text-outline">Role</th>
+            <th class="px-4 py-4 text-[10px] font-semibold uppercase tracking-wider text-outline">Permissions</th>
+            <th class="px-4 py-4 text-[10px] font-semibold uppercase tracking-wider text-outline">Status</th>
+            <th class="px-4 py-4 text-[10px] font-semibold uppercase tracking-wider text-outline">Actions</th>
           </tr>
         </thead>
         <tbody>
@@ -371,7 +357,7 @@ onMounted(() => fetchUsers())
               <span class="material-symbols-outlined text-sm">
                 {{ form.permissions.includes(perm.key) ? 'check_box' : 'check_box_outline_blank' }}
               </span>
-              {{ locale === 'zh' ? perm.labelZh : perm.label }}
+              {{ perm.label }}
             </button>
           </div>
         </div>

@@ -30,14 +30,14 @@ const followUpNote = ref('')
 const followUpHistory = ref<{ status: string; note: string; time: string; user: string }[]>([])
 
 const statusOptions = [
-  { label: '待联系', value: 'pending', color: 'bg-slate-100 text-slate-600' },
-  { label: '已联系', value: 'contacted', color: 'bg-blue-100 text-blue-700' },
-  { label: '沟通中', value: 'negotiating', color: 'bg-amber-100 text-amber-700' },
-  { label: '已合作', value: 'agreed', color: 'bg-emerald-100 text-emerald-700' },
-  { label: '内容审核', value: 'content_review', color: 'bg-orange-100 text-orange-700' },
-  { label: '已发布', value: 'published', color: 'bg-emerald-100 text-emerald-700' },
-  { label: '已结算', value: 'paid', color: 'bg-emerald-100 text-emerald-700' },
-  { label: '暂搁置', value: 'on_hold', color: 'bg-red-100 text-red-700' },
+  { label: 'To Contact', value: 'pending', color: 'bg-slate-100 text-slate-600' },
+  { label: 'Contacted', value: 'contacted', color: 'bg-blue-100 text-blue-700' },
+  { label: 'Negotiating', value: 'negotiating', color: 'bg-amber-100 text-amber-700' },
+  { label: 'Agreed', value: 'agreed', color: 'bg-emerald-100 text-emerald-700' },
+  { label: 'Content Review', value: 'content_review', color: 'bg-orange-100 text-orange-700' },
+  { label: 'Published', value: 'published', color: 'bg-emerald-100 text-emerald-700' },
+  { label: 'Paid', value: 'paid', color: 'bg-emerald-100 text-emerald-700' },
+  { label: 'On Hold', value: 'on_hold', color: 'bg-red-100 text-red-700' },
 ]
 
 function statusLabel(val: string) {
@@ -52,7 +52,7 @@ function addFollowUp() {
   followUpHistory.value.unshift({
     status: followUpStatus.value,
     note: followUpNote.value,
-    time: new Date().toLocaleString('zh-CN'),
+    time: new Date().toLocaleString('en-US'),
     user: authStore.user?.full_name || '-',
   })
   followUpNote.value = ''
@@ -76,7 +76,7 @@ function fmt(num: number | null | undefined): string {
 
 function fmtDate(d: string | null | undefined): string {
   if (!d) return '-'
-  return new Date(d).toLocaleDateString('zh-CN', { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' })
+  return new Date(d).toLocaleDateString('en-US', { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' })
 }
 
 // Content — fetched from API, empty by default
@@ -193,7 +193,7 @@ const tabs = computed(() => [
           @click="router.push(`/kols/${kolId}/edit`)"
         >
           <span class="material-symbols-outlined text-lg">edit</span>
-          编辑
+          Edit
         </button>
       </div>
 
@@ -314,27 +314,27 @@ const tabs = computed(() => [
                 <div class="text-lg font-bold font-headline text-on-surface mt-0.5">{{ fmt(plat.followers) }}</div>
               </div>
               <div class="bg-surface-low rounded-lg p-3">
-                <div class="text-[10px] text-outline uppercase tracking-wider font-medium">互动率</div>
+                <div class="text-[10px] text-outline uppercase tracking-wider font-medium">Engagement</div>
                 <div class="text-lg font-bold font-headline text-primary mt-0.5">
                   {{ plat.engagement_rate || '-' }}%
                 </div>
               </div>
               <div class="bg-surface-low rounded-lg p-3">
-                <div class="text-[10px] text-outline uppercase tracking-wider font-medium">7d 浏览</div>
+                <div class="text-[10px] text-outline uppercase tracking-wider font-medium">7d Views</div>
                 <div class="text-lg font-bold font-headline text-on-surface mt-0.5">{{ fmt(plat.avg_views_7d) }}</div>
               </div>
               <div class="bg-surface-low rounded-lg p-3">
-                <div class="text-[10px] text-outline uppercase tracking-wider font-medium">7d 点赞</div>
+                <div class="text-[10px] text-outline uppercase tracking-wider font-medium">7d Likes</div>
                 <div class="text-lg font-bold font-headline text-on-surface mt-0.5">{{ fmt(plat.avg_likes_7d) }}</div>
               </div>
               <div class="bg-surface-low rounded-lg p-3">
-                <div class="text-[10px] text-outline uppercase tracking-wider font-medium">7d 转发</div>
+                <div class="text-[10px] text-outline uppercase tracking-wider font-medium">7d Retweets</div>
                 <div class="text-lg font-bold font-headline text-on-surface mt-0.5">
                   {{ fmt(plat.avg_retweets_7d) }}
                 </div>
               </div>
               <div class="bg-surface-low rounded-lg p-3">
-                <div class="text-[10px] text-outline uppercase tracking-wider font-medium">最近发帖</div>
+                <div class="text-[10px] text-outline uppercase tracking-wider font-medium">Last Post</div>
                 <div class="text-sm font-medium text-on-surface mt-0.5">{{ fmtDate(plat.last_post_time) }}</div>
               </div>
             </div>
@@ -360,9 +360,7 @@ const tabs = computed(() => [
             <div class="flex items-center gap-3 mb-2">
               <span class="material-symbols-outlined text-lg text-primary">campaign</span>
               <span class="text-sm font-semibold text-on-surface">{{ post.name }}</span>
-              <a :href="post.url" target="_blank" class="text-xs text-primary hover:underline ml-auto"
-                >{{ locale === 'zh' ? '查看原文' : 'View tweet' }} →</a
-              >
+              <a :href="post.url" target="_blank" class="text-xs text-primary hover:underline ml-auto">View tweet →</a>
             </div>
             <div v-if="post.metrics" class="grid grid-cols-3 md:grid-cols-6 gap-2 mt-2">
               <div class="bg-surface-low rounded-lg px-3 py-2 text-center">
@@ -398,17 +396,13 @@ const tabs = computed(() => [
           <div class="px-6 py-12 text-center">
             <span class="material-symbols-outlined text-4xl text-outline-variant">article</span>
             <p class="text-sm text-outline mt-2">
-              {{
-                locale === 'zh'
-                  ? '暂无内容数据，请在「活动记录」Tab 录入合作推文链接后自动获取转赞评'
-                  : 'No content data. Add tweet URLs in Campaigns tab to auto-fetch engagement metrics.'
-              }}
+              No content data. Add tweet URLs in Campaigns tab to auto-fetch engagement metrics.
             </p>
           </div>
         </div>
       </div>
 
-      <!-- Tab: Campaign Posts / 活动记录 -->
+      <!-- Tab: Campaign Posts -->
       <div v-if="activeTab === 'campaigns'" class="space-y-4">
         <!-- Add form (only for users with edit permission) -->
         <div v-if="canEdit" class="bg-surface-card rounded-xl p-5 shadow-[0_20px_40px_rgba(77,65,223,0.04)]">
@@ -417,13 +411,13 @@ const tabs = computed(() => [
             <input
               v-model="newCampaignName"
               type="text"
-              :placeholder="locale === 'zh' ? '活动名称（如：Q2 DeFi 推广）' : 'Campaign name (e.g. Q2 DeFi Push)'"
+              :placeholder="'Campaign name (e.g. Q2 DeFi Push)'"
               class="flex-1 px-3 py-2.5 rounded-lg bg-surface-low text-sm text-on-surface placeholder:text-outline border-none focus:outline-none focus:ring-2 focus:ring-primary/20 min-h-[44px]"
             />
             <input
               v-model="newCampaignUrl"
               type="text"
-              :placeholder="locale === 'zh' ? '推文链接' : 'Post URL (https://x.com/...)'"
+              :placeholder="'Post URL (https://x.com/...)'"
               class="flex-1 md:flex-[2] px-3 py-2.5 rounded-lg bg-surface-low text-sm text-on-surface placeholder:text-outline border-none focus:outline-none focus:ring-2 focus:ring-primary/20 min-h-[44px]"
               @keyup.enter="addCampaignPost"
             />
@@ -433,7 +427,7 @@ const tabs = computed(() => [
               @click="addCampaignPost"
             >
               <span class="material-symbols-outlined text-lg">add_link</span>
-              添加
+              Add
             </button>
           </div>
         </div>
@@ -442,7 +436,7 @@ const tabs = computed(() => [
         <div class="bg-surface-card rounded-xl shadow-[0_20px_40px_rgba(77,65,223,0.04)] overflow-hidden">
           <div class="px-6 py-4 flex items-center justify-between">
             <h3 class="font-headline font-bold text-on-surface">{{ t('detail.campaign_records') }}</h3>
-            <span class="text-xs text-outline">共 {{ campaignPosts.length }} 条</span>
+            <span class="text-xs text-outline">{{ campaignPosts.length }} records</span>
           </div>
 
           <div v-if="campaignPosts.length">
@@ -482,7 +476,7 @@ const tabs = computed(() => [
                 <button
                   v-if="canEdit && extractTweetId(post.url)"
                   class="p-1.5 rounded-lg hover:bg-surface-low transition cursor-pointer opacity-0 group-hover:opacity-100"
-                  :title="locale === 'zh' ? '刷新数据' : 'Refresh metrics'"
+                  title="Refresh metrics"
                   @click="refreshMetrics(post)"
                 >
                   <span class="material-symbols-outlined text-lg text-primary" :class="{ 'animate-spin': post.loading }"
@@ -520,14 +514,14 @@ const tabs = computed(() => [
               </div>
               <div v-else-if="post.loading" class="mt-3 ml-13 text-xs text-outline flex items-center gap-1">
                 <span class="material-symbols-outlined text-sm animate-spin">progress_activity</span>
-                {{ locale === 'zh' ? '正在获取推文数据...' : 'Fetching tweet metrics...' }}
+                Fetching tweet metrics...
               </div>
 
               <!-- Delete (only for editors) -->
               <button
                 v-if="canEdit"
                 class="p-1.5 rounded-lg hover:bg-red-50 transition cursor-pointer opacity-0 group-hover:opacity-100"
-                title="删除"
+                title="Delete"
                 @click="removeCampaignPost(idx)"
               >
                 <span class="material-symbols-outlined text-lg text-error">close</span>
@@ -538,9 +532,7 @@ const tabs = computed(() => [
           <div v-else class="px-6 py-12 text-center">
             <span class="material-symbols-outlined text-3xl text-outline-variant">link_off</span>
             <p class="text-sm text-outline mt-2">{{ t('detail.campaign_empty') }}</p>
-            <p v-if="canEdit" class="text-xs text-outline-variant mt-1">
-              {{ locale === 'zh' ? '在上方录入合作后发布的推文链接' : 'Add campaign post URLs above' }}
-            </p>
+            <p v-if="canEdit" class="text-xs text-outline-variant mt-1">Add campaign post URLs above</p>
           </div>
         </div>
       </div>
@@ -568,7 +560,7 @@ const tabs = computed(() => [
               class="px-4 py-2.5 rounded-lg bg-primary text-white text-sm font-medium hover:bg-primary-container transition cursor-pointer min-h-[44px]"
               @click="addFollowUp"
             >
-              提交
+              Submit
             </button>
           </div>
         </div>
@@ -612,19 +604,17 @@ const tabs = computed(() => [
           <h3 class="font-headline text-sm font-bold text-on-surface mb-3">{{ t('detail.basic_info') }}</h3>
           <div class="space-y-2 text-sm">
             <div class="flex justify-between">
-              <span class="text-outline">{{ locale === 'zh' ? 'BD 联系人' : 'BD Contact' }}</span
+              <span class="text-outline">BD Contact</span
               ><span class="text-on-surface">{{ kol.contact_person || '-' }}</span>
             </div>
             <div class="flex justify-between">
-              <span class="text-outline">{{ locale === 'zh' ? '区域' : 'Region' }}</span
-              ><span class="text-on-surface">{{ kol.region_id || '-' }}</span>
+              <span class="text-outline">Region</span><span class="text-on-surface">{{ kol.region_id || '-' }}</span>
             </div>
             <div class="flex justify-between">
-              <span class="text-outline">{{ locale === 'zh' ? '来源' : 'Source' }}</span
-              ><span class="text-on-surface">{{ kol.source }}</span>
+              <span class="text-outline">Source</span><span class="text-on-surface">{{ kol.source }}</span>
             </div>
             <div class="flex justify-between">
-              <span class="text-outline">{{ locale === 'zh' ? '录入时间' : 'Created' }}</span
+              <span class="text-outline">Created</span
               ><span class="text-on-surface">{{ fmtDate(kol.created_at) }}</span>
             </div>
           </div>

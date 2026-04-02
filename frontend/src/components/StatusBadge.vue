@@ -7,18 +7,21 @@ const props = defineProps<{
 }>()
 
 const statusMap: Record<string, { label: string; colors: string }> = {
-  [CollaborationStatus.YET_ASSIGNED_BD]: { label: '未分配BD', colors: 'bg-stone-100 text-stone-600' },
-  [CollaborationStatus.ASSIGNED_BD]: { label: '已分配BD', colors: 'bg-amber-100 text-amber-800' },
-  [CollaborationStatus.CONTACTED]: { label: '已联系', colors: 'bg-amber-100 text-amber-800' },
-  [CollaborationStatus.RESPONDED]: { label: '已回复', colors: 'bg-primary-fixed text-amber-900' },
-  [CollaborationStatus.CONFIRMED]: { label: '已确认', colors: 'bg-secondary-fixed/30 text-secondary' },
-  [CollaborationStatus.WHITELISTED]: { label: '已加白', colors: 'bg-emerald-100 text-emerald-800' },
-  [CollaborationStatus.REJECTED]: { label: '已拒绝', colors: 'bg-red-100 text-red-800' },
+  [CollaborationStatus.YET_ASSIGNED_BD]: { label: 'Yet assigned BD', colors: 'bg-stone-100 text-stone-600' },
+  [CollaborationStatus.ASSIGNED_BD]: { label: 'Assigned BD, but yet contacted', colors: 'bg-amber-100 text-amber-800' },
+  [CollaborationStatus.CONTACTED]: { label: 'Contacted, but yet response', colors: 'bg-amber-100 text-amber-800' },
+  [CollaborationStatus.RESPONDED]: { label: 'Responsed, negotiating', colors: 'bg-primary-fixed text-amber-900' },
+  [CollaborationStatus.CONFIRMED]: {
+    label: 'Confirmed, but yet whitelisted',
+    colors: 'bg-secondary-fixed/30 text-secondary',
+  },
+  [CollaborationStatus.WHITELISTED]: { label: 'Confirmed, whitelisted', colors: 'bg-emerald-100 text-emerald-800' },
+  [CollaborationStatus.REJECTED]: { label: 'Rejected', colors: 'bg-red-100 text-red-800' },
   // Campaign statuses
-  draft: { label: '草稿', colors: 'bg-stone-100 text-stone-600' },
-  active: { label: '进行中', colors: 'bg-amber-100 text-amber-800' },
-  paused: { label: '已暂停', colors: 'bg-secondary-fixed/30 text-secondary' },
-  completed: { label: '已完成', colors: 'bg-primary-fixed text-primary' },
+  draft: { label: 'Draft', colors: 'bg-stone-100 text-stone-600' },
+  active: { label: 'Active', colors: 'bg-amber-100 text-amber-800' },
+  paused: { label: 'Paused', colors: 'bg-secondary-fixed/30 text-secondary' },
+  completed: { label: 'Completed', colors: 'bg-primary-fixed text-primary' },
 }
 
 const config = computed(() => statusMap[props.status] || { label: props.status, colors: 'bg-stone-100 text-stone-600' })

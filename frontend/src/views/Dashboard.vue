@@ -42,14 +42,16 @@ const myFollowUps = ref<{ kol_name: string; status: string; last_update: string;
 const teamMembers = ref<any[]>([])
 
 const statusLabel: Record<string, string> = {
-  yet_assigned_bd: '未分配BD',
-  assigned_bd: '已分配BD',
-  contacted: '已联系',
-  responded: '已回复',
-  confirmed: '已确认',
-  whitelisted: '已加白',
-  rejected: '已拒绝',
+  yet_assigned_bd: 'Yet assigned BD',
+  assigned_bd: 'Assigned BD, but yet contacted',
+  contacted: 'Contacted, but yet response',
+  responded: 'Responsed, negotiating',
+  confirmed: 'Confirmed, but yet whitelisted',
+  whitelisted: 'Confirmed, whitelisted',
+  rejected: 'Rejected',
 }
+
+const allStatuses = ['yet_assigned_bd', 'assigned_bd', 'contacted', 'responded', 'confirmed', 'whitelisted', 'rejected']
 
 const statusColor: Record<string, string> = {
   yet_assigned_bd: 'bg-stone-100 text-stone-600',
@@ -239,7 +241,7 @@ onMounted(async () => {
               <span class="material-symbols-outlined text-xl text-emerald-600">verified</span>
             </div>
           </div>
-          <div class="text-xs text-on-surface-variant font-medium uppercase tracking-wider">已加白总数</div>
+          <div class="text-xs text-on-surface-variant font-medium uppercase tracking-wider">Total Whitelisted</div>
           <div class="text-3xl font-extrabold font-headline text-on-surface mt-1">
             {{ myStats.payfi_trading.total_whitelisted }}
           </div>
@@ -255,7 +257,7 @@ onMounted(async () => {
             {{ myStats.payfi_trading.meme_count }}
           </div>
           <div v-if="myStats.payfi_trading.avg_meme_rate" class="text-xs text-outline mt-1">
-            平均费率: {{ myStats.payfi_trading.avg_meme_rate.toFixed(2) }}%
+            Avg rate: {{ myStats.payfi_trading.avg_meme_rate.toFixed(2) }}%
           </div>
         </div>
         <div class="bg-surface-card rounded-xl p-5 shadow-[0_20px_40px_rgba(133,83,0,0.04)]">
@@ -280,7 +282,31 @@ onMounted(async () => {
             {{ myStats.payfi_trading.future_count }}
           </div>
           <div v-if="myStats.payfi_trading.avg_futures_rate" class="text-xs text-outline mt-1">
-            平均费率: {{ myStats.payfi_trading.avg_futures_rate.toFixed(2) }}%
+            Avg rate: {{ myStats.payfi_trading.avg_futures_rate.toFixed(2) }}%
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Status Breakdown -->
+    <div class="mb-6">
+      <h2 class="font-headline text-lg font-bold text-on-surface mb-4">Collaboration Status Breakdown</h2>
+      <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-7 gap-3">
+        <div
+          v-for="s in allStatuses"
+          :key="s"
+          class="bg-surface-card rounded-xl p-4 shadow-[0_20px_40px_rgba(133,83,0,0.04)]"
+        >
+          <span
+            :class="[
+              'inline-block text-xs font-medium px-2 py-0.5 rounded-full mb-2',
+              statusColor[s] || 'bg-stone-100 text-stone-600',
+            ]"
+          >
+            {{ statusLabel[s] }}
+          </span>
+          <div class="text-2xl font-extrabold font-headline text-on-surface">
+            {{ myStats.status_breakdown[s] || 0 }}
           </div>
         </div>
       </div>
@@ -293,34 +319,24 @@ onMounted(async () => {
     >
       <div class="px-6 py-4 flex items-center justify-between">
         <div>
-          <h2 class="font-headline font-bold text-on-surface">
-            {{ locale === 'zh' ? '团队成员' : 'Team Members' }}
-          </h2>
-          <p class="text-xs text-outline mt-0.5">{{ teamMembers.length }} {{ locale === 'zh' ? '人' : 'users' }}</p>
+          <h2 class="font-headline font-bold text-on-surface">Team Members</h2>
+          <p class="text-xs text-outline mt-0.5">{{ teamMembers.length }} users</p>
         </div>
         <button
           class="text-sm text-primary font-semibold hover:text-primary-container transition cursor-pointer"
           @click="router.push('/admin/users')"
         >
-          {{ locale === 'zh' ? '管理' : 'Manage' }}
+          Manage
         </button>
       </div>
       <div class="overflow-x-auto">
         <table class="w-full">
           <thead>
             <tr class="text-left">
-              <th class="px-6 py-3 text-[10px] font-bold uppercase tracking-wider text-outline">
-                {{ locale === 'zh' ? '成员' : 'Member' }}
-              </th>
-              <th class="px-4 py-3 text-[10px] font-bold uppercase tracking-wider text-outline">
-                {{ locale === 'zh' ? '角色' : 'Role' }}
-              </th>
-              <th class="px-4 py-3 text-[10px] font-bold uppercase tracking-wider text-outline">
-                {{ locale === 'zh' ? '区域' : 'Region' }}
-              </th>
-              <th class="px-4 py-3 text-[10px] font-bold uppercase tracking-wider text-outline">
-                {{ locale === 'zh' ? '状态' : 'Status' }}
-              </th>
+              <th class="px-6 py-3 text-[10px] font-bold uppercase tracking-wider text-outline">Member</th>
+              <th class="px-4 py-3 text-[10px] font-bold uppercase tracking-wider text-outline">Role</th>
+              <th class="px-4 py-3 text-[10px] font-bold uppercase tracking-wider text-outline">Region</th>
+              <th class="px-4 py-3 text-[10px] font-bold uppercase tracking-wider text-outline">Status</th>
             </tr>
           </thead>
           <tbody>

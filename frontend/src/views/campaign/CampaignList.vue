@@ -19,12 +19,12 @@ watch(
 )
 
 const statusOptions = [
-  { label: '全部', value: '' },
-  { label: '草稿', value: 'draft' },
-  { label: '进行中', value: 'active' },
-  { label: '已暂停', value: 'paused' },
-  { label: '已完成', value: 'completed' },
-  { label: '已取消', value: 'cancelled' },
+  { label: 'All', value: '' },
+  { label: 'Draft', value: 'draft' },
+  { label: 'Active', value: 'active' },
+  { label: 'Paused', value: 'paused' },
+  { label: 'Completed', value: 'completed' },
+  { label: 'Cancelled', value: 'cancelled' },
 ]
 
 function handleView(id: string) {
@@ -36,17 +36,17 @@ function handleReport(id: string) {
 }
 
 async function handleDelete(id: string) {
-  await ElMessageBox.confirm('确认删除该活动？', '提示', { type: 'warning' })
+  await ElMessageBox.confirm('Are you sure you want to delete this campaign?', 'Confirm', { type: 'warning' })
   try {
     await store.deleteCampaign(id)
-    ElMessage.success('删除成功')
+    ElMessage.success('Deleted successfully')
   } catch {
-    ElMessage.error('删除失败')
+    ElMessage.error('Delete failed')
   }
 }
 
 function formatCurrency(val: number): string {
-  return new Intl.NumberFormat('zh-CN', { style: 'currency', currency: 'CNY' }).format(val)
+  return new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' }).format(val)
 }
 
 // Placeholder for create dialog
@@ -61,42 +61,42 @@ const showCreateDialog = () => {
       <template #header>
         <div class="card-header">
           <div class="header-left">
-            <span style="font-weight: 600">活动列表</span>
+            <span style="font-weight: 600">Campaign List</span>
             <el-select
               v-model="store.statusFilter"
-              placeholder="筛选状态"
+              placeholder="Filter by status"
               clearable
               style="margin-left: 16px; width: 130px"
             >
               <el-option v-for="s in statusOptions" :key="s.value" :label="s.label" :value="s.value || undefined" />
             </el-select>
           </div>
-          <el-button type="primary" :icon="Plus" @click="showCreateDialog">新建活动</el-button>
+          <el-button type="primary" :icon="Plus" @click="showCreateDialog">New Campaign</el-button>
         </div>
       </template>
 
       <el-table v-loading="store.loading" :data="store.campaigns" stripe style="width: 100%">
-        <el-table-column prop="name" label="活动名称" min-width="200">
+        <el-table-column prop="name" label="Campaign Name" min-width="200">
           <template #default="{ row }">
             <el-link type="primary" @click="handleView(row.id)">{{ row.name }}</el-link>
           </template>
         </el-table-column>
-        <el-table-column prop="status" label="状态" width="100">
+        <el-table-column prop="status" label="Status" width="100">
           <template #default="{ row }">
             <StatusBadge :status="row.status" />
           </template>
         </el-table-column>
-        <el-table-column prop="start_date" label="开始日期" width="120" />
-        <el-table-column prop="end_date" label="结束日期" width="120" />
-        <el-table-column prop="budget" label="预算" width="130">
+        <el-table-column prop="start_date" label="Start Date" width="120" />
+        <el-table-column prop="end_date" label="End Date" width="120" />
+        <el-table-column prop="budget" label="Budget" width="130">
           <template #default="{ row }">{{ formatCurrency(row.budget) }}</template>
         </el-table-column>
-        <el-table-column prop="collaboration_count" label="合作数" width="80" />
-        <el-table-column label="操作" width="220" fixed="right">
+        <el-table-column prop="collaboration_count" label="Collabs" width="80" />
+        <el-table-column label="Actions" width="220" fixed="right">
           <template #default="{ row }">
-            <el-button size="small" @click="handleView(row.id)">详情</el-button>
-            <el-button size="small" type="success" @click="handleReport(row.id)">报告</el-button>
-            <el-button size="small" type="danger" @click="handleDelete(row.id)">删除</el-button>
+            <el-button size="small" @click="handleView(row.id)">Details</el-button>
+            <el-button size="small" type="success" @click="handleReport(row.id)">Report</el-button>
+            <el-button size="small" type="danger" @click="handleDelete(row.id)">Delete</el-button>
           </template>
         </el-table-column>
       </el-table>

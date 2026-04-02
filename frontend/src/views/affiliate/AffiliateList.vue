@@ -22,13 +22,13 @@ const affiliates = ref<Affiliate[]>([])
 const regionFilter = ref('')
 
 const regionOptions = [
-  { label: '全部', value: '' },
-  { label: '中国', value: 'CN' },
-  { label: '美国', value: 'US' },
-  { label: '日本', value: 'JP' },
-  { label: '韩国', value: 'KR' },
-  { label: '东南亚', value: 'SEA' },
-  { label: '欧洲', value: 'EU' },
+  { label: 'All', value: '' },
+  { label: 'China', value: 'CN' },
+  { label: 'US', value: 'US' },
+  { label: 'Japan', value: 'JP' },
+  { label: 'Korea', value: 'KR' },
+  { label: 'SEA', value: 'SEA' },
+  { label: 'Europe', value: 'EU' },
 ]
 
 async function fetchAffiliates() {
@@ -67,7 +67,7 @@ function onRegionChange() {
 }
 
 function formatCurrency(val: number): string {
-  return new Intl.NumberFormat('zh-CN', { style: 'currency', currency: 'CNY' }).format(val)
+  return new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' }).format(val)
 }
 </script>
 
@@ -77,10 +77,10 @@ function formatCurrency(val: number): string {
       <template #header>
         <div class="card-header">
           <div class="header-left">
-            <span style="font-weight: 600">Affiliate 列表</span>
+            <span style="font-weight: 600">Affiliate List</span>
             <el-select
               v-model="regionFilter"
-              placeholder="筛选地区"
+              placeholder="Filter by region"
               clearable
               style="margin-left: 16px; width: 130px"
               @change="onRegionChange"
@@ -92,25 +92,25 @@ function formatCurrency(val: number): string {
       </template>
 
       <el-table v-loading="loading" :data="affiliates" stripe style="width: 100%">
-        <el-table-column prop="name" label="名称" min-width="180" />
-        <el-table-column prop="platform" label="平台" width="120" />
-        <el-table-column prop="region" label="地区" width="80" />
-        <el-table-column prop="commission_rate" label="佣金比例" width="100">
+        <el-table-column prop="name" label="Name" min-width="180" />
+        <el-table-column prop="platform" label="Platform" width="120" />
+        <el-table-column prop="region" label="Region" width="80" />
+        <el-table-column prop="commission_rate" label="Commission" width="100">
           <template #default="{ row }">{{ (row.commission_rate * 100).toFixed(1) }}%</template>
         </el-table-column>
-        <el-table-column prop="total_clicks" label="总点击" width="100" sortable />
-        <el-table-column prop="total_conversions" label="总转化" width="100" sortable />
-        <el-table-column prop="total_revenue" label="总收入" width="130" sortable>
+        <el-table-column prop="total_clicks" label="Clicks" width="100" sortable />
+        <el-table-column prop="total_conversions" label="Conversions" width="100" sortable />
+        <el-table-column prop="total_revenue" label="Revenue" width="130" sortable>
           <template #default="{ row }">{{ formatCurrency(row.total_revenue) }}</template>
         </el-table-column>
-        <el-table-column prop="status" label="状态" width="100">
+        <el-table-column prop="status" label="Status" width="100">
           <template #default="{ row }">
             <el-tag :type="row.status === 'active' ? 'success' : 'info'" size="small">
-              {{ row.status === 'active' ? '活跃' : '非活跃' }}
+              {{ row.status === 'active' ? 'Active' : 'Inactive' }}
             </el-tag>
           </template>
         </el-table-column>
-        <el-table-column prop="created_at" label="创建时间" width="120" />
+        <el-table-column prop="created_at" label="Created" width="120" />
       </el-table>
 
       <div class="pagination-wrapper">

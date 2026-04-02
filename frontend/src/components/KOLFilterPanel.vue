@@ -28,19 +28,19 @@ const filters = reactive({
 })
 
 const regionOptions = [
-  { label: '全部区域', value: '' },
-  { label: '美国', value: 'US' },
-  { label: '中国', value: 'CN' },
-  { label: '亚太', value: 'APAC' },
-  { label: '日本', value: 'JP' },
-  { label: '韩国', value: 'KR' },
-  { label: '欧洲', value: 'EU' },
-  { label: '拉美', value: 'LATAM' },
-  { label: '中东非洲', value: 'MEA' },
+  { label: 'All Regions', value: '' },
+  { label: 'US', value: 'US' },
+  { label: 'China', value: 'CN' },
+  { label: 'APAC', value: 'APAC' },
+  { label: 'Japan', value: 'JP' },
+  { label: 'Korea', value: 'KR' },
+  { label: 'Europe', value: 'EU' },
+  { label: 'LATAM', value: 'LATAM' },
+  { label: 'MEA', value: 'MEA' },
 ]
 
 const platformOptions = [
-  { label: '全部平台', value: '' },
+  { label: 'All Platforms', value: '' },
   { label: 'Twitter / X', value: 'twitter' },
   { label: 'YouTube', value: 'youtube' },
   { label: 'Telegram', value: 'telegram' },
@@ -49,7 +49,7 @@ const platformOptions = [
 ]
 
 const followerPresets = [
-  { label: '不限', min: undefined, max: undefined },
+  { label: 'Any', min: undefined, max: undefined },
   { label: '< 10K', min: undefined, max: 10000 },
   { label: '10K - 100K', min: 10000, max: 100000 },
   { label: '100K - 500K', min: 100000, max: 500000 },
@@ -58,9 +58,9 @@ const followerPresets = [
 ]
 
 const collabOptions = [
-  { label: '全部', value: '' },
-  { label: '已合作', value: 'yes' },
-  { label: '未合作', value: 'no' },
+  { label: 'All', value: '' },
+  { label: 'Collaborated', value: 'yes' },
+  { label: 'Not Yet', value: 'no' },
 ]
 
 const productTags = ['Swap', 'Meme', 'RWA', 'Card', 'Future', 'Earn', 'US Stocks', 'QR Payment', 'Predictive Market']
@@ -68,9 +68,9 @@ const cryptoTags = ['DeFi', 'NFT', 'Trading', 'AI', 'Gaming', 'Infrastructure', 
 const tagOptions = [...productTags, ...cryptoTags]
 
 const sourceOptions = [
-  { label: locale.value === 'zh' ? '全部来源' : 'All Sources', value: '' },
-  { label: locale.value === 'zh' ? '爬虫抓取' : 'Crawler', value: 'crawler' },
-  { label: locale.value === 'zh' ? '内部导入' : 'Manual', value: 'manual' },
+  { label: 'All Sources', value: '' },
+  { label: 'Crawler', value: 'crawler' },
+  { label: 'Manual', value: 'manual' },
 ]
 
 function toggleTag(tag: string) {
@@ -193,7 +193,7 @@ function countActiveFilters(): number {
           class="px-5 py-2.5 rounded-xl bg-primary text-white text-sm font-semibold hover:bg-primary-container transition cursor-pointer min-h-[44px]"
           @click="handleSearch"
         >
-          搜索
+          Search
         </button>
       </div>
     </div>
@@ -260,9 +260,7 @@ function countActiveFilters(): number {
 
         <!-- Source -->
         <div>
-          <div class="text-xs text-outline uppercase tracking-wider font-medium mb-2">
-            {{ locale === 'zh' ? '数据来源' : 'Source' }}
-          </div>
+          <div class="text-xs text-outline uppercase tracking-wider font-medium mb-2">Source</div>
           <div class="flex gap-1.5">
             <button
               v-for="opt in sourceOptions"

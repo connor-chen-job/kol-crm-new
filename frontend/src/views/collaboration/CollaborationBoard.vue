@@ -12,13 +12,13 @@ const store = useCollaborationStore()
 const loading = ref(false)
 
 const columnLabels: Record<string, string> = {
-  [CollaborationStatus.YET_ASSIGNED_BD]: '未分配BD',
-  [CollaborationStatus.ASSIGNED_BD]: '已分配BD',
-  [CollaborationStatus.CONTACTED]: '已联系',
-  [CollaborationStatus.RESPONDED]: '已回复',
-  [CollaborationStatus.CONFIRMED]: '已确认',
-  [CollaborationStatus.WHITELISTED]: '已加白',
-  [CollaborationStatus.REJECTED]: '已拒绝',
+  [CollaborationStatus.YET_ASSIGNED_BD]: 'Yet assigned BD',
+  [CollaborationStatus.ASSIGNED_BD]: 'Assigned BD, but yet contacted',
+  [CollaborationStatus.CONTACTED]: 'Contacted, but yet response',
+  [CollaborationStatus.RESPONDED]: 'Responsed, negotiating',
+  [CollaborationStatus.CONFIRMED]: 'Confirmed, but yet whitelisted',
+  [CollaborationStatus.WHITELISTED]: 'Confirmed, whitelisted',
+  [CollaborationStatus.REJECTED]: 'Rejected',
 }
 
 const columnColors: Record<string, string> = {
@@ -31,7 +31,7 @@ const columnColors: Record<string, string> = {
   [CollaborationStatus.REJECTED]: '#ba1a1a',
 }
 
-// Define the next status for each (for the "推进" button)
+// Define the next status for each (for the "Advance" button)
 const nextStatusMap: Record<string, CollaborationStatus | null> = {
   [CollaborationStatus.YET_ASSIGNED_BD]: CollaborationStatus.ASSIGNED_BD,
   [CollaborationStatus.ASSIGNED_BD]: CollaborationStatus.CONTACTED,
@@ -69,15 +69,15 @@ async function moveToNextStatus(collab: Collaboration) {
 
   try {
     await store.updateStatus(collab.id, next)
-    ElMessage.success('状态已更新')
+    ElMessage.success('Status updated')
   } catch {
-    ElMessage.error('更新失败')
+    ElMessage.error('Update failed')
   }
 }
 
 function formatCurrency(val: number | null): string {
   if (val === null) return '-'
-  return new Intl.NumberFormat('zh-CN', { style: 'currency', currency: 'CNY' }).format(val)
+  return new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' }).format(val)
 }
 </script>
 

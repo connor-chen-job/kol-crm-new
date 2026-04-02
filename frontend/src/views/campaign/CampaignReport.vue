@@ -30,30 +30,30 @@ const dailyChartOption = computed(() => {
   if (!store.report?.daily_metrics) return {}
   const dates = store.report.daily_metrics.map((d) => d.date)
   return {
-    title: { text: '每日趋势', left: 'center' },
+    title: { text: 'Daily Trends', left: 'center' },
     tooltip: { trigger: 'axis' },
-    legend: { bottom: 0, data: ['点击', '转化', '收入'] },
+    legend: { bottom: 0, data: ['Clicks', 'Conversions', 'Revenue'] },
     grid: { left: '3%', right: '4%', bottom: '15%', containLabel: true },
     xAxis: { type: 'category', data: dates },
     yAxis: [
-      { type: 'value', name: '数量' },
-      { type: 'value', name: '收入', position: 'right' },
+      { type: 'value', name: 'Count' },
+      { type: 'value', name: 'Revenue', position: 'right' },
     ],
     series: [
       {
-        name: '点击',
+        name: 'Clicks',
         type: 'line',
         data: store.report.daily_metrics.map((d) => d.clicks),
         smooth: true,
       },
       {
-        name: '转化',
+        name: 'Conversions',
         type: 'line',
         data: store.report.daily_metrics.map((d) => d.conversions),
         smooth: true,
       },
       {
-        name: '收入',
+        name: 'Revenue',
         type: 'bar',
         yAxisIndex: 1,
         data: store.report.daily_metrics.map((d) => d.revenue),
@@ -63,27 +63,27 @@ const dailyChartOption = computed(() => {
 })
 
 function formatCurrency(val: number): string {
-  return new Intl.NumberFormat('zh-CN', { style: 'currency', currency: 'CNY' }).format(val)
+  return new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' }).format(val)
 }
 </script>
 
 <template>
   <div v-loading="loading" class="campaign-report">
     <div class="page-actions">
-      <el-button :icon="ArrowLeft" @click="router.push(`/campaigns/${campaignId}`)">返回详情</el-button>
+      <el-button :icon="ArrowLeft" @click="router.push(`/campaigns/${campaignId}`)">Back to Details</el-button>
     </div>
 
     <template v-if="store.report">
       <!-- Summary -->
       <el-row :gutter="20" class="summary-row">
         <el-col :span="6">
-          <el-statistic title="总点击" :value="store.report.total_clicks" />
+          <el-statistic title="Total Clicks" :value="store.report.total_clicks" />
         </el-col>
         <el-col :span="6">
-          <el-statistic title="总转化" :value="store.report.total_conversions" />
+          <el-statistic title="Total Conversions" :value="store.report.total_conversions" />
         </el-col>
         <el-col :span="6">
-          <el-statistic title="总收入" :value="store.report.total_revenue" prefix="¥" :precision="2" />
+          <el-statistic title="Total Revenue" :value="store.report.total_revenue" prefix="$" :precision="2" />
         </el-col>
         <el-col :span="6">
           <el-statistic title="ROI" :value="store.report.roi" suffix="%" :precision="1" />
@@ -97,12 +97,12 @@ function formatCurrency(val: number): string {
 
       <!-- Daily Metrics Table -->
       <el-card shadow="never" style="margin-top: 16px">
-        <template #header><span style="font-weight: 600">每日数据</span></template>
+        <template #header><span style="font-weight: 600">Daily Data</span></template>
         <el-table :data="store.report.daily_metrics" stripe>
-          <el-table-column prop="date" label="日期" width="120" />
-          <el-table-column prop="clicks" label="点击" width="100" sortable />
-          <el-table-column prop="conversions" label="转化" width="100" sortable />
-          <el-table-column prop="revenue" label="收入" width="130" sortable>
+          <el-table-column prop="date" label="Date" width="120" />
+          <el-table-column prop="clicks" label="Clicks" width="100" sortable />
+          <el-table-column prop="conversions" label="Conversions" width="100" sortable />
+          <el-table-column prop="revenue" label="Revenue" width="130" sortable>
             <template #default="{ row }">{{ formatCurrency(row.revenue) }}</template>
           </el-table-column>
         </el-table>

@@ -19,12 +19,12 @@ const form = reactive({
 
 const rules: FormRules = {
   email: [
-    { required: true, message: '请输入邮箱', trigger: 'blur' },
-    { type: 'email', message: '请输入有效邮箱', trigger: 'blur' },
+    { required: true, message: 'Please enter your email', trigger: 'blur' },
+    { type: 'email', message: 'Please enter a valid email', trigger: 'blur' },
   ],
   password: [
-    { required: true, message: '请输入密码', trigger: 'blur' },
-    { min: 6, message: '密码至少6位', trigger: 'blur' },
+    { required: true, message: 'Please enter your password', trigger: 'blur' },
+    { min: 6, message: 'Password must be at least 6 characters', trigger: 'blur' },
   ],
 }
 
@@ -51,11 +51,11 @@ async function doLogin(email: string, password: string) {
   loading.value = true
   try {
     await authStore.login({ email, password })
-    ElMessage.success('登录成功')
+    ElMessage.success('Login successful')
     const redirect = (route.query.redirect as string) || '/dashboard'
     router.push(redirect)
   } catch (err: any) {
-    ElMessage.error(err.response?.data?.detail || '登录失败，请检查账号密码')
+    ElMessage.error(err.response?.data?.detail || 'Login failed, please check your credentials')
   } finally {
     loading.value = false
   }

@@ -45,13 +45,13 @@ const whitelistForm = ref<WhitelistPayload>({
 const whitelistSubmitting = ref(false)
 
 const statusLabels: Record<string, string> = {
-  [CollaborationStatus.YET_ASSIGNED_BD]: '未分配BD',
-  [CollaborationStatus.ASSIGNED_BD]: '已分配BD',
-  [CollaborationStatus.CONTACTED]: '已联系',
-  [CollaborationStatus.RESPONDED]: '已回复',
-  [CollaborationStatus.CONFIRMED]: '已确认',
-  [CollaborationStatus.WHITELISTED]: '已加白',
-  [CollaborationStatus.REJECTED]: '已拒绝',
+  [CollaborationStatus.YET_ASSIGNED_BD]: 'Yet assigned BD',
+  [CollaborationStatus.ASSIGNED_BD]: 'Assigned BD, but yet contacted',
+  [CollaborationStatus.CONTACTED]: 'Contacted, but yet response',
+  [CollaborationStatus.RESPONDED]: 'Responsed, negotiating',
+  [CollaborationStatus.CONFIRMED]: 'Confirmed, but yet whitelisted',
+  [CollaborationStatus.WHITELISTED]: 'Confirmed, whitelisted',
+  [CollaborationStatus.REJECTED]: 'Rejected',
 }
 
 const rebateOptions = [
@@ -107,7 +107,7 @@ async function handleSave() {
         assigned_bd: form.value.assigned_bd || undefined,
       }
       const created = await store.createCollaboration(payload)
-      ElMessage.success('创建成功')
+      ElMessage.success('Created successfully')
       router.push(`/collaborations/${created.id}`)
     } else {
       await store.updateCollaboration(collabId.value, {
@@ -115,10 +115,10 @@ async function handleSave() {
         contract_notes: form.value.contract_notes || undefined,
         publish_deadline: form.value.publish_deadline || undefined,
       })
-      ElMessage.success('保存成功')
+      ElMessage.success('Saved successfully')
     }
   } catch (err: any) {
-    ElMessage.error(err.response?.data?.detail || '操作失败')
+    ElMessage.error(err.response?.data?.detail || 'Operation failed')
   } finally {
     submitting.value = false
   }
@@ -132,9 +132,9 @@ async function handleStatusChange(status: CollaborationStatus) {
   }
   try {
     await store.updateStatus(collabId.value, status)
-    ElMessage.success('状态已更新')
+    ElMessage.success('Status updated')
   } catch {
-    ElMessage.error('状态更新失败')
+    ElMessage.error('Status update failed')
   }
 }
 
@@ -158,10 +158,10 @@ async function handleWhitelistSubmit() {
       card_vip_type: whitelistForm.value.card_vip_type || undefined,
       whitelisted_date: whitelistForm.value.whitelisted_date || undefined,
     })
-    ElMessage.success('加白成功')
+    ElMessage.success('Whitelisted successfully')
     whitelistDialogVisible.value = false
   } catch (err: any) {
-    ElMessage.error(err.response?.data?.detail || '加白失败')
+    ElMessage.error(err.response?.data?.detail || 'Whitelist failed')
   } finally {
     whitelistSubmitting.value = false
   }
@@ -169,15 +169,15 @@ async function handleWhitelistSubmit() {
 
 async function handleAddLink() {
   if (!linkForm.value.url || !linkForm.value.platform) {
-    ElMessage.warning('请填写链接和平台')
+    ElMessage.warning('Please fill in link and platform')
     return
   }
   try {
     await store.addLink(collabId.value, linkForm.value)
     linkForm.value = { url: '', platform: '' }
-    ElMessage.success('链接已添加')
+    ElMessage.success('Link added')
   } catch {
-    ElMessage.error('添加链接失败')
+    ElMessage.error('Failed to add link')
   }
 }
 
@@ -190,7 +190,7 @@ const showCardVip = computed(() => whitelistForm.value.rebate_type?.includes(Reb
 <template>
   <div v-loading="loading" class="collaboration-form">
     <div class="page-actions">
-      <el-button :icon="ArrowLeft" @click="router.push('/collaborations')">返回看板</el-button>
+      <el-button :icon="ArrowLeft" @click="router.push('/collaborations')">Back to Board</el-button>
       <div class="status-actions">
         <StatusBadge v-if="store.currentCollaboration" :status="store.currentCollaboration.status" />
         <el-button
@@ -199,7 +199,7 @@ const showCardVip = computed(() => whitelistForm.value.rebate_type?.includes(Reb
           size="small"
           @click="handleAdvanceStatus"
         >
-          推进至 {{ statusLabels[nextStatusMap[store.currentCollaboration.status]!] }} &rarr;
+          Advance to {{ statusLabels[nextStatusMap[store.currentCollaboration.status]!] }} &rarr;
         </el-button>
       </div>
     </div>
@@ -207,44 +207,44 @@ const showCardVip = computed(() => whitelistForm.value.rebate_type?.includes(Reb
     <el-form ref="formRef" :model="form" label-width="100px" style="max-width: 700px">
       <!-- Basic Info (for new collaborations) -->
       <el-card v-if="isNew" shadow="never" style="margin-bottom: 16px">
-        <template #header><span style="font-weight: 600">基本信息</span></template>
+        <template #header><span style="font-weight: 600">Basic Info</span></template>
         <el-form-item label="KOL ID" prop="kol_id">
-          <el-input v-model="form.kol_id" placeholder="输入KOL ID" />
+          <el-input v-model="form.kol_id" placeholder="Enter KOL ID" />
         </el-form-item>
-        <el-form-item label="活动 ID" prop="campaign_id">
-          <el-input v-model="form.campaign_id" placeholder="输入活动ID" />
+        <el-form-item label="Campaign ID" prop="campaign_id">
+          <el-input v-model="form.campaign_id" placeholder="Enter Campaign ID" />
         </el-form-item>
-        <el-form-item label="负责BD">
-          <el-input v-model="form.assigned_bd" placeholder="负责BD的用户ID（可选，不填则为未分配）" />
+        <el-form-item label="Assigned BD">
+          <el-input v-model="form.assigned_bd" placeholder="BD user ID (optional, leave blank for unassigned)" />
         </el-form-item>
       </el-card>
 
       <!-- Detail Info (for existing collaborations) -->
       <el-card v-if="!isNew" shadow="never" style="margin-bottom: 16px">
-        <template #header><span style="font-weight: 600">合作详情</span></template>
+        <template #header><span style="font-weight: 600">Collaboration Details</span></template>
         <el-form-item label="KOL">
           <span>{{ store.currentCollaboration?.kol_name || '-' }}</span>
         </el-form-item>
-        <el-form-item label="活动">
+        <el-form-item label="Campaign">
           <span>{{ store.currentCollaboration?.campaign_name || '-' }}</span>
         </el-form-item>
-        <el-form-item label="协议价格">
+        <el-form-item label="Agreed Price">
           <el-input-number
             v-model="form.agreed_price"
             :min="0"
             :precision="2"
-            placeholder="价格"
+            placeholder="Price"
             style="width: 200px"
           />
         </el-form-item>
-        <el-form-item label="合同备注">
-          <el-input v-model="form.contract_notes" type="textarea" :rows="3" placeholder="合同备注信息" />
+        <el-form-item label="Contract Notes">
+          <el-input v-model="form.contract_notes" type="textarea" :rows="3" placeholder="Contract notes" />
         </el-form-item>
-        <el-form-item label="发布截止">
+        <el-form-item label="Publish Deadline">
           <el-date-picker
             v-model="form.publish_deadline"
             type="date"
-            placeholder="选择发布截止日期"
+            placeholder="Select publish deadline"
             value-format="YYYY-MM-DD"
           />
         </el-form-item>
@@ -258,8 +258,8 @@ const showCardVip = computed(() => whitelistForm.value.rebate_type?.includes(Reb
       >
         <template #header>
           <div style="display: flex; align-items: center; gap: 8px">
-            <span style="font-weight: 600">加白信息</span>
-            <el-tag type="success" size="small">已加白</el-tag>
+            <span style="font-weight: 600">Whitelist Info</span>
+            <el-tag type="success" size="small">Whitelisted</el-tag>
           </div>
         </template>
         <el-descriptions :column="2" border size="small">
@@ -269,7 +269,7 @@ const showCardVip = computed(() => whitelistForm.value.rebate_type?.includes(Reb
           <el-descriptions-item label="Wallet ID (PayFi)">
             {{ store.currentCollaboration.wallet_id || '-' }}
           </el-descriptions-item>
-          <el-descriptions-item label="Rebate 类型">
+          <el-descriptions-item label="Rebate Type">
             <el-tag
               v-for="rt in store.currentCollaboration.rebate_type"
               :key="rt"
@@ -298,7 +298,7 @@ const showCardVip = computed(() => whitelistForm.value.rebate_type?.includes(Reb
           <el-descriptions-item label="Card VIP Type">
             {{ store.currentCollaboration.card_vip_type || '-' }}
           </el-descriptions-item>
-          <el-descriptions-item label="加白日期">
+          <el-descriptions-item label="Whitelist Date">
             {{ store.currentCollaboration.whitelisted_date || '-' }}
           </el-descriptions-item>
         </el-descriptions>
@@ -306,36 +306,36 @@ const showCardVip = computed(() => whitelistForm.value.rebate_type?.includes(Reb
 
       <!-- Links (for existing collaborations) -->
       <el-card v-if="!isNew" shadow="never" style="margin-bottom: 16px">
-        <template #header><span style="font-weight: 600">推广链接</span></template>
+        <template #header><span style="font-weight: 600">Promotion Links</span></template>
         <div v-if="store.currentCollaboration?.links?.length" style="margin-bottom: 16px">
           <el-table :data="store.currentCollaboration.links" stripe size="small">
-            <el-table-column prop="platform" label="平台" width="100" />
-            <el-table-column prop="url" label="链接">
+            <el-table-column prop="platform" label="Platform" width="100" />
+            <el-table-column prop="url" label="Link">
               <template #default="{ row }">
                 <el-link :href="row.url" target="_blank" type="primary">{{ row.url }}</el-link>
               </template>
             </el-table-column>
-            <el-table-column prop="published_at" label="发布时间" width="160">
+            <el-table-column prop="published_at" label="Published At" width="160">
               <template #default="{ row }">{{ row.published_at || '-' }}</template>
             </el-table-column>
           </el-table>
         </div>
         <div style="display: flex; gap: 8px; align-items: flex-start">
-          <el-select v-model="linkForm.platform" placeholder="平台" style="width: 140px">
+          <el-select v-model="linkForm.platform" placeholder="Platform" style="width: 140px">
             <el-option v-for="p in platformOptions" :key="p" :label="p" :value="p.toLowerCase()" />
           </el-select>
-          <el-input v-model="linkForm.url" placeholder="推广链接URL" style="flex: 1" />
-          <el-button type="primary" :icon="Plus" @click="handleAddLink">添加</el-button>
+          <el-input v-model="linkForm.url" placeholder="Promotion link URL" style="flex: 1" />
+          <el-button type="primary" :icon="Plus" @click="handleAddLink">Add</el-button>
         </div>
       </el-card>
 
       <div class="step-nav">
-        <el-button type="success" :loading="submitting" @click="handleSave">保存</el-button>
+        <el-button type="success" :loading="submitting" @click="handleSave">Save</el-button>
       </div>
 
       <!-- Status Change (for existing collaborations) -->
       <el-card v-if="!isNew && store.currentCollaboration" shadow="never" style="margin-top: 16px">
-        <template #header><span style="font-weight: 600">状态变更</span></template>
+        <template #header><span style="font-weight: 600">Status Change</span></template>
         <el-space wrap>
           <el-button
             v-for="s in Object.values(CollaborationStatus)"
@@ -352,19 +352,26 @@ const showCardVip = computed(() => whitelistForm.value.rebate_type?.includes(Reb
     </el-form>
 
     <!-- Whitelist Dialog -->
-    <el-dialog v-model="whitelistDialogVisible" title="加白流程 - 信息收集" width="600px" :close-on-click-modal="false">
+    <el-dialog
+      v-model="whitelistDialogVisible"
+      title="Whitelist Process - Info Collection"
+      width="600px"
+      :close-on-click-modal="false"
+    >
       <el-form label-width="140px">
         <el-form-item label="KOL Name">
           <span style="font-weight: 600">{{ store.currentCollaboration?.kol_name }}</span>
         </el-form-item>
 
         <el-form-item label="Referral Code">
-          <el-input v-model="whitelistForm.referral_code" placeholder="输入Referral Code" />
+          <el-input v-model="whitelistForm.referral_code" placeholder="Enter Referral Code" />
         </el-form-item>
 
         <el-form-item label="Wallet ID (PayFi)">
           <el-input v-model="whitelistForm.wallet_id" placeholder="PayFi Wallet ID" />
-          <div style="font-size: 12px; color: #909399; margin-top: 4px">仅 PayFi 需要，不会上传至系统</div>
+          <div style="font-size: 12px; color: #909399; margin-top: 4px">
+            Only required for PayFi, will not be uploaded to the system
+          </div>
         </el-form-item>
 
         <el-form-item label="Rebate Type">
@@ -402,24 +409,26 @@ const showCardVip = computed(() => whitelistForm.value.rebate_type?.includes(Reb
         </el-form-item>
 
         <el-form-item v-if="showCardVip" label="Card VIP Type">
-          <el-select v-model="whitelistForm.card_vip_type" placeholder="选择VIP类型" style="width: 180px">
+          <el-select v-model="whitelistForm.card_vip_type" placeholder="Select VIP Type" style="width: 180px">
             <el-option v-for="v in cardVipOptions" :key="v" :label="v" :value="v" />
           </el-select>
         </el-form-item>
 
-        <el-form-item label="加白日期">
+        <el-form-item label="Whitelist Date">
           <el-date-picker
             v-model="whitelistForm.whitelisted_date"
             type="date"
-            placeholder="选择加白日期"
+            placeholder="Select whitelist date"
             value-format="YYYY-MM-DD"
           />
         </el-form-item>
       </el-form>
 
       <template #footer>
-        <el-button @click="whitelistDialogVisible = false">取消</el-button>
-        <el-button type="primary" :loading="whitelistSubmitting" @click="handleWhitelistSubmit"> 确认加白 </el-button>
+        <el-button @click="whitelistDialogVisible = false">Cancel</el-button>
+        <el-button type="primary" :loading="whitelistSubmitting" @click="handleWhitelistSubmit">
+          Confirm Whitelist
+        </el-button>
       </template>
     </el-dialog>
   </div>

@@ -26,9 +26,9 @@ const showRegionFilter = computed(() => role.value === UserRole.ADMIN)
 const statusFromUrl = ref((route.query.status as string) || '')
 
 const statusLabels: Record<string, string> = {
-  pending: '待联系',
-  in_progress: '跟进中',
-  completed: '已完成',
+  pending: 'To Contact',
+  in_progress: 'In Progress',
+  completed: 'Completed',
 }
 
 function clearStatusFilter() {
@@ -278,7 +278,7 @@ function handleEdit(id: string) {
 }
 
 async function handleDelete(id: string) {
-  await ElMessageBox.confirm('Delete this KOL?', '提示', { type: 'warning' })
+  await ElMessageBox.confirm('Delete this KOL?', 'Confirm', { type: 'warning' })
   try {
     await kolStore.deleteKOL(id)
     ElMessage.success('Deleted')
@@ -315,11 +315,11 @@ function formatDate(dateStr: string | null): string {
   const now = new Date()
   const diffMs = now.getTime() - d.getTime()
   const diffDays = Math.floor(diffMs / 86400000)
-  if (diffDays === 0) return '今天'
-  if (diffDays === 1) return '昨天'
-  if (diffDays < 7) return `${diffDays}天前`
-  if (diffDays < 30) return `${Math.floor(diffDays / 7)}周前`
-  return d.toLocaleDateString('zh-CN', { month: 'short', day: 'numeric' })
+  if (diffDays === 0) return 'Today'
+  if (diffDays === 1) return 'Yesterday'
+  if (diffDays < 7) return `${diffDays}d ago`
+  if (diffDays < 30) return `${Math.floor(diffDays / 7)}w ago`
+  return d.toLocaleDateString('en-US', { month: 'short', day: 'numeric' })
 }
 
 // Pagination
@@ -364,7 +364,7 @@ function goPage(p: number) {
           @click="showImportDialog = true"
         >
           <span class="material-symbols-outlined text-lg">upload_file</span>
-          <span class="hidden md:inline">{{ locale === 'zh' ? '批量导入' : 'Import' }}</span>
+          <span class="hidden md:inline">Import</span>
         </button>
         <button
           v-if="canCreate"
@@ -552,11 +552,11 @@ function goPage(p: number) {
               <td class="px-4 py-4">
                 <div class="text-xs text-on-surface-variant space-y-0.5">
                   <div>
-                    {{ locale === 'zh' ? '浏览' : 'Views' }}
+                    Views
                     {{ formatNumber(primaryPlatform(kol)?.avg_views_7d ?? null) }}
                   </div>
                   <div>
-                    {{ locale === 'zh' ? '点赞' : 'Likes' }}
+                    Likes
                     {{ formatNumber(primaryPlatform(kol)?.avg_likes_7d ?? null) }}
                   </div>
                 </div>
@@ -593,7 +593,7 @@ function goPage(p: number) {
                 <div class="flex items-center gap-1 opacity-0 group-hover:opacity-100 transition">
                   <button
                     class="p-1.5 rounded-lg hover:bg-surface-low transition cursor-pointer"
-                    :title="locale === 'zh' ? '查看' : 'View'"
+                    title="View"
                     @click="handleView(kol.id)"
                   >
                     <span class="material-symbols-outlined text-lg text-on-surface-variant">visibility</span>
@@ -601,7 +601,7 @@ function goPage(p: number) {
                   <button
                     v-if="canEdit"
                     class="p-1.5 rounded-lg hover:bg-surface-low transition cursor-pointer"
-                    :title="locale === 'zh' ? '编辑' : 'Edit'"
+                    title="Edit"
                     @click="handleEdit(kol.id)"
                   >
                     <span class="material-symbols-outlined text-lg text-on-surface-variant">edit</span>
@@ -609,7 +609,7 @@ function goPage(p: number) {
                   <button
                     v-if="canDelete"
                     class="p-1.5 rounded-lg hover:bg-red-50 transition cursor-pointer"
-                    :title="locale === 'zh' ? '删除' : 'Delete'"
+                    title="Delete"
                     @click="handleDelete(kol.id)"
                   >
                     <span class="material-symbols-outlined text-lg text-error">delete</span>
@@ -632,7 +632,7 @@ function goPage(p: number) {
         v-if="filteredKols.length > 20"
         class="flex items-center justify-between px-6 py-4 border-t border-outline-variant/20"
       >
-        <div class="text-xs text-outline">共 {{ kolStore.total }} 条</div>
+        <div class="text-xs text-outline">{{ kolStore.total }} records</div>
         <div class="flex items-center gap-1">
           <button
             :disabled="kolStore.page <= 1"
@@ -684,51 +684,34 @@ function goPage(p: number) {
           <div class="absolute w-3 h-3 rounded-full bg-secondary/40 top-[35%] left-[82%]"></div>
           <div class="absolute w-2.5 h-2.5 rounded-full bg-primary/50 top-[55%] left-[15%]"></div>
         </div>
-        <span class="text-outline text-sm z-10">地图可视化（即将上线）</span>
+        <span class="text-outline text-sm z-10">Map visualization (coming soon)</span>
       </div>
     </div>
 
     <!-- Import Dialog -->
-    <el-dialog
-      v-model="showImportDialog"
-      :title="locale === 'zh' ? '批量导入 KOL' : 'Bulk Import KOLs'"
-      width="560px"
-      destroy-on-close
-    >
+    <el-dialog v-model="showImportDialog" title="Bulk Import KOLs" width="560px" destroy-on-close>
       <div class="space-y-5 font-body">
         <!-- Step 1: Download template -->
         <div class="bg-surface-low rounded-xl p-4">
           <div class="flex items-center justify-between">
             <div>
-              <div class="text-sm font-semibold text-on-surface">
-                {{ locale === 'zh' ? '1. 下载模板' : '1. Download Template' }}
-              </div>
-              <div class="text-xs text-outline mt-0.5">
-                CSV {{ locale === 'zh' ? '格式，可用 Excel 打开编辑' : 'format, editable in Excel' }}
-              </div>
+              <div class="text-sm font-semibold text-on-surface">1. Download Template</div>
+              <div class="text-xs text-outline mt-0.5">CSV format, editable in Excel</div>
             </div>
             <button
               class="flex items-center gap-1.5 px-4 py-2 rounded-lg bg-primary text-white text-sm font-medium cursor-pointer"
               @click="downloadTemplate"
             >
               <span class="material-symbols-outlined text-lg">download</span>
-              {{ locale === 'zh' ? '下载模板' : 'Download' }}
+              Download
             </button>
           </div>
         </div>
 
         <!-- Step 2: Upload file -->
         <div class="bg-surface-low rounded-xl p-4">
-          <div class="text-sm font-semibold text-on-surface mb-2">
-            {{ locale === 'zh' ? '2. 上传填写好的文件' : '2. Upload Filled File' }}
-          </div>
-          <div class="text-xs text-outline mb-3">
-            {{
-              locale === 'zh'
-                ? '系统会自动通过 handle（如 @VitalikButerin）精准去重，已存在的不会重复录入'
-                : 'System deduplicates by exact handle match (e.g. @VitalikButerin)'
-            }}
-          </div>
+          <div class="text-sm font-semibold text-on-surface mb-2">2. Upload Filled File</div>
+          <div class="text-xs text-outline mb-3">System deduplicates by exact handle match (e.g. @VitalikButerin)</div>
           <input
             type="file"
             accept=".csv,.xlsx,.xls"
@@ -739,21 +722,19 @@ function goPage(p: number) {
 
         <!-- Results -->
         <div v-if="importResults" class="bg-surface-low rounded-xl p-4">
-          <div class="text-sm font-semibold text-on-surface mb-2">
-            {{ locale === 'zh' ? '导入结果' : 'Import Results' }}
-          </div>
+          <div class="text-sm font-semibold text-on-surface mb-2">Import Results</div>
           <div class="grid grid-cols-3 gap-3 text-center mb-3">
             <div>
               <div class="text-lg font-bold text-on-surface">{{ importResults.total }}</div>
-              <div class="text-[10px] text-outline uppercase">{{ locale === 'zh' ? '总行数' : 'Total' }}</div>
+              <div class="text-[10px] text-outline uppercase">Total</div>
             </div>
             <div>
               <div class="text-lg font-bold text-emerald-600">{{ importResults.imported }}</div>
-              <div class="text-[10px] text-outline uppercase">{{ locale === 'zh' ? '成功导入' : 'Imported' }}</div>
+              <div class="text-[10px] text-outline uppercase">Imported</div>
             </div>
             <div>
               <div class="text-lg font-bold text-amber-600">{{ importResults.skipped.length }}</div>
-              <div class="text-[10px] text-outline uppercase">{{ locale === 'zh' ? '跳过(重复)' : 'Skipped' }}</div>
+              <div class="text-[10px] text-outline uppercase">Skipped</div>
             </div>
           </div>
           <div v-if="importResults.skipped.length" class="max-h-32 overflow-y-auto">
@@ -768,22 +749,14 @@ function goPage(p: number) {
             class="px-5 py-2 rounded-lg bg-surface-low text-sm text-on-surface-variant font-medium hover:bg-surface-high transition cursor-pointer"
             @click="showImportDialog = false"
           >
-            {{ locale === 'zh' ? '关闭' : 'Close' }}
+            Close
           </button>
           <button
             :disabled="!importFile || importing"
             class="px-5 py-2 rounded-lg bg-primary text-white text-sm font-semibold hover:bg-primary-container transition cursor-pointer disabled:opacity-50"
             @click="handleImport"
           >
-            {{
-              importing
-                ? locale === 'zh'
-                  ? '导入中...'
-                  : 'Importing...'
-                : locale === 'zh'
-                  ? '开始导入'
-                  : 'Start Import'
-            }}
+            {{ importing ? 'Importing...' : 'Start Import' }}
           </button>
         </div>
       </template>
