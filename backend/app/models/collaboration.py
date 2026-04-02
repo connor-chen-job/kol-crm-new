@@ -2,24 +2,29 @@
 
 import enum
 import uuid
-from datetime import datetime
+from datetime import date, datetime
 
-from sqlalchemy import Enum, ForeignKey, Numeric, Text, func
-from sqlalchemy.dialects.postgresql import UUID
+from sqlalchemy import Date, Enum, ForeignKey, Numeric, String, Text, func
+from sqlalchemy.dialects.postgresql import ARRAY, UUID
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.database import Base
 
 
 class CollaborationStatus(enum.StrEnum):
-    identified = "identified"
+    yet_assigned_bd = "yet_assigned_bd"
+    assigned_bd = "assigned_bd"
     contacted = "contacted"
-    negotiating = "negotiating"
-    agreed = "agreed"
-    content_review = "content_review"
-    published = "published"
-    paid = "paid"
-    cancelled = "cancelled"
+    responded = "responded"
+    confirmed = "confirmed"
+    whitelisted = "whitelisted"
+    rejected = "rejected"
+
+
+class RebateType(enum.StrEnum):
+    meme = "meme"
+    card = "card"
+    future = "future"
 
 
 class Collaboration(Base):
@@ -36,19 +41,28 @@ class Collaboration(Base):
         ForeignKey("kols.id", ondelete="CASCADE"),
         nullable=False,
     )
-    assigned_bd: Mapped[uuid.UUID] = mapped_column(
+    assigned_bd: Mapped[uuid.UUID | None] = mapped_column(
         UUID(as_uuid=True),
         ForeignKey("users.id"),
-        nullable=False,
+        nullable=True,
     )
     status: Mapped[CollaborationStatus] = mapped_column(
         Enum(CollaborationStatus, name="collaboration_status", native_enum=True),
         nullable=False,
-        server_default="identified",
+        server_default="yet_assigned_bd",
     )
     agreed_price: Mapped[float | None] = mapped_column(Numeric(10, 2), nullable=True)
     contract_notes: Mapped[str | None] = mapped_column(Text, nullable=True)
     publish_deadline: Mapped[datetime | None] = mapped_column(nullable=True)
+
+    # ---- Whitelist fields ----
+    referral_code: Mapped[str | None] = mapped_column(String(255), nullable=True)
+    wallet_id: Mapped[str | None] = mapped_column(String(255), nullable=True)
+    rebate_type: Mapped[list[str] | None] = mapped_column(ARRAY(String(50)), nullable=True)
+    meme_rebate_rate: Mapped[float | None] = mapped_column(Numeric(8, 4), nullable=True)
+    futures_rebate_rate: Mapped[float | None] = mapped_column(Numeric(8, 4), nullable=True)
+    card_vip_type: Mapped[str | None] = mapped_column(String(100), nullable=True)
+    whitelisted_date: Mapped[date | None] = mapped_column(Date, nullable=True)
 
     created_at: Mapped[datetime] = mapped_column(server_default=func.now(), nullable=False)
     updated_at: Mapped[datetime] = mapped_column(server_default=func.now(), onupdate=func.now(), nullable=False)

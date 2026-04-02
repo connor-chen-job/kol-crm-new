@@ -6,6 +6,7 @@ import {
   createCollaboration as apiCreateCollaboration,
   updateCollaboration as apiUpdateCollaboration,
   updateCollaborationStatus as apiUpdateStatus,
+  whitelistCollaboration as apiWhitelist,
   addCollaborationLink as apiAddLink,
   getCollaborationLinks as apiGetLinks,
 } from '@/api/collaboration'
@@ -15,6 +16,7 @@ import type {
   CollaborationUpdatePayload,
   CollaborationLinkPayload,
   CollaborationLink,
+  WhitelistPayload,
 } from '@/types/collaboration'
 import { CollaborationStatus } from '@/types/collaboration'
 
@@ -86,6 +88,18 @@ export const useCollaborationStore = defineStore('collaboration', () => {
     return data
   }
 
+  async function whitelist(id: string, payload: WhitelistPayload) {
+    const { data } = await apiWhitelist(id, payload)
+    const idx = collaborations.value.findIndex((c) => c.id === id)
+    if (idx !== -1) {
+      collaborations.value[idx] = data
+    }
+    if (currentCollaboration.value?.id === id) {
+      currentCollaboration.value = data
+    }
+    return data
+  }
+
   async function addLink(id: string, payload: CollaborationLinkPayload) {
     const { data } = await apiAddLink(id, payload)
     if (currentCollaboration.value?.id === id) {
@@ -114,6 +128,7 @@ export const useCollaborationStore = defineStore('collaboration', () => {
     createCollaboration,
     updateCollaboration,
     updateStatus,
+    whitelist,
     addLink,
     getLinks,
   }

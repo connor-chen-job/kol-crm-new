@@ -1,23 +1,25 @@
 @import 'tailwindcss';
-@import url('https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700;800&family=Inter:wght@400;500;600&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200&display=swap');
 
 @theme {
-  --color-primary: #4d41df;
-  --color-primary-container: #675df9;
-  --color-primary-fixed: #e3dfff;
-  --color-primary-fixed-dim: #c4c0ff;
-  --color-secondary: #5f49c6;
-  --color-secondary-container: #937efd;
-  --color-tertiary: #005ea5;
-  --color-surface: #f9f9fa;
-  --color-surface-low: #f3f3f4;
+  --color-primary: #855300;
+  --color-primary-container: #f59e0b;
+  --color-primary-fixed: #ffddb8;
+  --color-primary-fixed-dim: #ffb95f;
+  --color-secondary: #a73a00;
+  --color-secondary-container: #fd651e;
+  --color-secondary-fixed: #ffdbce;
+  --color-tertiary: #855300;
+  --color-surface: #f9f9f9;
+  --color-surface-low: #f3f3f3;
   --color-surface-card: #ffffff;
-  --color-surface-high: #e8e8e9;
-  --color-on-surface: #1a1c1d;
-  --color-on-surface-variant: #464555;
-  --color-outline: #777587;
-  --color-outline-variant: #c7c4d8;
+  --color-surface-high: #eeeeee;
+  --color-on-surface: #1a1c1c;
+  --color-on-surface-variant: #534434;
+  --color-outline: #867461;
+  --color-outline-variant: #d8c3ad;
   --color-error: #ba1a1a;
-  --font-family-headline: 'Manrope', sans-serif;
+  --font-family-headline: 'Inter', sans-serif;
   --font-family-body: 'Inter', sans-serif;
 }

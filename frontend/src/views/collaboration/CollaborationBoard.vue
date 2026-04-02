@@ -6,32 +6,40 @@ import StatusBadge from '@/components/StatusBadge.vue'
 import { CollaborationStatus } from '@/types/collaboration'
 import type { Collaboration } from '@/types/collaboration'
 import { ElMessage } from 'element-plus'
-import { Plus } from '@element-plus/icons-vue'
 
 const router = useRouter()
 const store = useCollaborationStore()
 const loading = ref(false)
 
 const columnLabels: Record<string, string> = {
-  [CollaborationStatus.IDENTIFIED]: '已识别',
+  [CollaborationStatus.YET_ASSIGNED_BD]: '未分配BD',
+  [CollaborationStatus.ASSIGNED_BD]: '已分配BD',
   [CollaborationStatus.CONTACTED]: '已联系',
-  [CollaborationStatus.NEGOTIATING]: '谈判中',
-  [CollaborationStatus.AGREED]: '已达成',
-  [CollaborationStatus.CONTENT_REVIEW]: '内容审核',
-  [CollaborationStatus.PUBLISHED]: '已发布',
-  [CollaborationStatus.PAID]: '已付款',
-  [CollaborationStatus.CANCELLED]: '已取消',
+  [CollaborationStatus.RESPONDED]: '已回复',
+  [CollaborationStatus.CONFIRMED]: '已确认',
+  [CollaborationStatus.WHITELISTED]: '已加白',
+  [CollaborationStatus.REJECTED]: '已拒绝',
 }
 
 const columnColors: Record<string, string> = {
-  [CollaborationStatus.IDENTIFIED]: '#909399',
-  [CollaborationStatus.CONTACTED]: '#409eff',
-  [CollaborationStatus.NEGOTIATING]: '#e6a23c',
-  [CollaborationStatus.AGREED]: '#409eff',
-  [CollaborationStatus.CONTENT_REVIEW]: '#e6a23c',
-  [CollaborationStatus.PUBLISHED]: '#67c23a',
-  [CollaborationStatus.PAID]: '#67c23a',
-  [CollaborationStatus.CANCELLED]: '#f56c6c',
+  [CollaborationStatus.YET_ASSIGNED_BD]: '#867461',
+  [CollaborationStatus.ASSIGNED_BD]: '#855300',
+  [CollaborationStatus.CONTACTED]: '#f59e0b',
+  [CollaborationStatus.RESPONDED]: '#ffb95f',
+  [CollaborationStatus.CONFIRMED]: '#a73a00',
+  [CollaborationStatus.WHITELISTED]: '#059669',
+  [CollaborationStatus.REJECTED]: '#ba1a1a',
+}
+
+// Define the next status for each (for the "推进" button)
+const nextStatusMap: Record<string, CollaborationStatus | null> = {
+  [CollaborationStatus.YET_ASSIGNED_BD]: CollaborationStatus.ASSIGNED_BD,
+  [CollaborationStatus.ASSIGNED_BD]: CollaborationStatus.CONTACTED,
+  [CollaborationStatus.CONTACTED]: CollaborationStatus.RESPONDED,
+  [CollaborationStatus.RESPONDED]: CollaborationStatus.CONFIRMED,
+  [CollaborationStatus.CONFIRMED]: CollaborationStatus.WHITELISTED,
+  [CollaborationStatus.WHITELISTED]: null,
+  [CollaborationStatus.REJECTED]: null,
 }
 
 const statuses = Object.values(CollaborationStatus)
@@ -50,14 +58,20 @@ function handleCardClick(collab: Collaboration) {
 }
 
 async function moveToNextStatus(collab: Collaboration) {
-  const idx = statuses.indexOf(collab.status)
-  if (idx < statuses.length - 1) {
-    try {
-      await store.updateStatus(collab.id, statuses[idx + 1])
-      ElMessage.success('状态已更新')
-    } catch {
-      ElMessage.error('更新失败')
-    }
+  const next = nextStatusMap[collab.status]
+  if (!next) return
+
+  // If moving to whitelisted, go to detail page to trigger whitelist dialog
+  if (next === CollaborationStatus.WHITELISTED) {
+    router.push(`/collaborations/${collab.id}?action=whitelist`)
+    return
+  }
+
+  try {
+    await store.updateStatus(collab.id, next)
+    ElMessage.success('状态已更新')
+  } catch {
+    ElMessage.error('更新失败')
   }
 }
 
@@ -68,133 +82,65 @@ function formatCurrency(val: number | null): string {
 </script>
 
 <template>
-  <div v-loading="loading" class="collaboration-board">
-    <div class="board-header">
-      <h3>合作看板</h3>
-      <el-button type="primary" :icon="Plus" @click="router.push('/collaborations/new')">新建合作</el-button>
+  <div v-loading="loading" class="font-body">
+    <div class="flex items-center justify-between mb-6">
+      <div>
+        <p class="text-[10px] uppercase tracking-widest font-bold text-on-surface-variant mb-1">Collaborations</p>
+        <h3 class="font-headline text-xl font-bold text-on-surface tracking-tight">Kanban Board</h3>
+      </div>
+      <button
+        class="px-5 py-2.5 rounded-xl bg-gradient-to-r from-primary to-primary-container text-white font-semibold text-sm shadow-lg shadow-primary/20 hover:shadow-xl hover:shadow-primary/30 transition cursor-pointer flex items-center gap-2"
+        @click="router.push('/collaborations/new')"
+      >
+        <span class="material-symbols-outlined text-lg">add</span>
+        New Collab
+      </button>
     </div>
 
-    <div class="board-container">
-      <div v-for="status in statuses" :key="status" class="board-column">
-        <div class="column-header" :style="{ borderTopColor: columnColors[status] }">
-          <span class="column-title">{{ columnLabels[status] }}</span>
-          <el-badge :value="store.boardColumns[status]?.length || 0" type="info" />
+    <div class="flex gap-3 overflow-x-auto pb-4">
+      <div v-for="status in statuses" :key="status" class="flex-none w-[240px] bg-stone-50 rounded-xl min-h-[400px]">
+        <div
+          class="flex justify-between items-center px-4 py-3 bg-white rounded-t-xl border-t-[3px]"
+          :style="{ borderTopColor: columnColors[status] }"
+        >
+          <span class="text-sm font-semibold text-on-surface">{{ columnLabels[status] }}</span>
+          <span class="text-[10px] font-bold bg-stone-100 text-stone-600 px-2 py-0.5 rounded-full">
+            {{ store.boardColumns[status]?.length || 0 }}
+          </span>
         </div>
-        <div class="column-body">
-          <el-card
+        <div class="p-2 flex flex-col gap-2">
+          <div
             v-for="collab in store.boardColumns[status]"
             :key="collab.id"
-            shadow="hover"
-            class="collab-card"
+            class="bg-white rounded-xl p-3 shadow-sm hover:shadow-md hover:scale-[1.01] transition cursor-pointer"
             @click="handleCardClick(collab)"
           >
-            <div class="card-kol">{{ collab.kol_name }}</div>
-            <div class="card-campaign">{{ collab.campaign_name }}</div>
-            <div class="card-meta">
-              <span class="card-price">{{ formatCurrency(collab.agreed_price) }}</span>
+            <div class="text-sm font-semibold text-on-surface mb-1">{{ collab.kol_name }}</div>
+            <div class="text-xs text-on-surface-variant mb-2">{{ collab.campaign_name }}</div>
+            <div class="flex justify-between items-center">
+              <span class="text-xs text-outline">{{ formatCurrency(collab.agreed_price) }}</span>
             </div>
-            <div class="card-actions" @click.stop>
-              <el-button
-                v-if="statuses.indexOf(status as CollaborationStatus) < statuses.length - 1"
-                size="small"
-                type="primary"
-                link
+            <div v-if="collab.rebate_type?.length" class="mt-2 flex gap-1 flex-wrap">
+              <span
+                v-for="rt in collab.rebate_type"
+                :key="rt"
+                class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-amber-100 text-amber-800"
+                >{{ rt }}</span
+              >
+            </div>
+            <div class="mt-2 text-right" @click.stop>
+              <button
+                v-if="nextStatusMap[status]"
+                class="text-xs font-semibold text-primary hover:text-primary-container transition cursor-pointer"
                 @click="moveToNextStatus(collab)"
               >
-                推进 &rarr;
-              </el-button>
+                Advance &rarr;
+              </button>
             </div>
-          </el-card>
-          <el-empty v-if="!store.boardColumns[status]?.length" :image-size="40" description="暂无合作" />
+          </div>
+          <el-empty v-if="!store.boardColumns[status]?.length" :image-size="40" description="No collaborations" />
         </div>
       </div>
     </div>
   </div>
 </template>
-
-<style scoped lang="scss">
-.collaboration-board {
-  .board-header {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    margin-bottom: 16px;
-
-    h3 {
-      margin: 0;
-    }
-  }
-
-  .board-container {
-    display: flex;
-    gap: 12px;
-    overflow-x: auto;
-    padding-bottom: 16px;
-  }
-
-  .board-column {
-    flex: 0 0 240px;
-    background: #f5f7fa;
-    border-radius: 8px;
-    min-height: 400px;
-
-    .column-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      padding: 12px 16px;
-      border-top: 3px solid;
-      border-radius: 8px 8px 0 0;
-      background: #fff;
-
-      .column-title {
-        font-weight: 600;
-        font-size: 14px;
-      }
-    }
-
-    .column-body {
-      padding: 8px;
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-    }
-  }
-
-  .collab-card {
-    cursor: pointer;
-
-    :deep(.el-card__body) {
-      padding: 12px;
-    }
-
-    .card-kol {
-      font-weight: 600;
-      font-size: 14px;
-      margin-bottom: 4px;
-    }
-
-    .card-campaign {
-      font-size: 12px;
-      color: #909399;
-      margin-bottom: 8px;
-    }
-
-    .card-meta {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-
-      .card-price {
-        font-size: 12px;
-        color: #606266;
-      }
-    }
-
-    .card-actions {
-      margin-top: 8px;
-      text-align: right;
-    }
-  }
-}
-</style>

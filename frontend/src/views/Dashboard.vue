@@ -21,8 +21,18 @@ const myStats = ref({
   pending: 0,
   in_progress: 0,
   completed: 0,
+  rejected: 0,
   total_kols: 0,
   crawl_jobs: 0,
+  status_breakdown: {} as Record<string, number>,
+  payfi_trading: {
+    total_whitelisted: 0,
+    meme_count: 0,
+    card_count: 0,
+    future_count: 0,
+    avg_meme_rate: 0,
+    avg_futures_rate: 0,
+  },
 })
 
 // Follow-ups from real API
@@ -32,25 +42,23 @@ const myFollowUps = ref<{ kol_name: string; status: string; last_update: string;
 const teamMembers = ref<any[]>([])
 
 const statusLabel: Record<string, string> = {
-  pending: '待联系',
+  yet_assigned_bd: '未分配BD',
+  assigned_bd: '已分配BD',
   contacted: '已联系',
-  negotiating: '沟通中',
-  agreed: '已合作',
-  content_review: '内容审核',
-  published: '已发布',
-  paid: '已结算',
-  on_hold: '暂搁置',
+  responded: '已回复',
+  confirmed: '已确认',
+  whitelisted: '已加白',
+  rejected: '已拒绝',
 }
 
 const statusColor: Record<string, string> = {
-  pending: 'bg-amber-100 text-amber-700',
-  contacted: 'bg-blue-100 text-blue-700',
-  negotiating: 'bg-orange-100 text-orange-700',
-  agreed: 'bg-emerald-100 text-emerald-700',
-  content_review: 'bg-orange-100 text-orange-700',
-  published: 'bg-emerald-100 text-emerald-700',
-  paid: 'bg-emerald-100 text-emerald-700',
-  on_hold: 'bg-red-100 text-red-700',
+  yet_assigned_bd: 'bg-stone-100 text-stone-600',
+  assigned_bd: 'bg-amber-100 text-amber-800',
+  contacted: 'bg-amber-100 text-amber-800',
+  responded: 'bg-primary-fixed text-amber-900',
+  confirmed: 'bg-secondary-fixed/30 text-secondary',
+  whitelisted: 'bg-emerald-100 text-emerald-800',
+  rejected: 'bg-red-100 text-red-800',
 }
 
 const roleLabels: Record<string, string> = {
@@ -75,8 +83,8 @@ const statCards = computed(() => [
     labelKey: 'dash.pending',
     icon: 'schedule',
     value: myStats.value.pending,
-    iconBg: 'bg-amber-100',
-    iconColor: 'text-amber-600',
+    iconBg: 'bg-secondary-fixed',
+    iconColor: 'text-secondary',
     link: '/kols?status=pending',
   },
   {
@@ -84,8 +92,8 @@ const statCards = computed(() => [
     labelKey: 'dash.in_progress',
     icon: 'chat',
     value: myStats.value.in_progress,
-    iconBg: 'bg-blue-100',
-    iconColor: 'text-blue-600',
+    iconBg: 'bg-amber-100',
+    iconColor: 'text-amber-700',
     link: '/kols?status=in_progress',
   },
   {
@@ -94,7 +102,7 @@ const statCards = computed(() => [
     icon: 'check_circle',
     value: myStats.value.completed,
     iconBg: 'bg-emerald-100',
-    iconColor: 'text-emerald-600',
+    iconColor: 'text-emerald-700',
     link: '/kols?status=completed',
   },
 ])
@@ -105,16 +113,16 @@ const adminCards = computed(() => [
     labelKey: 'dash.total_kols',
     icon: 'public',
     value: myStats.value.total_kols,
-    iconBg: 'bg-slate-100',
-    iconColor: 'text-slate-600',
+    iconBg: 'bg-stone-100',
+    iconColor: 'text-stone-600',
   },
   {
     key: 'crawl_jobs',
     labelKey: 'dash.crawl_jobs',
     icon: 'bug_report',
     value: myStats.value.crawl_jobs,
-    iconBg: 'bg-slate-100',
-    iconColor: 'text-slate-600',
+    iconBg: 'bg-stone-100',
+    iconColor: 'text-stone-600',
   },
 ])
 
@@ -127,8 +135,18 @@ onMounted(async () => {
       pending: data.pending ?? 0,
       in_progress: data.in_progress ?? 0,
       completed: data.completed ?? 0,
+      rejected: data.rejected ?? 0,
       total_kols: data.total_kols ?? 0,
       crawl_jobs: data.crawl_jobs ?? 0,
+      status_breakdown: data.status_breakdown ?? {},
+      payfi_trading: data.payfi_trading ?? {
+        total_whitelisted: 0,
+        meme_count: 0,
+        card_count: 0,
+        future_count: 0,
+        avg_meme_rate: 0,
+        avg_futures_rate: 0,
+      },
     }
   } catch {
     // API may not exist yet
@@ -165,10 +183,11 @@ onMounted(async () => {
   <div class="font-body">
     <!-- Hero Header -->
     <div class="mb-8">
-      <h1 class="font-headline text-2xl md:text-3xl font-extrabold text-on-surface tracking-tight">
-        {{ t('dash.greeting', { name: userName }) }}
-      </h1>
-      <p class="mt-1 text-on-surface-variant text-sm">{{ t('dash.subtitle') }}</p>
+      <p class="text-[10px] uppercase tracking-widest font-bold text-on-surface-variant mb-2">Dashboard</p>
+      <h1 class="font-headline text-3xl md:text-4xl font-extrabold text-on-surface tracking-tight">Overview Metrics</h1>
+      <p class="mt-1 text-on-surface-variant text-sm">
+        {{ t('dash.greeting', { name: userName }) }} &mdash; {{ t('dash.subtitle') }}
+      </p>
     </div>
 
     <!-- Stat Cards -->
@@ -176,7 +195,7 @@ onMounted(async () => {
       <div
         v-for="card in statCards"
         :key="card.key"
-        class="bg-surface-card rounded-xl p-5 shadow-[0_20px_40px_rgba(77,65,223,0.04)] transition hover:shadow-[0_20px_40px_rgba(77,65,223,0.08)] cursor-pointer group"
+        class="bg-surface-card rounded-xl p-5 shadow-[0_20px_40px_rgba(133,83,0,0.04)] transition hover:shadow-[0_20px_40px_rgba(133,83,0,0.08)] hover:scale-[1.01] cursor-pointer group"
         @click="router.push(card.link)"
       >
         <div class="flex items-start justify-between mb-4">
@@ -198,7 +217,7 @@ onMounted(async () => {
       <div
         v-for="card in adminCards"
         :key="card.key"
-        class="bg-surface-card rounded-xl p-5 shadow-[0_20px_40px_rgba(77,65,223,0.04)]"
+        class="bg-surface-card rounded-xl p-5 shadow-[0_20px_40px_rgba(133,83,0,0.04)]"
       >
         <div class="flex items-start justify-between mb-4">
           <div :class="['w-10 h-10 rounded-xl flex items-center justify-center', card.iconBg]">
@@ -210,10 +229,67 @@ onMounted(async () => {
       </div>
     </div>
 
+    <!-- PayFi / Trading BD Stats -->
+    <div class="mb-6">
+      <h2 class="font-headline text-lg font-bold text-on-surface mb-4">PayFi / Trading BD</h2>
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5 mb-4">
+        <div class="bg-surface-card rounded-xl p-5 shadow-[0_20px_40px_rgba(133,83,0,0.04)]">
+          <div class="flex items-start justify-between mb-4">
+            <div class="w-10 h-10 rounded-xl flex items-center justify-center bg-emerald-100">
+              <span class="material-symbols-outlined text-xl text-emerald-600">verified</span>
+            </div>
+          </div>
+          <div class="text-xs text-on-surface-variant font-medium uppercase tracking-wider">已加白总数</div>
+          <div class="text-3xl font-extrabold font-headline text-on-surface mt-1">
+            {{ myStats.payfi_trading.total_whitelisted }}
+          </div>
+        </div>
+        <div class="bg-surface-card rounded-xl p-5 shadow-[0_20px_40px_rgba(133,83,0,0.04)]">
+          <div class="flex items-start justify-between mb-4">
+            <div class="w-10 h-10 rounded-xl flex items-center justify-center bg-primary-fixed">
+              <span class="material-symbols-outlined text-xl text-primary">rocket_launch</span>
+            </div>
+          </div>
+          <div class="text-xs text-on-surface-variant font-medium uppercase tracking-wider">Meme</div>
+          <div class="text-3xl font-extrabold font-headline text-on-surface mt-1">
+            {{ myStats.payfi_trading.meme_count }}
+          </div>
+          <div v-if="myStats.payfi_trading.avg_meme_rate" class="text-xs text-outline mt-1">
+            平均费率: {{ myStats.payfi_trading.avg_meme_rate.toFixed(2) }}%
+          </div>
+        </div>
+        <div class="bg-surface-card rounded-xl p-5 shadow-[0_20px_40px_rgba(133,83,0,0.04)]">
+          <div class="flex items-start justify-between mb-4">
+            <div class="w-10 h-10 rounded-xl flex items-center justify-center bg-secondary-fixed">
+              <span class="material-symbols-outlined text-xl text-secondary">credit_card</span>
+            </div>
+          </div>
+          <div class="text-xs text-on-surface-variant font-medium uppercase tracking-wider">Card</div>
+          <div class="text-3xl font-extrabold font-headline text-on-surface mt-1">
+            {{ myStats.payfi_trading.card_count }}
+          </div>
+        </div>
+        <div class="bg-surface-card rounded-xl p-5 shadow-[0_20px_40px_rgba(133,83,0,0.04)]">
+          <div class="flex items-start justify-between mb-4">
+            <div class="w-10 h-10 rounded-xl flex items-center justify-center bg-orange-100">
+              <span class="material-symbols-outlined text-xl text-orange-600">trending_up</span>
+            </div>
+          </div>
+          <div class="text-xs text-on-surface-variant font-medium uppercase tracking-wider">Futures</div>
+          <div class="text-3xl font-extrabold font-headline text-on-surface mt-1">
+            {{ myStats.payfi_trading.future_count }}
+          </div>
+          <div v-if="myStats.payfi_trading.avg_futures_rate" class="text-xs text-outline mt-1">
+            平均费率: {{ myStats.payfi_trading.avg_futures_rate.toFixed(2) }}%
+          </div>
+        </div>
+      </div>
+    </div>
+
     <!-- Team Members (Admin only, from real API) -->
     <div
       v-if="isAdmin && teamMembers.length > 0"
-      class="bg-surface-card rounded-xl shadow-[0_20px_40px_rgba(77,65,223,0.04)] overflow-hidden mb-6"
+      class="bg-surface-card rounded-xl shadow-[0_20px_40px_rgba(133,83,0,0.04)] overflow-hidden mb-6"
     >
       <div class="px-6 py-4 flex items-center justify-between">
         <div>
@@ -233,16 +309,16 @@ onMounted(async () => {
         <table class="w-full">
           <thead>
             <tr class="text-left">
-              <th class="px-6 py-3 text-[10px] font-semibold uppercase tracking-wider text-outline">
+              <th class="px-6 py-3 text-[10px] font-bold uppercase tracking-wider text-outline">
                 {{ locale === 'zh' ? '成员' : 'Member' }}
               </th>
-              <th class="px-4 py-3 text-[10px] font-semibold uppercase tracking-wider text-outline">
+              <th class="px-4 py-3 text-[10px] font-bold uppercase tracking-wider text-outline">
                 {{ locale === 'zh' ? '角色' : 'Role' }}
               </th>
-              <th class="px-4 py-3 text-[10px] font-semibold uppercase tracking-wider text-outline">
+              <th class="px-4 py-3 text-[10px] font-bold uppercase tracking-wider text-outline">
                 {{ locale === 'zh' ? '区域' : 'Region' }}
               </th>
-              <th class="px-4 py-3 text-[10px] font-semibold uppercase tracking-wider text-outline">
+              <th class="px-4 py-3 text-[10px] font-bold uppercase tracking-wider text-outline">
                 {{ locale === 'zh' ? '状态' : 'Status' }}
               </th>
             </tr>
@@ -286,7 +362,7 @@ onMounted(async () => {
     <!-- My Follow-ups (only show if data exists) -->
     <div
       v-if="myFollowUps.length > 0"
-      class="bg-surface-card rounded-xl shadow-[0_20px_40px_rgba(77,65,223,0.04)] overflow-hidden"
+      class="bg-surface-card rounded-xl shadow-[0_20px_40px_rgba(133,83,0,0.04)] overflow-hidden"
     >
       <div class="flex items-center justify-between px-6 py-5">
         <h2 class="font-headline text-lg font-bold text-on-surface">{{ t('dash.my_followups') }}</h2>
@@ -330,7 +406,7 @@ onMounted(async () => {
     <!-- Empty state when no follow-ups -->
     <div
       v-if="myFollowUps.length === 0 && !loading"
-      class="bg-surface-card rounded-xl shadow-[0_20px_40px_rgba(77,65,223,0.04)] overflow-hidden"
+      class="bg-surface-card rounded-xl shadow-[0_20px_40px_rgba(133,83,0,0.04)] overflow-hidden"
     >
       <div class="flex items-center justify-between px-6 py-5">
         <h2 class="font-headline text-lg font-bold text-on-surface">{{ t('dash.my_followups') }}</h2>

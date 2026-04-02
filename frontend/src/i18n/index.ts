@@ -101,14 +101,13 @@ const messages: Record<Locale, Record<string, string>> = {
     'detail.basic_info': '基本信息',
 
     // Status
-    'status.pending': '待联系',
+    'status.yet_assigned_bd': '未分配BD',
+    'status.assigned_bd': '已分配BD',
     'status.contacted': '已联系',
-    'status.negotiating': '沟通中',
-    'status.agreed': '已合作',
-    'status.content_review': '内容审核',
-    'status.published': '已发布',
-    'status.paid': '已结算',
-    'status.on_hold': '暂搁置',
+    'status.responded': '已回复',
+    'status.confirmed': '已确认',
+    'status.whitelisted': '已加白',
+    'status.rejected': '已拒绝',
 
     // Login
     'login.title': 'KOL CRM',
@@ -220,14 +219,13 @@ const messages: Record<Locale, Record<string, string>> = {
     'detail.notes_empty': 'No notes. Click edit to add.',
     'detail.basic_info': 'Basic Info',
 
-    'status.pending': 'To Contact',
+    'status.yet_assigned_bd': 'Unassigned BD',
+    'status.assigned_bd': 'BD Assigned',
     'status.contacted': 'Contacted',
-    'status.negotiating': 'Negotiating',
-    'status.agreed': 'Agreed',
-    'status.content_review': 'In Review',
-    'status.published': 'Published',
-    'status.paid': 'Settled',
-    'status.on_hold': 'On Hold',
+    'status.responded': 'Responded',
+    'status.confirmed': 'Confirmed',
+    'status.whitelisted': 'Whitelisted',
+    'status.rejected': 'Rejected',
 
     'login.title': 'KOL CRM',
     'login.subtitle': 'Influencer Management',

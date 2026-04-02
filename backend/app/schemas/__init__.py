@@ -13,6 +13,9 @@ from app.schemas.collaboration import (
     CollaborationStatus,
     CollaborationStatusUpdate,
     CollaborationUpdate,
+    RebateType,
+    WhitelistInfo,
+    WhitelistStatusUpdate,
 )
 from app.schemas.common import MessageResponse, PaginatedResponse
 from app.schemas.crawl_job import (
@@ -73,6 +76,9 @@ __all__ = [
     "CollaborationStatus",
     "CollaborationStatusUpdate",
     "CollaborationUpdate",
+    "RebateType",
+    "WhitelistInfo",
+    "WhitelistStatusUpdate",
     # Affiliate
     "AffiliateCreate",
     "AffiliateResponse",

@@ -39,7 +39,7 @@ function navigate(path: string) {
     <Sidebar :key="layoutKey" />
     <div class="md:ml-64 flex flex-col min-h-screen">
       <HeaderBar />
-      <main class="flex-1 p-4 md:p-8 overflow-y-auto pb-20 md:pb-8">
+      <main class="flex-1 p-4 md:px-10 md:pt-8 md:pb-8 overflow-y-auto pb-20">
         <RouterView :key="layoutKey" />
       </main>
     </div>

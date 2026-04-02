@@ -45,9 +45,10 @@ async def dashboard_stats(
     rows = (await db.execute(collab_base)).all()
     status_map = {r.status.value: r.cnt for r in rows}
 
-    pending = status_map.get("identified", 0) + status_map.get("contacted", 0)
-    in_progress = status_map.get("negotiating", 0) + status_map.get("agreed", 0) + status_map.get("content_review", 0)
-    completed = status_map.get("published", 0) + status_map.get("paid", 0)
+    pending = status_map.get("yet_assigned_bd", 0) + status_map.get("assigned_bd", 0)
+    in_progress = status_map.get("contacted", 0) + status_map.get("responded", 0) + status_map.get("confirmed", 0)
+    completed = status_map.get("whitelisted", 0)
+    rejected = status_map.get("rejected", 0)
 
     result: dict = {
         "my_kols": total_kols,
@@ -55,6 +56,34 @@ async def dashboard_stats(
         "pending": pending,
         "in_progress": in_progress,
         "completed": completed,
+        "rejected": rejected,
+        "status_breakdown": status_map,
+    }
+
+    # PayFi / Trading BD stats
+    payfi_trading_query = select(
+        func.count(Collaboration.id).label("total_whitelisted"),
+        func.count(Collaboration.id).filter(Collaboration.rebate_type.any("meme")).label("meme_count"),
+        func.count(Collaboration.id).filter(Collaboration.rebate_type.any("card")).label("card_count"),
+        func.count(Collaboration.id).filter(Collaboration.rebate_type.any("future")).label("future_count"),
+        func.avg(Collaboration.meme_rebate_rate).label("avg_meme_rate"),
+        func.avg(Collaboration.futures_rebate_rate).label("avg_futures_rate"),
+    ).where(
+        Collaboration.deleted_at.is_(None),
+        Collaboration.status == CollaborationStatus.whitelisted,
+    )
+
+    if not is_admin:
+        payfi_trading_query = payfi_trading_query.where(Collaboration.assigned_bd == current_user.id)
+
+    pt_row = (await db.execute(payfi_trading_query)).one()
+    result["payfi_trading"] = {
+        "total_whitelisted": pt_row.total_whitelisted or 0,
+        "meme_count": pt_row.meme_count or 0,
+        "card_count": pt_row.card_count or 0,
+        "future_count": pt_row.future_count or 0,
+        "avg_meme_rate": float(pt_row.avg_meme_rate) if pt_row.avg_meme_rate else 0,
+        "avg_futures_rate": float(pt_row.avg_futures_rate) if pt_row.avg_futures_rate else 0,
     }
 
     # Admin-only: crawl jobs count
@@ -72,11 +101,11 @@ async def my_followups(
 ) -> list[dict]:
     """Return the current user's active follow-up collaborations."""
     active_statuses = [
-        CollaborationStatus.identified,
+        CollaborationStatus.yet_assigned_bd,
+        CollaborationStatus.assigned_bd,
         CollaborationStatus.contacted,
-        CollaborationStatus.negotiating,
-        CollaborationStatus.agreed,
-        CollaborationStatus.content_review,
+        CollaborationStatus.responded,
+        CollaborationStatus.confirmed,
     ]
 
     query = (

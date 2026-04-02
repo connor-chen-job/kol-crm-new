@@ -6,6 +6,7 @@ import type {
   CollaborationLinkPayload,
   CollaborationLink,
   CollaborationListResponse,
+  WhitelistPayload,
 } from '@/types/collaboration'
 
 export function getCollaborations(page = 1, pageSize = 20, status?: string, campaignId?: string) {
@@ -28,6 +29,10 @@ export function updateCollaboration(id: string, payload: CollaborationUpdatePayl
 
 export function updateCollaborationStatus(id: string, status: string) {
   return client.patch<Collaboration>(`/collaborations/${id}/status`, { status })
+}
+
+export function whitelistCollaboration(id: string, payload: WhitelistPayload) {
+  return client.post<Collaboration>(`/collaborations/${id}/whitelist`, payload)
 }
 
 export function addCollaborationLink(id: string, payload: CollaborationLinkPayload) {

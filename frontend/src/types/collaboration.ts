@@ -1,12 +1,17 @@
 export enum CollaborationStatus {
-  IDENTIFIED = 'identified',
+  YET_ASSIGNED_BD = 'yet_assigned_bd',
+  ASSIGNED_BD = 'assigned_bd',
   CONTACTED = 'contacted',
-  NEGOTIATING = 'negotiating',
-  AGREED = 'agreed',
-  CONTENT_REVIEW = 'content_review',
-  PUBLISHED = 'published',
-  PAID = 'paid',
-  CANCELLED = 'cancelled',
+  RESPONDED = 'responded',
+  CONFIRMED = 'confirmed',
+  WHITELISTED = 'whitelisted',
+  REJECTED = 'rejected',
+}
+
+export enum RebateType {
+  MEME = 'meme',
+  CARD = 'card',
+  FUTURE = 'future',
 }
 
 export interface CollaborationLink {
@@ -31,6 +36,14 @@ export interface Collaboration {
   kol_name: string | null
   campaign_name: string | null
   links: CollaborationLink[]
+  // Whitelist fields
+  referral_code: string | null
+  wallet_id: string | null
+  rebate_type: string[] | null
+  meme_rebate_rate: number | null
+  futures_rebate_rate: number | null
+  card_vip_type: string | null
+  whitelisted_date: string | null
   created_at: string
   updated_at: string | null
 }
@@ -45,6 +58,16 @@ export interface CollaborationUpdatePayload {
   agreed_price?: number
   contract_notes?: string
   publish_deadline?: string
+}
+
+export interface WhitelistPayload {
+  referral_code?: string
+  wallet_id?: string
+  rebate_type?: RebateType[]
+  meme_rebate_rate?: number
+  futures_rebate_rate?: number
+  card_vip_type?: string
+  whitelisted_date?: string
 }
 
 export interface CollaborationLinkPayload {

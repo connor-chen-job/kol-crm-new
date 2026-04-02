@@ -2,7 +2,7 @@
 
 from app.models.affiliate import Affiliate
 from app.models.campaign import Campaign, CampaignLink, CampaignStatus, LinkMetrics
-from app.models.collaboration import Collaboration, CollaborationStatus
+from app.models.collaboration import Collaboration, CollaborationStatus, RebateType
 from app.models.crawl_job import CrawlJob, CrawlJobStatus
 from app.models.kol import KOL, KOLPlatform, KOLSource, PlatformType
 from app.models.region import Region
@@ -26,6 +26,7 @@ __all__ = [
     # Collaboration
     "Collaboration",
     "CollaborationStatus",
+    "RebateType",
     # Affiliate
     "Affiliate",
     # Crawler

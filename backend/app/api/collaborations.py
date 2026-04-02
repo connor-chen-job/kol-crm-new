@@ -26,6 +26,7 @@ from app.schemas.collaboration import (
     CollaborationResponse,
     CollaborationStatusUpdate,
     CollaborationUpdate,
+    WhitelistStatusUpdate,
 )
 from app.schemas.common import PaginatedResponse
 from app.services import collaboration_service
@@ -137,6 +138,18 @@ async def transition_collaboration_status(
             detail="Invalid target status",
         )
     return await collaboration_service.transition_status(db, collab_id, target)
+
+
+@router.post("/{collab_id}/whitelist", response_model=CollaborationResponse)
+async def whitelist_collaboration(
+    collab_id: uuid.UUID,
+    data: WhitelistStatusUpdate,
+    db: Annotated[AsyncSession, Depends(get_db)],
+    current_user: Annotated[User, Depends(require_role("admin", "regional_manager", "bd_fulltime"))],
+) -> CollaborationResponse:
+    """Transition collaboration to whitelisted status with whitelist data collection."""
+    await _check_collab_access(db, collab_id, current_user)
+    return await collaboration_service.transition_to_whitelisted(db, collab_id, data)
 
 
 @router.post(

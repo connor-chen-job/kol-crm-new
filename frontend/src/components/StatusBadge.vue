@@ -6,27 +6,26 @@ const props = defineProps<{
   status: string
 }>()
 
-const statusMap: Record<string, { label: string; type: 'success' | 'warning' | 'danger' | 'info' | 'primary' }> = {
-  [CollaborationStatus.IDENTIFIED]: { label: '已识别', type: 'info' },
-  [CollaborationStatus.CONTACTED]: { label: '已联系', type: 'primary' },
-  [CollaborationStatus.NEGOTIATING]: { label: '谈判中', type: 'warning' },
-  [CollaborationStatus.AGREED]: { label: '已达成', type: 'primary' },
-  [CollaborationStatus.CONTENT_REVIEW]: { label: '内容审核', type: 'warning' },
-  [CollaborationStatus.PUBLISHED]: { label: '已发布', type: 'success' },
-  [CollaborationStatus.PAID]: { label: '已付款', type: 'success' },
-  [CollaborationStatus.CANCELLED]: { label: '已取消', type: 'danger' },
+const statusMap: Record<string, { label: string; colors: string }> = {
+  [CollaborationStatus.YET_ASSIGNED_BD]: { label: '未分配BD', colors: 'bg-stone-100 text-stone-600' },
+  [CollaborationStatus.ASSIGNED_BD]: { label: '已分配BD', colors: 'bg-amber-100 text-amber-800' },
+  [CollaborationStatus.CONTACTED]: { label: '已联系', colors: 'bg-amber-100 text-amber-800' },
+  [CollaborationStatus.RESPONDED]: { label: '已回复', colors: 'bg-primary-fixed text-amber-900' },
+  [CollaborationStatus.CONFIRMED]: { label: '已确认', colors: 'bg-secondary-fixed/30 text-secondary' },
+  [CollaborationStatus.WHITELISTED]: { label: '已加白', colors: 'bg-emerald-100 text-emerald-800' },
+  [CollaborationStatus.REJECTED]: { label: '已拒绝', colors: 'bg-red-100 text-red-800' },
   // Campaign statuses
-  draft: { label: '草稿', type: 'info' },
-  active: { label: '进行中', type: 'success' },
-  paused: { label: '已暂停', type: 'warning' },
-  completed: { label: '已完成', type: 'primary' },
+  draft: { label: '草稿', colors: 'bg-stone-100 text-stone-600' },
+  active: { label: '进行中', colors: 'bg-amber-100 text-amber-800' },
+  paused: { label: '已暂停', colors: 'bg-secondary-fixed/30 text-secondary' },
+  completed: { label: '已完成', colors: 'bg-primary-fixed text-primary' },
 }
 
-const config = computed(() => statusMap[props.status] || { label: props.status, type: 'info' as const })
+const config = computed(() => statusMap[props.status] || { label: props.status, colors: 'bg-stone-100 text-stone-600' })
 </script>
 
 <template>
-  <el-tag :type="config.type" effect="light" size="small">
+  <span :class="['inline-flex items-center px-2.5 py-1 rounded-full text-xs font-semibold', config.colors]">
     {{ config.label }}
-  </el-tag>
+  </span>
 </template>

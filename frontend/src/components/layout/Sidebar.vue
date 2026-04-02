@@ -35,14 +35,20 @@ function navigate(path: string) {
 </script>
 
 <template>
-  <aside class="fixed left-0 top-0 bottom-0 w-64 bg-slate-50 z-40 hidden md:flex flex-col font-body">
+  <aside
+    class="fixed left-0 top-0 bottom-0 w-64 bg-stone-50 z-40 hidden md:flex flex-col font-body border-r border-outline-variant/20"
+  >
     <div class="flex items-center gap-3 px-6 py-6">
-      <div class="w-10 h-10 rounded-xl bg-primary flex items-center justify-center">
-        <span class="material-symbols-outlined text-white text-xl">hub</span>
+      <div
+        class="w-10 h-10 rounded-xl bg-gradient-to-br from-primary to-primary-container flex items-center justify-center"
+      >
+        <span class="material-symbols-outlined text-white text-xl">local_cafe</span>
       </div>
       <div>
-        <div class="font-headline text-lg font-extrabold text-primary tracking-tight">KOL CRM</div>
-        <div class="text-xs text-on-surface-variant -mt-0.5">{{ t('login.subtitle') }}</div>
+        <div class="font-headline text-lg font-extrabold text-primary tracking-tight">BGW Cafe Bar</div>
+        <div class="text-[10px] text-on-surface-variant uppercase tracking-widest font-bold -mt-0.5">
+          Admin Workspace
+        </div>
       </div>
     </div>
 
@@ -51,10 +57,10 @@ function navigate(path: string) {
         v-for="item in navItems"
         :key="item.path"
         :class="[
-          'w-full flex items-center gap-3 px-4 py-3 text-sm transition-all duration-150 cursor-pointer',
+          'w-full flex items-center gap-3 px-4 py-3 text-sm transition-all duration-150 cursor-pointer rounded-lg',
           activeMenu === item.path
-            ? 'border-l-4 border-primary bg-indigo-50 text-primary font-semibold rounded-r-full'
-            : 'border-l-4 border-transparent text-on-surface-variant hover:bg-slate-100 rounded-r-full',
+            ? 'bg-white text-amber-700 font-semibold shadow-sm'
+            : 'text-stone-600 hover:bg-stone-200/50',
         ]"
         @click="navigate(item.path)"
       >
@@ -63,6 +69,15 @@ function navigate(path: string) {
       </button>
     </nav>
 
-    <div class="px-6 py-5 text-xs text-outline">v1.0</div>
+    <div class="px-4 py-4">
+      <button
+        class="w-full py-3 rounded-xl bg-gradient-to-r from-primary to-primary-container text-white font-semibold text-sm shadow-lg shadow-primary/20 hover:shadow-xl hover:shadow-primary/30 transition cursor-pointer flex items-center justify-center gap-2"
+        @click="navigate('/collaborations/new')"
+      >
+        <span class="material-symbols-outlined text-lg">add</span>
+        New Campaign
+      </button>
+    </div>
+    <div class="px-6 py-4 text-xs text-outline">v1.0</div>
   </aside>
 </template>

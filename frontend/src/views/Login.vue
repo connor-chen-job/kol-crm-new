@@ -73,50 +73,78 @@ async function demoLogin(email: string) {
 </script>
 
 <template>
-  <div
-    class="min-h-screen flex items-center justify-center bg-gradient-to-br from-[#4d41df] via-[#5f49c6] to-[#675df9] font-body relative overflow-hidden"
-  >
-    <!-- Decorative blurs -->
-    <div class="absolute top-[-20%] left-[-10%] w-[600px] h-[600px] rounded-full bg-white/5 blur-3xl"></div>
-    <div class="absolute bottom-[-20%] right-[-10%] w-[500px] h-[500px] rounded-full bg-white/5 blur-3xl"></div>
-
-    <div class="relative z-10 w-full max-w-md mx-4 px-1">
-      <!-- Logo -->
-      <div class="text-center mb-8">
-        <div class="inline-flex items-center justify-center w-14 h-14 rounded-2xl bg-white/20 backdrop-blur-sm mb-4">
-          <span class="material-symbols-outlined text-white text-3xl">hub</span>
+  <div class="min-h-screen flex font-body relative overflow-hidden">
+    <!-- Left: Editorial branding -->
+    <div
+      class="hidden lg:flex lg:w-1/2 bg-gradient-to-br from-primary via-primary-container to-secondary relative items-center justify-center"
+    >
+      <div class="absolute inset-0 bg-black/20"></div>
+      <!-- Decorative blurs -->
+      <div class="absolute top-[-20%] left-[-10%] w-[600px] h-[600px] rounded-full bg-white/5 blur-3xl"></div>
+      <div class="absolute bottom-[-20%] right-[-10%] w-[500px] h-[500px] rounded-full bg-white/5 blur-3xl"></div>
+      <div class="relative z-10 px-16 max-w-lg">
+        <div class="inline-flex items-center justify-center w-14 h-14 rounded-2xl bg-white/20 backdrop-blur-sm mb-8">
+          <span class="material-symbols-outlined text-white text-3xl">local_cafe</span>
         </div>
-        <h1 class="font-headline text-3xl font-extrabold text-white tracking-tight">KOL CRM</h1>
-        <p class="text-white/60 text-sm mt-1">达人管理系统</p>
+        <h1 class="font-headline text-5xl font-extrabold text-white tracking-tight leading-tight">
+          The <span class="text-primary-fixed">BGW</span> Workspace
+        </h1>
+        <p class="text-white/60 text-lg mt-4 leading-relaxed">
+          Manage your key opinion leaders, campaigns, and collaborations in one unified admin workspace.
+        </p>
       </div>
+    </div>
 
-      <!-- Card -->
-      <div class="bg-white rounded-2xl shadow-2xl shadow-black/20 p-5 md:p-8">
-        <h2 class="font-headline text-xl font-bold text-on-surface mb-6">登录</h2>
-        <el-form ref="formRef" :model="form" :rules="rules" label-position="top" size="large">
-          <el-form-item label="邮箱" prop="email">
-            <el-input v-model="form.email" placeholder="请输入邮箱" prefix-icon="Message" @keyup.enter="handleLogin" />
-          </el-form-item>
-          <el-form-item label="密码" prop="password">
-            <el-input
-              v-model="form.password"
-              type="password"
-              placeholder="请输入密码"
-              prefix-icon="Lock"
-              show-password
-              @keyup.enter="handleLogin"
-            />
-          </el-form-item>
-          <el-form-item>
-            <button
-              :disabled="loading"
-              class="w-full py-3 rounded-xl bg-gradient-to-r from-primary to-primary-container text-white font-semibold text-sm shadow-lg shadow-primary/20 hover:shadow-xl hover:shadow-primary/30 transition disabled:opacity-50 cursor-pointer"
-              @click.prevent="handleLogin"
-            >
-              {{ loading ? '登录中...' : '登录' }}
-            </button>
-          </el-form-item>
-        </el-form>
+    <!-- Right: Login form -->
+    <div class="flex-1 flex items-center justify-center bg-surface px-4">
+      <div class="w-full max-w-md mx-4 px-1">
+        <!-- Mobile logo (hidden on desktop where left panel shows) -->
+        <div class="text-center mb-8 lg:hidden">
+          <div
+            class="inline-flex items-center justify-center w-14 h-14 rounded-2xl bg-gradient-to-br from-primary to-primary-container mb-4"
+          >
+            <span class="material-symbols-outlined text-white text-3xl">local_cafe</span>
+          </div>
+          <h1 class="font-headline text-3xl font-extrabold text-on-surface tracking-tight">BGW Cafe Bar</h1>
+          <p class="text-on-surface-variant text-sm mt-1">Admin Workspace</p>
+        </div>
+
+        <!-- Card -->
+        <div class="bg-white rounded-2xl shadow-2xl shadow-black/10 p-5 md:p-8">
+          <h2 class="font-headline text-xl font-bold text-on-surface mb-1">Welcome back</h2>
+          <p class="text-sm text-on-surface-variant mb-6">Sign in to your workspace</p>
+          <el-form ref="formRef" :model="form" :rules="rules" label-position="top" size="large">
+            <el-form-item label="Email" prop="email">
+              <el-input v-model="form.email" placeholder="Enter your email" @keyup.enter="handleLogin">
+                <template #prefix>
+                  <span class="material-symbols-outlined text-outline text-lg">mail</span>
+                </template>
+              </el-input>
+            </el-form-item>
+            <el-form-item label="Password" prop="password">
+              <el-input
+                v-model="form.password"
+                type="password"
+                placeholder="Enter your password"
+                show-password
+                @keyup.enter="handleLogin"
+              >
+                <template #prefix>
+                  <span class="material-symbols-outlined text-outline text-lg">lock</span>
+                </template>
+              </el-input>
+            </el-form-item>
+            <el-form-item>
+              <button
+                :disabled="loading"
+                class="w-full py-3 rounded-xl bg-gradient-to-r from-primary to-primary-container text-white font-semibold text-sm shadow-lg shadow-primary/20 hover:shadow-xl hover:shadow-primary/30 transition disabled:opacity-50 cursor-pointer"
+                @click.prevent="handleLogin"
+              >
+                {{ loading ? 'Signing in...' : 'Sign In' }}
+              </button>
+            </el-form-item>
+          </el-form>
+        </div>
       </div>
     </div>
   </div>

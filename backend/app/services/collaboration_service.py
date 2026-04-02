@@ -1,8 +1,9 @@
-"""Collaboration service layer — CRUD, status transitions, link management."""
+"""Collaboration service layer — CRUD, status transitions, whitelist, link management."""
 
 from __future__ import annotations
 
 import uuid
+from datetime import date
 
 from fastapi import HTTPException, status
 from sqlalchemy import select
@@ -17,6 +18,7 @@ from app.schemas.campaign import CampaignLinkCreate
 from app.schemas.collaboration import (
     CollaborationCreate,
     CollaborationUpdate,
+    WhitelistStatusUpdate,
 )
 from app.utils.pagination import paginate
 
@@ -25,33 +27,28 @@ from app.utils.pagination import paginate
 # ---------------------------------------------------------------------------
 
 ALLOWED_TRANSITIONS: dict[CollaborationStatus, list[CollaborationStatus]] = {
-    CollaborationStatus.identified: [
+    CollaborationStatus.yet_assigned_bd: [
+        CollaborationStatus.assigned_bd,
+        CollaborationStatus.rejected,
+    ],
+    CollaborationStatus.assigned_bd: [
         CollaborationStatus.contacted,
-        CollaborationStatus.cancelled,
+        CollaborationStatus.rejected,
     ],
     CollaborationStatus.contacted: [
-        CollaborationStatus.negotiating,
-        CollaborationStatus.cancelled,
+        CollaborationStatus.responded,
+        CollaborationStatus.rejected,
     ],
-    CollaborationStatus.negotiating: [
-        CollaborationStatus.agreed,
-        CollaborationStatus.cancelled,
+    CollaborationStatus.responded: [
+        CollaborationStatus.confirmed,
+        CollaborationStatus.rejected,
     ],
-    CollaborationStatus.agreed: [
-        CollaborationStatus.content_review,
-        CollaborationStatus.cancelled,
+    CollaborationStatus.confirmed: [
+        CollaborationStatus.whitelisted,
+        CollaborationStatus.rejected,
     ],
-    CollaborationStatus.content_review: [
-        CollaborationStatus.published,
-        CollaborationStatus.agreed,  # allow rework
-        CollaborationStatus.cancelled,
-    ],
-    CollaborationStatus.published: [
-        CollaborationStatus.paid,
-        CollaborationStatus.cancelled,
-    ],
-    CollaborationStatus.paid: [],  # terminal
-    CollaborationStatus.cancelled: [],  # terminal
+    CollaborationStatus.whitelisted: [],  # terminal
+    CollaborationStatus.rejected: [],  # terminal
 }
 
 
@@ -133,10 +130,14 @@ async def create_collaboration(
     if existing.scalar_one_or_none() is not None:
         raise HTTPException(status_code=409, detail="A collaboration for this KOL and campaign already exists")
 
+    # If BD is assigned, start at assigned_bd status; otherwise yet_assigned_bd
+    initial_status = CollaborationStatus.assigned_bd if data.assigned_bd else CollaborationStatus.yet_assigned_bd
+
     collab = Collaboration(
         campaign_id=data.campaign_id,
         kol_id=data.kol_id,
-        assigned_bd=data.assigned_bd if data.assigned_bd else current_user_id,
+        assigned_bd=data.assigned_bd if data.assigned_bd else None,
+        status=initial_status,
     )
     db.add(collab)
     await db.flush()
@@ -169,7 +170,7 @@ def _set_display_names(collab: Collaboration) -> None:
     collab.campaign_name = collab.campaign.name if collab.campaign else None
 
 
-_COLLAB_UPDATABLE_FIELDS = {"assigned_bd", "agreed_price", "notes", "content_url", "published_at"}
+_COLLAB_UPDATABLE_FIELDS = {"assigned_bd", "agreed_price", "contract_notes", "publish_deadline"}
 
 
 async def update_collaboration(db: AsyncSession, collab_id: uuid.UUID, data: CollaborationUpdate) -> Collaboration:
@@ -193,6 +194,28 @@ async def transition_status(
     collab.status = target_status
     await db.flush()
     # Re-query to get fresh state with eager-loaded relationships
+    return await get_collaboration(db, collab_id)
+
+
+async def transition_to_whitelisted(
+    db: AsyncSession,
+    collab_id: uuid.UUID,
+    data: WhitelistStatusUpdate,
+) -> Collaboration:
+    """Transition to whitelisted status and save whitelist data."""
+    collab = await get_collaboration(db, collab_id)
+    validate_status_transition(collab.status, CollaborationStatus.whitelisted)
+
+    collab.status = CollaborationStatus.whitelisted
+    collab.referral_code = data.referral_code
+    collab.wallet_id = data.wallet_id
+    collab.rebate_type = [r.value for r in data.rebate_type] if data.rebate_type else None
+    collab.meme_rebate_rate = data.meme_rebate_rate
+    collab.futures_rebate_rate = data.futures_rebate_rate
+    collab.card_vip_type = data.card_vip_type
+    collab.whitelisted_date = data.whitelisted_date or date.today()
+
+    await db.flush()
     return await get_collaboration(db, collab_id)
 
 
