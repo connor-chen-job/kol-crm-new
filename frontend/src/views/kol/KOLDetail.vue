@@ -82,23 +82,84 @@ function fmtDate(d: string | null | undefined): string {
 // Content — fetched from API, empty by default
 const recentPosts = ref<{ text: string; views: number; likes: number; retweets: number; time: string }[]>([])
 
-// TODO: fetch from API when campaign link metrics are available
+// Campaign posts with tweet metrics
+interface CampaignPost {
+  name: string
+  url: string
+  added_at: string
+  added_by: string
+  metrics?: {
+    views: number
+    likes: number
+    retweets: number
+    replies: number
+    quotes: number
+    bookmarks: number
+  }
+  loading?: boolean
+}
 
-// Campaign posts / 活动记录
-const campaignPosts = ref<{ name: string; url: string; added_at: string; added_by: string }[]>([])
+const campaignPosts = ref<CampaignPost[]>([])
 const newCampaignName = ref('')
 const newCampaignUrl = ref('')
 
-function addCampaignPost() {
+function extractTweetId(url: string): string | null {
+  const match = url.match(/(?:twitter\.com|x\.com)\/\w+\/status\/(\d+)/)
+  return match ? match[1] : null
+}
+
+async function fetchTweetMetrics(tweetId: string) {
+  try {
+    const resp = await fetch(`https://api.tweetapi.com/tw-v2/tweet/details?tweetId=${tweetId}`, {
+      headers: { 'X-API-Key': 'sk_c2a47559a73cc301c13fd48c977113ea05e35074' },
+    })
+    if (!resp.ok) return null
+    const data = await resp.json()
+    const tweet = data?.data?.tweet
+    if (!tweet) return null
+    return {
+      views: tweet.viewCount || 0,
+      likes: tweet.likeCount || 0,
+      retweets: tweet.retweetCount || 0,
+      replies: tweet.replyCount || 0,
+      quotes: tweet.quoteCount || 0,
+      bookmarks: tweet.bookmarkCount || 0,
+    }
+  } catch {
+    return null
+  }
+}
+
+async function addCampaignPost() {
   if (!newCampaignName.value.trim() || !newCampaignUrl.value.trim()) return
-  campaignPosts.value.unshift({
+  const url = newCampaignUrl.value.trim()
+  const post: CampaignPost = {
     name: newCampaignName.value.trim(),
-    url: newCampaignUrl.value.trim(),
+    url,
     added_at: new Date().toLocaleString('zh-CN'),
     added_by: authStore.user?.full_name || '-',
-  })
+    loading: true,
+  }
+  campaignPosts.value.unshift(post)
   newCampaignName.value = ''
   newCampaignUrl.value = ''
+
+  // Auto-fetch tweet metrics if it's a Twitter/X URL
+  const tweetId = extractTweetId(url)
+  if (tweetId) {
+    const metrics = await fetchTweetMetrics(tweetId)
+    if (metrics) post.metrics = metrics
+  }
+  post.loading = false
+}
+
+async function refreshMetrics(post: CampaignPost) {
+  const tweetId = extractTweetId(post.url)
+  if (!tweetId) return
+  post.loading = true
+  const metrics = await fetchTweetMetrics(tweetId)
+  if (metrics) post.metrics = metrics
+  post.loading = false
 }
 
 function removeCampaignPost(idx: number) {
@@ -285,25 +346,50 @@ const tabs = computed(() => [
       <div v-if="activeTab === 'content'" class="space-y-4">
         <!-- Campaign posts with metrics -->
         <div
-          v-if="campaignPosts.length"
+          v-if="campaignPosts.filter((p) => p.metrics).length"
           class="bg-surface-card rounded-xl shadow-[0_20px_40px_rgba(77,65,223,0.04)] overflow-hidden"
         >
           <div class="px-6 py-4">
             <h3 class="font-headline font-bold text-on-surface">{{ t('detail.recent_content') }}</h3>
           </div>
           <div
-            v-for="(post, idx) in campaignPosts"
+            v-for="(post, idx) in campaignPosts.filter((p) => p.metrics)"
             :key="idx"
-            :class="['px-6 py-4 hover:bg-surface-low transition', { 'border-t border-outline-variant/20': idx > 0 }]"
+            :class="['px-6 py-4', { 'border-t border-outline-variant/20': idx > 0 }]"
           >
             <div class="flex items-center gap-3 mb-2">
               <span class="material-symbols-outlined text-lg text-primary">campaign</span>
               <span class="text-sm font-semibold text-on-surface">{{ post.name }}</span>
+              <a :href="post.url" target="_blank" class="text-xs text-primary hover:underline ml-auto"
+                >{{ locale === 'zh' ? '查看原文' : 'View tweet' }} →</a
+              >
             </div>
-            <a :href="post.url" target="_blank" class="text-xs text-primary hover:underline block mb-2">{{
-              post.url
-            }}</a>
-            <div class="text-xs text-outline">{{ post.added_by }} · {{ post.added_at }}</div>
+            <div v-if="post.metrics" class="grid grid-cols-3 md:grid-cols-6 gap-2 mt-2">
+              <div class="bg-surface-low rounded-lg px-3 py-2 text-center">
+                <div class="text-lg font-bold text-on-surface">{{ fmt(post.metrics.views) }}</div>
+                <div class="text-[10px] text-outline uppercase">Views</div>
+              </div>
+              <div class="bg-surface-low rounded-lg px-3 py-2 text-center">
+                <div class="text-lg font-bold text-red-500">{{ fmt(post.metrics.likes) }}</div>
+                <div class="text-[10px] text-outline uppercase">Likes</div>
+              </div>
+              <div class="bg-surface-low rounded-lg px-3 py-2 text-center">
+                <div class="text-lg font-bold text-emerald-600">{{ fmt(post.metrics.retweets) }}</div>
+                <div class="text-[10px] text-outline uppercase">Retweets</div>
+              </div>
+              <div class="bg-surface-low rounded-lg px-3 py-2 text-center">
+                <div class="text-lg font-bold text-blue-600">{{ fmt(post.metrics.replies) }}</div>
+                <div class="text-[10px] text-outline uppercase">Replies</div>
+              </div>
+              <div class="bg-surface-low rounded-lg px-3 py-2 text-center">
+                <div class="text-lg font-bold text-on-surface-variant">{{ fmt(post.metrics.quotes) }}</div>
+                <div class="text-[10px] text-outline uppercase">Quotes</div>
+              </div>
+              <div class="bg-surface-low rounded-lg px-3 py-2 text-center">
+                <div class="text-lg font-bold text-on-surface-variant">{{ fmt(post.metrics.bookmarks) }}</div>
+                <div class="text-[10px] text-outline uppercase">Bookmarks</div>
+              </div>
+            </div>
           </div>
         </div>
 
@@ -314,8 +400,8 @@ const tabs = computed(() => [
             <p class="text-sm text-outline mt-2">
               {{
                 locale === 'zh'
-                  ? '暂无内容数据，请在「活动记录」Tab 录入合作推文链接'
-                  : 'No content data yet. Add campaign post URLs in the Campaigns tab.'
+                  ? '暂无内容数据，请在「活动记录」Tab 录入合作推文链接后自动获取转赞评'
+                  : 'No content data. Add tweet URLs in Campaigns tab to auto-fetch engagement metrics.'
               }}
             </p>
           </div>
@@ -364,27 +450,77 @@ const tabs = computed(() => [
               v-for="(post, idx) in campaignPosts"
               :key="idx"
               :class="[
-                'flex items-center gap-4 px-6 py-4 hover:bg-surface-low transition group',
+                'px-6 py-4 hover:bg-surface-low transition group',
                 { 'border-t border-outline-variant/20': idx > 0 },
               ]"
             >
-              <!-- Icon -->
-              <div class="w-9 h-9 rounded-lg bg-primary-fixed flex items-center justify-center shrink-0">
-                <span class="material-symbols-outlined text-primary text-lg">campaign</span>
+              <div class="flex items-center gap-4">
+                <!-- Icon -->
+                <div class="w-9 h-9 rounded-lg bg-primary-fixed flex items-center justify-center shrink-0">
+                  <span class="material-symbols-outlined text-primary text-lg">campaign</span>
+                </div>
+
+                <!-- Info -->
+                <div class="flex-1 min-w-0">
+                  <div class="text-sm font-semibold text-on-surface">{{ post.name }}</div>
+                  <a
+                    :href="post.url"
+                    target="_blank"
+                    class="text-xs text-primary hover:underline truncate block mt-0.5"
+                  >
+                    {{ post.url }}
+                  </a>
+                </div>
+
+                <!-- Meta -->
+                <div class="text-right shrink-0">
+                  <div class="text-xs text-outline">{{ post.added_by }}</div>
+                  <div class="text-xs text-outline-variant mt-0.5">{{ post.added_at }}</div>
+                </div>
+
+                <!-- Refresh button -->
+                <button
+                  v-if="canEdit && extractTweetId(post.url)"
+                  class="p-1.5 rounded-lg hover:bg-surface-low transition cursor-pointer opacity-0 group-hover:opacity-100"
+                  :title="locale === 'zh' ? '刷新数据' : 'Refresh metrics'"
+                  @click="refreshMetrics(post)"
+                >
+                  <span class="material-symbols-outlined text-lg text-primary" :class="{ 'animate-spin': post.loading }"
+                    >refresh</span
+                  >
+                </button>
               </div>
 
-              <!-- Info -->
-              <div class="flex-1 min-w-0">
-                <div class="text-sm font-semibold text-on-surface">{{ post.name }}</div>
-                <a :href="post.url" target="_blank" class="text-xs text-primary hover:underline truncate block mt-0.5">
-                  {{ post.url }}
-                </a>
+              <!-- Tweet Metrics (auto-fetched) -->
+              <div v-if="post.metrics" class="mt-3 ml-13 grid grid-cols-3 md:grid-cols-6 gap-2">
+                <div class="bg-surface-low rounded-lg px-3 py-2 text-center">
+                  <div class="text-xs text-outline">Views</div>
+                  <div class="text-sm font-bold text-on-surface">{{ fmt(post.metrics.views) }}</div>
+                </div>
+                <div class="bg-surface-low rounded-lg px-3 py-2 text-center">
+                  <div class="text-xs text-outline">Likes</div>
+                  <div class="text-sm font-bold text-red-500">{{ fmt(post.metrics.likes) }}</div>
+                </div>
+                <div class="bg-surface-low rounded-lg px-3 py-2 text-center">
+                  <div class="text-xs text-outline">Retweets</div>
+                  <div class="text-sm font-bold text-emerald-600">{{ fmt(post.metrics.retweets) }}</div>
+                </div>
+                <div class="bg-surface-low rounded-lg px-3 py-2 text-center">
+                  <div class="text-xs text-outline">Replies</div>
+                  <div class="text-sm font-bold text-blue-600">{{ fmt(post.metrics.replies) }}</div>
+                </div>
+                <div class="bg-surface-low rounded-lg px-3 py-2 text-center">
+                  <div class="text-xs text-outline">Quotes</div>
+                  <div class="text-sm font-bold text-on-surface-variant">{{ fmt(post.metrics.quotes) }}</div>
+                </div>
+                <div class="bg-surface-low rounded-lg px-3 py-2 text-center">
+                  <div class="text-xs text-outline">Bookmarks</div>
+                  <div class="text-sm font-bold text-on-surface-variant">{{ fmt(post.metrics.bookmarks) }}</div>
+                </div>
               </div>
-
-              <!-- Meta -->
-              <div class="text-right shrink-0">
-                <div class="text-xs text-outline">{{ post.added_by }}</div>
-                <div class="text-xs text-outline-variant mt-0.5">{{ post.added_at }}</div>
+              <div v-else-if="post.loading" class="mt-3 ml-13 text-xs text-outline flex items-center gap-1">
+                <span class="material-symbols-outlined text-sm animate-spin">progress_activity</span>
+                {{ locale === 'zh' ? '正在获取推文数据...' : 'Fetching tweet metrics...' }}
               </div>
 
               <!-- Delete (only for editors) -->
