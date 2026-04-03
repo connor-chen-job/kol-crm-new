@@ -87,6 +87,8 @@ class CollaborationResponse(BaseModel):
     contract_notes: str | None = None
     publish_deadline: datetime | None = None
     kol_name: str | None = None
+    kol_region: str | None = None
+    assigned_bd_name: str | None = None
     campaign_name: str | None = None
     links: list[CampaignLinkResponse] = Field(default_factory=list, validation_alias="campaign_links")
     # Whitelist fields

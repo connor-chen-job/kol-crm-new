@@ -86,7 +86,11 @@ async def get_collaborations(
 
     query = (
         select(Collaboration)
-        .options(selectinload(Collaboration.kol), selectinload(Collaboration.campaign))
+        .options(
+            selectinload(Collaboration.kol),
+            selectinload(Collaboration.campaign),
+            selectinload(Collaboration.assigned_bd_user),
+        )
         .where(Collaboration.deleted_at.is_(None))
         .order_by(Collaboration.created_at.desc())
     )
@@ -107,8 +111,7 @@ async def get_collaborations(
 
     paginated = await paginate(db, query, page, page_size)
     for collab in paginated.items:
-        collab.kol_name = collab.kol.name if collab.kol else None
-        collab.campaign_name = collab.campaign.name if collab.campaign else None
+        _set_display_names(collab)
     return paginated
 
 
@@ -148,7 +151,11 @@ async def create_collaboration(
 async def get_collaboration(db: AsyncSession, collab_id: uuid.UUID) -> Collaboration:
     result = await db.execute(
         select(Collaboration)
-        .options(selectinload(Collaboration.kol), selectinload(Collaboration.campaign))
+        .options(
+            selectinload(Collaboration.kol),
+            selectinload(Collaboration.campaign),
+            selectinload(Collaboration.assigned_bd_user),
+        )
         .where(
             Collaboration.id == collab_id,
             Collaboration.deleted_at.is_(None),
@@ -165,8 +172,10 @@ async def get_collaboration(db: AsyncSession, collab_id: uuid.UUID) -> Collabora
 
 
 def _set_display_names(collab: Collaboration) -> None:
-    """Populate kol_name/campaign_name from loaded relationships."""
+    """Populate kol_name/campaign_name/kol_region/assigned_bd_name from loaded relationships."""
     collab.kol_name = collab.kol.name if collab.kol else None
+    collab.kol_region = collab.kol.region_id if collab.kol else None
+    collab.assigned_bd_name = collab.assigned_bd_user.full_name if collab.assigned_bd_user else None
     collab.campaign_name = collab.campaign.name if collab.campaign else None
 
 

@@ -6,6 +6,8 @@ import { useAuthStore } from '@/stores/auth'
 import { UserRole } from '@/types/user'
 import StatusBadge from '@/components/StatusBadge.vue'
 import { useI18n } from '@/i18n'
+import { updateCollaborationStatus, getCollaborations } from '@/api/collaboration'
+import type { Collaboration } from '@/types/collaboration'
 
 const { t, locale } = useI18n()
 const route = useRoute()
@@ -29,6 +31,8 @@ const primaryPlatform = computed(() => {
 const followUpStatus = ref(kol.value?.latest_collab_status || 'contacted')
 const followUpNote = ref('')
 const followUpHistory = ref<{ status: string; note: string; time: string; user: string }[]>([])
+const latestCollab = ref<Collaboration | null>(null)
+const statusChanging = ref(false)
 
 const statusOptions = computed(() => [
   { label: t('status.yet_assigned_bd'), value: 'yet_assigned_bd', color: 'bg-stone-100 text-stone-600' },
@@ -60,12 +64,38 @@ function addFollowUp() {
   followUpNote.value = ''
 }
 
+async function handleStatusChange(newStatus: string) {
+  if (!latestCollab.value) return
+  statusChanging.value = true
+  try {
+    await updateCollaborationStatus(latestCollab.value.id, newStatus)
+    followUpStatus.value = newStatus
+    // Refresh KOL to update latest_collab_status
+    await kolStore.fetchKOL(kolId)
+    // Refresh collaboration
+    const { data } = await getCollaborations(1, 1, undefined, undefined, kolId)
+    if (data.items.length) {
+      latestCollab.value = data.items[0]
+    }
+  } catch {
+    // error handled by interceptor
+  } finally {
+    statusChanging.value = false
+  }
+}
+
 onMounted(async () => {
   loading.value = true
   try {
     await kolStore.fetchKOL(kolId)
     if (kol.value?.latest_collab_status) {
       followUpStatus.value = kol.value.latest_collab_status
+    }
+    // Fetch latest collaboration for this KOL
+    const { data } = await getCollaborations(1, 1, undefined, undefined, kolId)
+    if (data.items.length) {
+      latestCollab.value = data.items[0]
+      followUpStatus.value = latestCollab.value.status
     }
   } finally {
     loading.value = false
@@ -575,27 +605,29 @@ const tabs = computed(() => [
             <StatusBadge v-if="kol.latest_collab_status" :status="kol.latest_collab_status" />
             <span v-else class="text-sm text-outline">{{ t('detail.no_collab') }}</span>
           </div>
-          <!-- Status pipeline -->
-          <div class="flex flex-wrap gap-2">
-            <div
-              v-for="opt in statusOptions"
-              :key="opt.value"
-              :class="[
-                'flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium transition',
-                kol.latest_collab_status === opt.value
-                  ? opt.color + ' ring-2 ring-primary/30'
-                  : 'bg-surface-low text-on-surface-variant opacity-50',
-              ]"
-            >
-              <span v-if="kol.latest_collab_status === opt.value" class="material-symbols-outlined text-sm"
-                >check_circle</span
-              >
-              {{ opt.label }}
-            </div>
+          <!-- BD name -->
+          <div v-if="latestCollab?.assigned_bd_name" class="flex items-center gap-4 mb-4">
+            <span class="text-sm text-on-surface-variant">{{ t('detail.assigned_bd') }}:</span>
+            <span class="text-sm font-medium text-on-surface">{{ latestCollab.assigned_bd_name }}</span>
           </div>
-          <p class="text-xs text-outline mt-3">
-            {{ t('detail.followup_hint') }}
-          </p>
+          <!-- Status change dropdown -->
+          <div v-if="latestCollab" class="flex items-center gap-3">
+            <span class="text-sm text-on-surface-variant">{{ t('detail.change_status') }}:</span>
+            <select
+              :value="followUpStatus"
+              :disabled="statusChanging"
+              class="px-3 py-2 rounded-lg bg-surface-low text-sm text-on-surface border-none focus:outline-none focus:ring-2 focus:ring-primary/20 min-h-[44px] cursor-pointer"
+              @change="handleStatusChange(($event.target as HTMLSelectElement).value)"
+            >
+              <option v-for="opt in statusOptions" :key="opt.value" :value="opt.value">
+                {{ opt.label }}
+              </option>
+            </select>
+            <span v-if="statusChanging" class="material-symbols-outlined text-lg text-primary animate-spin"
+              >progress_activity</span
+            >
+          </div>
+          <div v-else class="text-sm text-outline">{{ t('detail.no_collab') }}</div>
         </div>
 
         <!-- Add Note -->

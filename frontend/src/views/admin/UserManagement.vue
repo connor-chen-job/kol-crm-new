@@ -126,6 +126,12 @@ async function handleSubmit() {
     ElMessage.warning(t('admin.fill_required'))
     return
   }
+  // Client-side password validation (matches backend: min 8, upper+lower+digit)
+  const pw = form.password
+  if (pw && (pw.length < 8 || !/[A-Z]/.test(pw) || !/[a-z]/.test(pw) || !/\d/.test(pw))) {
+    ElMessage.warning(t('admin.password_placeholder'))
+    return
+  }
   submitting.value = true
   try {
     if (editingId.value) {

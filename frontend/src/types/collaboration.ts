@@ -34,6 +34,8 @@ export interface Collaboration {
   contract_notes: string | null
   publish_deadline: string | null
   kol_name: string | null
+  kol_region: string | null
+  assigned_bd_name: string | null
   campaign_name: string | null
   links: CollaborationLink[]
   // Whitelist fields

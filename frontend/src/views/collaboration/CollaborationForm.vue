@@ -372,6 +372,14 @@ const showCardVip = computed(() => whitelistForm.value.rebate_type?.includes(Reb
         <el-form-item :label="t('collab.kol_name_label')">
           <span style="font-weight: 600">{{ store.currentCollaboration?.kol_name }}</span>
         </el-form-item>
+        <el-form-item :label="t('collab.country_region')">
+          <span style="color: #606266">{{ store.currentCollaboration?.kol_region || '-' }}</span>
+        </el-form-item>
+        <el-form-item :label="t('collab.bd_label')">
+          <span style="color: #606266">{{ store.currentCollaboration?.assigned_bd_name || '-' }}</span>
+        </el-form-item>
+
+        <el-divider />
 
         <el-form-item :label="t('collab.referral_code')">
           <el-input v-model="whitelistForm.referral_code" :placeholder="t('collab.enter_referral_code')" />

@@ -9,9 +9,9 @@ import type {
   WhitelistPayload,
 } from '@/types/collaboration'
 
-export function getCollaborations(page = 1, pageSize = 20, status?: string, campaignId?: string) {
+export function getCollaborations(page = 1, pageSize = 20, status?: string, campaignId?: string, kolId?: string) {
   return client.get<CollaborationListResponse>('/collaborations', {
-    params: { page, page_size: pageSize, status, campaign_id: campaignId },
+    params: { page, page_size: pageSize, status, campaign_id: campaignId, kol_id: kolId },
   })
 }
 
