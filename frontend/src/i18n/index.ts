@@ -10,13 +10,16 @@ const messages: Record<Locale, Record<string, string>> = {
     'nav.kols': 'KOL 池',
     'nav.crawler': '爬虫',
     'nav.admin': '管理',
+
     'header.search': '搜索 KOL、标签...',
     'header.logout': '退出登录',
     'header.profile': '个人资料',
+
     'role.admin': '管理员',
     'role.regional_manager': '区域经理',
     'role.payfi_bd': 'PayFi BD',
     'role.trading_bd': 'Trading BD',
+
     'dash.greeting': '你好, {name}',
     'dash.subtitle': '这是你的仪表盘概览',
     'dash.my_kols': '我的 KOL',
@@ -28,6 +31,7 @@ const messages: Record<Locale, Record<string, string>> = {
     'dash.my_followups': '我的跟进',
     'dash.view_all_kols': '查看全部 KOL',
     'dash.no_followups': '暂无跟进记录',
+
     'kols.title': 'KOL 池',
     'kols.subtitle': '发现和管理你的 KOL 网络',
     'kols.export': '导出 CSV',
@@ -40,11 +44,16 @@ const messages: Record<Locale, Record<string, string>> = {
     'kols.col_last_post': '最近发布',
     'kols.col_tags': '标签',
     'kols.col_actions': '操作',
+    'kols.import_step1': '第一步：下载模板',
+    'kols.import_step1_desc': '下载 CSV 模板并填入 KOL 数据',
+    'kols.import_step2': '第二步：上传文件',
+    'kols.import_step2_desc': '上传填好的 CSV 文件',
     'kols.empty': '未找到 KOL',
     'kols.filtering': '筛选中: ',
     'kols.clear_filter': '清除',
     'kols.map_title': '全球覆盖地图',
     'kols.map_subtitle': 'KOL 地域分布',
+
     'filter.search': '按名称、Handle 搜索...',
     'filter.all_regions': '全部区域',
     'filter.all_platforms': '全部平台',
@@ -58,6 +67,7 @@ const messages: Record<Locale, Record<string, string>> = {
     'filter.collaborated': '已合作',
     'filter.not_collaborated': '未合作',
     'filter.clear_all': '清除全部筛选',
+
     'detail.back': '返回列表',
     'detail.edit': '编辑',
     'detail.tab_overview': '概览',
@@ -78,7 +88,11 @@ const messages: Record<Locale, Record<string, string>> = {
     'detail.campaign_url': '发布链接 (https://x.com/...)',
     'detail.campaign_records': '推广记录',
     'detail.campaign_empty': '暂无推广记录',
-    'detail.followup_update': '更新跟进状态',
+    'detail.current_status': '当前状态',
+    'detail.no_collab': '暂无合作记录',
+    'detail.followup_hint': '状态变更请在合作看板中操作',
+    'detail.add_note': '添加跟进备注',
+    'detail.followup_update': '跟进状态',
     'detail.followup_note': '添加备注...',
     'detail.followup_submit': '提交',
     'detail.followup_history': '跟进记录',
@@ -86,6 +100,11 @@ const messages: Record<Locale, Record<string, string>> = {
     'detail.notes_title': '内部备注',
     'detail.notes_empty': '暂无备注，点击编辑添加',
     'detail.basic_info': '基本信息',
+    'detail.7d_avg_views': '7 天平均浏览',
+    'detail.7d_views': '7 天浏览',
+    'detail.7d_likes': '7 天点赞',
+    'detail.7d_retweets': '7 天转发',
+
     'status.yet_assigned_bd': '未分配 BD',
     'status.assigned_bd': '已分配 BD，待联系',
     'status.contacted': '已联系，待回复',
@@ -93,6 +112,7 @@ const messages: Record<Locale, Record<string, string>> = {
     'status.confirmed': '已确认，待加白',
     'status.whitelisted': '已加白',
     'status.rejected': '已拒绝',
+
     'login.title': 'BGW Cafe Bar',
     'login.subtitle': '达人管理系统',
     'login.select_role': '选择角色登录：',
@@ -102,6 +122,7 @@ const messages: Record<Locale, Record<string, string>> = {
     'login.btn': '登录',
     'login.logging_in': '登录中...',
     'login.success': '欢迎回来！',
+
     'region.US': '美国',
     'region.CN': '中国',
     'region.APAC': '亚太',
@@ -111,7 +132,6 @@ const messages: Record<Locale, Record<string, string>> = {
     'region.LATAM': '拉美',
     'region.MEA': '中东非洲',
 
-    // Dashboard extras
     'dash.dashboard_label': '仪表盘',
     'dash.overview_metrics': '概览指标',
     'dash.payfi_trading': 'PayFi / Trading BD',
@@ -131,7 +151,6 @@ const messages: Record<Locale, Record<string, string>> = {
     'dash.active': '活跃',
     'dash.inactive': '未激活',
 
-    // Login
     'login.bgw_workspace': 'BGW 工作台',
     'login.workspace_desc': '在一个统一的管理工作台中管理你的达人、推广活动和合作。',
     'login.admin_workspace': '管理工作台',
@@ -150,7 +169,6 @@ const messages: Record<Locale, Record<string, string>> = {
     'login.login_success': '登录成功',
     'login.login_failed': '登录失败，请检查你的凭据',
 
-    // KOL List extras
     'kols.import': '导入',
     'kols.import_title': '批量导入 KOL',
     'kols.col_status': '状态',
@@ -166,11 +184,7 @@ const messages: Record<Locale, Record<string, string>> = {
     'kols.delete_failed': '删除失败',
     'kols.exported': '已导出',
     'kols.export_failed': '导出失败',
-    'kols.import_step1': '1. 下载模板',
-    'kols.import_step1_desc': 'CSV 格式，可在 Excel 中编辑',
     'kols.import_download': '下载',
-    'kols.import_step2': '2. 上传填写好的文件',
-    'kols.import_step2_desc': '系统按精确 Handle 匹配去重 (如 @VitalikButerin)',
     'kols.import_results': '导入结果',
     'kols.import_total': '总计',
     'kols.import_imported': '已导入',
@@ -187,14 +201,9 @@ const messages: Record<Locale, Record<string, string>> = {
     'kols.days_ago': '{n}天前',
     'kols.weeks_ago': '{n}周前',
 
-    // KOL Detail extras
     'detail.edit_btn': '编辑',
     'detail.followers': '粉丝',
     'detail.engagement': '互动率',
-    'detail.7d_avg_views': '7天平均浏览',
-    'detail.7d_views': '7天浏览',
-    'detail.7d_likes': '7天点赞',
-    'detail.7d_retweets': '7天转发',
     'detail.last_post': '最新发布',
     'detail.bd_contact': 'BD 联系人',
     'detail.region': '区域',
@@ -214,7 +223,6 @@ const messages: Record<Locale, Record<string, string>> = {
     'detail.quotes': '引用',
     'detail.bookmarks': '收藏',
 
-    // KOL Form
     'form.back': '返回',
     'form.edit_kol': '编辑 KOL',
     'form.new_kol': '新建 KOL',
@@ -246,7 +254,6 @@ const messages: Record<Locale, Record<string, string>> = {
     'form.created': '已创建',
     'form.operation_failed': '操作失败',
 
-    // Collaboration Board
     'collab.collaborations': '合作',
     'collab.kanban_board': '看板',
     'collab.week_followups': '本周跟进: ',
@@ -256,8 +263,6 @@ const messages: Record<Locale, Record<string, string>> = {
     'collab.no_collaborations': '暂无合作',
     'collab.status_updated': '状态已更新',
     'collab.update_failed': '更新失败',
-
-    // Collaboration Form
     'collab.back_to_board': '返回看板',
     'collab.advance_to': '推进到 ',
     'collab.basic_info': '基本信息',
@@ -310,7 +315,6 @@ const messages: Record<Locale, Record<string, string>> = {
     'collab.link_fill_warning': '请填写链接和平台',
     'collab.status_update_failed': '状态更新失败',
 
-    // Campaign List
     'campaign.list_title': '推广列表',
     'campaign.filter_status': '按状态筛选',
     'campaign.new_campaign': '新建推广',
@@ -333,8 +337,6 @@ const messages: Record<Locale, Record<string, string>> = {
     'campaign.status_paused': '已暂停',
     'campaign.status_completed': '已完成',
     'campaign.status_cancelled': '已取消',
-
-    // Campaign Detail
     'campaign.back_to_list': '返回列表',
     'campaign.view_report': '查看报告',
     'campaign.description': '描述',
@@ -347,8 +349,6 @@ const messages: Record<Locale, Record<string, string>> = {
     'campaign.col_price': '价格',
     'campaign.col_deadline': '截止日期',
     'campaign.no_related': '暂无相关合作',
-
-    // Campaign Report
     'campaign.back_to_details': '返回详情',
     'campaign.total_clicks': '总点击',
     'campaign.total_conversions': '总转化',
@@ -362,7 +362,6 @@ const messages: Record<Locale, Record<string, string>> = {
     'campaign.daily_data': '每日数据',
     'campaign.col_date': '日期',
 
-    // User Management
     'admin.user_management': '用户管理',
     'admin.user_subtitle': '管理用户账户和角色权限',
     'admin.add_user': '添加用户',
@@ -395,7 +394,6 @@ const messages: Record<Locale, Record<string, string>> = {
     'admin.delete_failed': '删除失败',
     'admin.enabled': '已启用',
 
-    // Affiliate
     'affiliate.title': '联盟列表',
     'affiliate.filter_region': '按区域筛选',
     'affiliate.col_name': '名称',
@@ -410,7 +408,6 @@ const messages: Record<Locale, Record<string, string>> = {
     'affiliate.active': '活跃',
     'affiliate.inactive': '未激活',
 
-    // Crawler
     'crawler.title': '爬虫管理',
     'crawler.subtitle': '管理和监控 KOL 数据爬取任务',
     'crawler.refresh': '刷新',
@@ -440,12 +437,10 @@ const messages: Record<Locale, Record<string, string>> = {
     'crawler.status_failed': '失败',
     'crawler.status_cancelled': '已取消',
 
-    // Sidebar
     'sidebar.bgw_cafe': 'BGW Cafe Bar',
     'sidebar.admin_workspace': '管理工作台',
     'sidebar.new_campaign': '新建推广',
 
-    // Filter panel extras
     'filter.source': '来源',
     'filter.source_all': '全部来源',
     'filter.source_crawler': '爬虫',
@@ -497,6 +492,10 @@ const messages: Record<Locale, Record<string, string>> = {
     'kols.col_last_post': 'Last Post',
     'kols.col_tags': 'Tags',
     'kols.col_actions': 'Actions',
+    'kols.import_step1': 'Step 1: Download Template',
+    'kols.import_step1_desc': 'Download the CSV template and fill in KOL data',
+    'kols.import_step2': 'Step 2: Upload File',
+    'kols.import_step2_desc': 'Upload the completed CSV file',
     'kols.empty': 'No KOLs found',
     'kols.filtering': 'Filtering: ',
     'kols.clear_filter': 'Clear',
@@ -537,7 +536,11 @@ const messages: Record<Locale, Record<string, string>> = {
     'detail.campaign_url': 'Post URL (https://x.com/...)',
     'detail.campaign_records': 'Campaign Records',
     'detail.campaign_empty': 'No campaign records yet',
-    'detail.followup_update': 'Update Follow-up Status',
+    'detail.current_status': 'Current Status',
+    'detail.no_collab': 'No collaboration record',
+    'detail.followup_hint': 'Status changes are managed in the Collaboration Board',
+    'detail.add_note': 'Add Follow-up Note',
+    'detail.followup_update': 'Follow-up Status',
     'detail.followup_note': 'Add a note...',
     'detail.followup_submit': 'Submit',
     'detail.followup_history': 'Follow-up History',
@@ -545,6 +548,10 @@ const messages: Record<Locale, Record<string, string>> = {
     'detail.notes_title': 'Internal Notes',
     'detail.notes_empty': 'No notes. Click edit to add.',
     'detail.basic_info': 'Basic Info',
+    'detail.7d_avg_views': '7d Avg Views',
+    'detail.7d_views': '7d Views',
+    'detail.7d_likes': '7d Likes',
+    'detail.7d_retweets': '7d Retweets',
 
     'status.yet_assigned_bd': 'Yet assigned BD',
     'status.assigned_bd': 'Assigned BD, but yet contacted',
@@ -573,7 +580,6 @@ const messages: Record<Locale, Record<string, string>> = {
     'region.LATAM': 'LATAM',
     'region.MEA': 'MEA',
 
-    // Dashboard extras
     'dash.dashboard_label': 'Dashboard',
     'dash.overview_metrics': 'Overview Metrics',
     'dash.payfi_trading': 'PayFi / Trading BD',
@@ -593,7 +599,6 @@ const messages: Record<Locale, Record<string, string>> = {
     'dash.active': 'Active',
     'dash.inactive': 'Inactive',
 
-    // Login
     'login.bgw_workspace': 'The BGW Workspace',
     'login.workspace_desc':
       'Manage your key opinion leaders, campaigns, and collaborations in one unified admin workspace.',
@@ -613,7 +618,6 @@ const messages: Record<Locale, Record<string, string>> = {
     'login.login_success': 'Login successful',
     'login.login_failed': 'Login failed, please check your credentials',
 
-    // KOL List extras
     'kols.import': 'Import',
     'kols.import_title': 'Bulk Import KOLs',
     'kols.col_status': 'Status',
@@ -629,11 +633,7 @@ const messages: Record<Locale, Record<string, string>> = {
     'kols.delete_failed': 'Delete failed',
     'kols.exported': 'Exported',
     'kols.export_failed': 'Export failed',
-    'kols.import_step1': '1. Download Template',
-    'kols.import_step1_desc': 'CSV format, editable in Excel',
     'kols.import_download': 'Download',
-    'kols.import_step2': '2. Upload Filled File',
-    'kols.import_step2_desc': 'System deduplicates by exact handle match (e.g. @VitalikButerin)',
     'kols.import_results': 'Import Results',
     'kols.import_total': 'Total',
     'kols.import_imported': 'Imported',
@@ -650,14 +650,9 @@ const messages: Record<Locale, Record<string, string>> = {
     'kols.days_ago': '{n}d ago',
     'kols.weeks_ago': '{n}w ago',
 
-    // KOL Detail extras
     'detail.edit_btn': 'Edit',
     'detail.followers': 'Followers',
     'detail.engagement': 'Engagement',
-    'detail.7d_avg_views': '7d Avg Views',
-    'detail.7d_views': '7d Views',
-    'detail.7d_likes': '7d Likes',
-    'detail.7d_retweets': '7d Retweets',
     'detail.last_post': 'Last Post',
     'detail.bd_contact': 'BD Contact',
     'detail.region': 'Region',
@@ -677,7 +672,6 @@ const messages: Record<Locale, Record<string, string>> = {
     'detail.quotes': 'Quotes',
     'detail.bookmarks': 'Bookmarks',
 
-    // KOL Form
     'form.back': 'Back',
     'form.edit_kol': 'Edit KOL',
     'form.new_kol': 'New KOL',
@@ -709,7 +703,6 @@ const messages: Record<Locale, Record<string, string>> = {
     'form.created': 'Created',
     'form.operation_failed': 'Operation failed',
 
-    // Collaboration Board
     'collab.collaborations': 'Collaborations',
     'collab.kanban_board': 'Kanban Board',
     'collab.week_followups': "This Week's Follow-ups: ",
@@ -719,8 +712,6 @@ const messages: Record<Locale, Record<string, string>> = {
     'collab.no_collaborations': 'No collaborations',
     'collab.status_updated': 'Status updated',
     'collab.update_failed': 'Update failed',
-
-    // Collaboration Form
     'collab.back_to_board': 'Back to Board',
     'collab.advance_to': 'Advance to ',
     'collab.basic_info': 'Basic Info',
@@ -773,7 +764,6 @@ const messages: Record<Locale, Record<string, string>> = {
     'collab.link_fill_warning': 'Please fill in link and platform',
     'collab.status_update_failed': 'Status update failed',
 
-    // Campaign List
     'campaign.list_title': 'Campaign List',
     'campaign.filter_status': 'Filter by status',
     'campaign.new_campaign': 'New Campaign',
@@ -796,8 +786,6 @@ const messages: Record<Locale, Record<string, string>> = {
     'campaign.status_paused': 'Paused',
     'campaign.status_completed': 'Completed',
     'campaign.status_cancelled': 'Cancelled',
-
-    // Campaign Detail
     'campaign.back_to_list': 'Back to List',
     'campaign.view_report': 'View Report',
     'campaign.description': 'Description',
@@ -810,8 +798,6 @@ const messages: Record<Locale, Record<string, string>> = {
     'campaign.col_price': 'Price',
     'campaign.col_deadline': 'Deadline',
     'campaign.no_related': 'No related collaborations',
-
-    // Campaign Report
     'campaign.back_to_details': 'Back to Details',
     'campaign.total_clicks': 'Total Clicks',
     'campaign.total_conversions': 'Total Conversions',
@@ -825,7 +811,6 @@ const messages: Record<Locale, Record<string, string>> = {
     'campaign.daily_data': 'Daily Data',
     'campaign.col_date': 'Date',
 
-    // User Management
     'admin.user_management': 'User Management',
     'admin.user_subtitle': 'Manage user accounts and role permissions',
     'admin.add_user': 'Add User',
@@ -858,7 +843,6 @@ const messages: Record<Locale, Record<string, string>> = {
     'admin.delete_failed': 'Delete failed',
     'admin.enabled': 'Enabled',
 
-    // Affiliate
     'affiliate.title': 'Affiliate List',
     'affiliate.filter_region': 'Filter by region',
     'affiliate.col_name': 'Name',
@@ -873,7 +857,6 @@ const messages: Record<Locale, Record<string, string>> = {
     'affiliate.active': 'Active',
     'affiliate.inactive': 'Inactive',
 
-    // Crawler
     'crawler.title': 'Crawler Management',
     'crawler.subtitle': 'Manage and monitor KOL data crawl jobs',
     'crawler.refresh': 'Refresh',
@@ -903,12 +886,10 @@ const messages: Record<Locale, Record<string, string>> = {
     'crawler.status_failed': 'Failed',
     'crawler.status_cancelled': 'Cancelled',
 
-    // Sidebar
     'sidebar.bgw_cafe': 'BGW Cafe Bar',
     'sidebar.admin_workspace': 'Admin Workspace',
     'sidebar.new_campaign': 'New Campaign',
 
-    // Filter panel extras
     'filter.source': 'Source',
     'filter.source_all': 'All Sources',
     'filter.source_crawler': 'Crawler',

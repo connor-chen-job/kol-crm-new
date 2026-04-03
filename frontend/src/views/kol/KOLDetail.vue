@@ -48,15 +48,13 @@ function statusColor(val: string) {
 }
 
 function addFollowUp() {
-  if (!followUpStatus.value) return
+  if (!followUpNote.value.trim()) return
+  const d = new Date()
+  const pad = (n: number) => String(n).padStart(2, '0')
   followUpHistory.value.unshift({
-    status: followUpStatus.value,
+    status: kol.value?.latest_collab_status || '',
     note: followUpNote.value,
-    time: (() => {
-      const d = new Date()
-      const pad = (n: number) => String(n).padStart(2, '0')
-      return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}`
-    })(),
+    time: `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}`,
     user: authStore.user?.full_name || '-',
   })
   followUpNote.value = ''
@@ -569,16 +567,41 @@ const tabs = computed(() => [
 
       <!-- Tab: Follow-up -->
       <div v-if="activeTab === 'followup'" class="space-y-4">
-        <!-- Status Update Form -->
+        <!-- Current Status -->
         <div class="bg-surface-card rounded-xl p-5 shadow-[0_20px_40px_rgba(77,65,223,0.04)]">
           <h3 class="font-headline font-bold text-on-surface mb-4">{{ t('detail.followup_update') }}</h3>
-          <div class="flex flex-col md:flex-row items-stretch md:items-center gap-3">
-            <select
-              v-model="followUpStatus"
-              class="px-3 py-2.5 rounded-lg bg-surface-low text-sm text-on-surface border-none focus:outline-none focus:ring-2 focus:ring-primary/20 min-h-[44px]"
+          <div class="flex items-center gap-4 mb-4">
+            <span class="text-sm text-on-surface-variant">{{ t('detail.current_status') }}:</span>
+            <StatusBadge v-if="kol.latest_collab_status" :status="kol.latest_collab_status" />
+            <span v-else class="text-sm text-outline">{{ t('detail.no_collab') }}</span>
+          </div>
+          <!-- Status pipeline -->
+          <div class="flex flex-wrap gap-2">
+            <div
+              v-for="opt in statusOptions"
+              :key="opt.value"
+              :class="[
+                'flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium transition',
+                kol.latest_collab_status === opt.value
+                  ? opt.color + ' ring-2 ring-primary/30'
+                  : 'bg-surface-low text-on-surface-variant opacity-50',
+              ]"
             >
-              <option v-for="opt in statusOptions" :key="opt.value" :value="opt.value">{{ opt.label }}</option>
-            </select>
+              <span v-if="kol.latest_collab_status === opt.value" class="material-symbols-outlined text-sm"
+                >check_circle</span
+              >
+              {{ opt.label }}
+            </div>
+          </div>
+          <p class="text-xs text-outline mt-3">
+            {{ t('detail.followup_hint') }}
+          </p>
+        </div>
+
+        <!-- Add Note -->
+        <div class="bg-surface-card rounded-xl p-5 shadow-[0_20px_40px_rgba(77,65,223,0.04)]">
+          <h3 class="font-headline font-bold text-on-surface mb-4">{{ t('detail.add_note') }}</h3>
+          <div class="flex flex-col md:flex-row items-stretch md:items-center gap-3">
             <input
               v-model="followUpNote"
               type="text"
@@ -595,7 +618,7 @@ const tabs = computed(() => [
           </div>
         </div>
 
-        <!-- Timeline -->
+        <!-- Note History -->
         <div class="bg-surface-card rounded-xl p-5 shadow-[0_20px_40px_rgba(77,65,223,0.04)]">
           <h3 class="font-headline font-bold text-on-surface mb-4">{{ t('detail.followup_history') }}</h3>
           <div v-if="followUpHistory.length" class="space-y-4">
@@ -606,9 +629,6 @@ const tabs = computed(() => [
               </div>
               <div class="pb-5">
                 <div class="flex items-center gap-2 mb-1">
-                  <span :class="['text-xs font-medium px-2 py-0.5 rounded-full', statusColor(item.status)]">
-                    {{ statusLabel(item.status) }}
-                  </span>
                   <span class="text-sm font-semibold text-on-surface-variant">{{ item.time }}</span>
                   <span class="text-xs text-outline">{{ item.user }}</span>
                 </div>
