@@ -71,33 +71,6 @@ const statCards = computed(() => [
     iconColor: 'text-primary',
     link: '/kols',
   },
-  {
-    key: 'pending',
-    labelKey: 'dash.pending',
-    icon: 'schedule',
-    value: myStats.value.pending,
-    iconBg: 'bg-secondary-fixed',
-    iconColor: 'text-secondary',
-    link: '/kols?status=pending',
-  },
-  {
-    key: 'in_progress',
-    labelKey: 'dash.in_progress',
-    icon: 'chat',
-    value: myStats.value.in_progress,
-    iconBg: 'bg-amber-100',
-    iconColor: 'text-amber-700',
-    link: '/kols?status=in_progress',
-  },
-  {
-    key: 'completed',
-    labelKey: 'dash.completed',
-    icon: 'check_circle',
-    value: myStats.value.completed,
-    iconBg: 'bg-emerald-100',
-    iconColor: 'text-emerald-700',
-    link: '/kols?status=completed',
-  },
 ])
 
 const adminCards = computed(() => [
