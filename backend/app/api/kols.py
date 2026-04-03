@@ -46,6 +46,8 @@ async def list_kols(
     max_score: float | None = Query(None, ge=0.0, le=100.0),
     platform: Platform | None = Query(None),
     keyword: str | None = Query(None),
+    collab_status: str | None = Query(None),
+    assigned_bd: str | None = Query(None),
 ) -> PaginatedResponse:
     """List KOLs with optional filters, paginated."""
     filters = KOLFilter(
@@ -59,6 +61,8 @@ async def list_kols(
         max_score=max_score,
         platform=platform,
         keyword=keyword,
+        collab_status=collab_status,
+        assigned_bd=assigned_bd,
     )
     return await kol_service.get_kols(db, current_user, filters, page, page_size)
 

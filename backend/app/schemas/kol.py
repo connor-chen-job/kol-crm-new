@@ -145,3 +145,5 @@ class KOLFilter(BaseModel):
     max_score: float | None = Field(None, ge=0.0, le=100.0)
     platform: Platform | None = None
     keyword: str | None = None
+    collab_status: str | None = None
+    assigned_bd: str | None = None

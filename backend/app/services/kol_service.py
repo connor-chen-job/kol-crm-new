@@ -7,6 +7,7 @@ import io
 import uuid
 from datetime import datetime
 
+import sqlalchemy as sa
 from fastapi import HTTPException, status
 from sqlalchemy import or_, select
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -131,6 +132,31 @@ async def get_kols(
 
         # Avoid duplicates when joining
         query = query.distinct()
+
+    # Collaboration status / assigned BD filters require subquery on Collaboration
+    if filters.collab_status or filters.assigned_bd:
+        collab_filter = select(Collaboration.kol_id).where(Collaboration.deleted_at.is_(None))
+        if filters.collab_status:
+            from app.models.collaboration import CollaborationStatus
+
+            try:
+                target_status = CollaborationStatus(filters.collab_status)
+                collab_filter = collab_filter.where(Collaboration.status == target_status)
+            except ValueError:
+                pass
+        if filters.assigned_bd:
+            # Support filtering by BD user ID or name
+            from app.models.user import User as UserModel
+
+            bd_pattern = f"%{filters.assigned_bd}%"
+            bd_subq = select(UserModel.id).where(
+                or_(
+                    UserModel.full_name.ilike(bd_pattern),
+                    UserModel.id.cast(sa.String).ilike(bd_pattern),
+                )
+            )
+            collab_filter = collab_filter.where(Collaboration.assigned_bd.in_(bd_subq))
+        query = query.where(KOL.id.in_(collab_filter.distinct()))
 
     query = query.order_by(KOL.created_at.desc())
     result = await paginate(db, query, page, page_size)

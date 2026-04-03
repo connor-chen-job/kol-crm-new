@@ -31,14 +31,13 @@ const followUpNote = ref('')
 const followUpHistory = ref<{ status: string; note: string; time: string; user: string }[]>([])
 
 const statusOptions = [
-  { label: 'To Contact', value: 'pending', color: 'bg-slate-100 text-slate-600' },
-  { label: 'Contacted', value: 'contacted', color: 'bg-blue-100 text-blue-700' },
-  { label: 'Negotiating', value: 'negotiating', color: 'bg-amber-100 text-amber-700' },
-  { label: 'Agreed', value: 'agreed', color: 'bg-emerald-100 text-emerald-700' },
-  { label: 'Content Review', value: 'content_review', color: 'bg-orange-100 text-orange-700' },
-  { label: 'Published', value: 'published', color: 'bg-emerald-100 text-emerald-700' },
-  { label: 'Paid', value: 'paid', color: 'bg-emerald-100 text-emerald-700' },
-  { label: 'On Hold', value: 'on_hold', color: 'bg-red-100 text-red-700' },
+  { label: 'Yet assigned BD', value: 'yet_assigned_bd', color: 'bg-stone-100 text-stone-600' },
+  { label: 'Assigned BD, but yet contacted', value: 'assigned_bd', color: 'bg-amber-100 text-amber-800' },
+  { label: 'Contacted, but yet response', value: 'contacted', color: 'bg-amber-100 text-amber-800' },
+  { label: 'Responsed, negotiating', value: 'responded', color: 'bg-primary-fixed text-amber-900' },
+  { label: 'Confirmed, but yet whitelisted', value: 'confirmed', color: 'bg-secondary-fixed/30 text-secondary' },
+  { label: 'Confirmed, whitelisted', value: 'whitelisted', color: 'bg-emerald-100 text-emerald-800' },
+  { label: 'Rejected', value: 'rejected', color: 'bg-red-100 text-red-800' },
 ]
 
 function statusLabel(val: string) {

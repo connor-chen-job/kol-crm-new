@@ -10,7 +10,7 @@ defineProps<{
 }>()
 
 const emit = defineEmits<{
-  (e: 'filter-change', filters: KOLFilter & { platform?: string; collab_status?: string }): void
+  (e: 'filter-change', filters: KOLFilter & { platform?: string; collab_status?: string; assigned_bd?: string }): void
   (e: 'reset'): void
 }>()
 
@@ -23,7 +23,8 @@ const filters = reactive({
   min_followers: undefined as number | undefined,
   max_followers: undefined as number | undefined,
   tags: [] as string[],
-  collab_status: '', // '', 'yes', 'no'
+  collab_status: '',
+  assigned_bd: '',
   source: '', // '', 'crawler', 'manual'
 })
 
@@ -57,10 +58,15 @@ const followerPresets = [
   { label: '> 1M', min: 1000000, max: undefined },
 ]
 
-const collabOptions = [
-  { label: 'All', value: '' },
-  { label: 'Collaborated', value: 'yes' },
-  { label: 'Not Yet', value: 'no' },
+const collabStatusOptions = [
+  { label: 'All Statuses', value: '' },
+  { label: 'Yet assigned BD', value: 'yet_assigned_bd' },
+  { label: 'Assigned BD', value: 'assigned_bd' },
+  { label: 'Contacted', value: 'contacted' },
+  { label: 'Responsed', value: 'responded' },
+  { label: 'Confirmed', value: 'confirmed' },
+  { label: 'Whitelisted', value: 'whitelisted' },
+  { label: 'Rejected', value: 'rejected' },
 ]
 
 const productTags = ['Swap', 'Meme', 'RWA', 'Card', 'Future', 'Earn', 'US Stocks', 'QR Payment', 'Predictive Market']
@@ -105,6 +111,7 @@ function handleSearch() {
   if (filters.max_followers !== undefined) cleaned.max_followers = filters.max_followers
   if (filters.tags.length > 0) cleaned.tags = [...filters.tags]
   if (filters.collab_status) cleaned.collab_status = filters.collab_status
+  if (filters.assigned_bd) cleaned.assigned_bd = filters.assigned_bd
   if (filters.source) cleaned.source = filters.source
   emit('filter-change', cleaned)
 }
@@ -117,6 +124,7 @@ function handleReset() {
   filters.max_followers = undefined
   filters.tags = []
   filters.collab_status = ''
+  filters.assigned_bd = ''
   filters.source = ''
   expanded.value = false
   emit('reset')
@@ -130,6 +138,7 @@ function countActiveFilters(): number {
   if (filters.min_followers !== undefined || filters.max_followers !== undefined) c++
   if (filters.tags.length) c++
   if (filters.collab_status) c++
+  if (filters.assigned_bd) c++
   return c
 }
 </script>
@@ -278,14 +287,12 @@ function countActiveFilters(): number {
           </div>
         </div>
 
-        <!-- Collaboration Status -->
+        <!-- Follow-up Status -->
         <div>
-          <div class="text-xs text-outline uppercase tracking-wider font-medium mb-2">
-            {{ t('filter.collab_status') }}
-          </div>
-          <div class="flex gap-1.5">
+          <div class="text-xs text-outline uppercase tracking-wider font-medium mb-2">Follow-up Status</div>
+          <div class="flex flex-wrap gap-1.5">
             <button
-              v-for="opt in collabOptions"
+              v-for="opt in collabStatusOptions"
               :key="opt.value"
               :class="[
                 'px-3 py-1 rounded-full text-xs font-medium transition cursor-pointer',
@@ -298,6 +305,18 @@ function countActiveFilters(): number {
               {{ opt.label }}
             </button>
           </div>
+        </div>
+
+        <!-- Assigned BD -->
+        <div>
+          <div class="text-xs text-outline uppercase tracking-wider font-medium mb-2">Assigned BD</div>
+          <input
+            v-model="filters.assigned_bd"
+            type="text"
+            placeholder="BD name or ID..."
+            class="px-3 py-1.5 rounded-lg bg-surface-low text-sm text-on-surface placeholder:text-outline border-none focus:outline-none focus:ring-2 focus:ring-primary/20 w-48"
+            @keyup.enter="handleSearch"
+          />
         </div>
       </div>
 
