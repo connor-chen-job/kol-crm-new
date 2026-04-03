@@ -10,7 +10,7 @@ import httpx
 
 SERVER = "http://18.177.157.202:3000"
 EMAIL = "admin@kol-crm.com"
-PASSWORD = "Admin123456"
+PASSWORD = "5cf7f9c069d08072b4a1031f"
 
 SCRIPTS = Path(__file__).parent
 

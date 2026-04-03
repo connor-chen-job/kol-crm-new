@@ -1,0 +1,54 @@
+name: Scheduled KOL Crawl
+
+on:
+  schedule:
+    # Run daily at 02:00 UTC
+    - cron: '0 2 * * *'
+  workflow_dispatch:
+    inputs:
+      sources:
+        description: 'Sources to crawl (comma-separated: youtube,telegram,xhunt,all)'
+        required: false
+        default: 'youtube,telegram'
+
+concurrency:
+  group: crawl-kols
+  cancel-in-progress: false
+
+jobs:
+  crawl:
+    name: Crawl KOL Data
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Install dependencies
+        run: pip install httpx playwright && python -m playwright install chromium
+
+      - name: Run YouTube crawl
+        if: contains(github.event.inputs.sources || 'youtube,telegram', 'youtube') || github.event_name == 'schedule'
+        env:
+          YOUTUBE_API_KEY: ${{ secrets.YOUTUBE_API_KEY }}
+          SERVER_URL: ${{ secrets.SERVER_URL }}
+          ADMIN_EMAIL: ${{ secrets.ADMIN_EMAIL }}
+          ADMIN_PASSWORD: ${{ secrets.ADMIN_PASSWORD }}
+        run: python scripts/crawl_and_import.py youtube
+
+      - name: Run Telegram crawl
+        if: contains(github.event.inputs.sources || 'youtube,telegram', 'telegram') || github.event_name == 'schedule'
+        env:
+          SERVER_URL: ${{ secrets.SERVER_URL }}
+          ADMIN_EMAIL: ${{ secrets.ADMIN_EMAIL }}
+          ADMIN_PASSWORD: ${{ secrets.ADMIN_PASSWORD }}
+        run: python scripts/crawl_and_import.py telegram
+
+      - name: Summary
+        run: echo "Crawl complete at $(date -u)"
