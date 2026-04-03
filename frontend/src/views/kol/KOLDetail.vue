@@ -26,7 +26,7 @@ const primaryPlatform = computed(() => {
 })
 
 // Follow-up
-const followUpStatus = ref('contacted')
+const followUpStatus = ref(kol.value?.latest_collab_status || 'contacted')
 const followUpNote = ref('')
 const followUpHistory = ref<{ status: string; note: string; time: string; user: string }[]>([])
 
@@ -52,7 +52,11 @@ function addFollowUp() {
   followUpHistory.value.unshift({
     status: followUpStatus.value,
     note: followUpNote.value,
-    time: new Date().toLocaleString('en-US'),
+    time: (() => {
+      const d = new Date()
+      const pad = (n: number) => String(n).padStart(2, '0')
+      return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}`
+    })(),
     user: authStore.user?.full_name || '-',
   })
   followUpNote.value = ''
@@ -62,6 +66,9 @@ onMounted(async () => {
   loading.value = true
   try {
     await kolStore.fetchKOL(kolId)
+    if (kol.value?.latest_collab_status) {
+      followUpStatus.value = kol.value.latest_collab_status
+    }
   } finally {
     loading.value = false
   }
@@ -580,7 +587,8 @@ const tabs = computed(() => [
                   <span :class="['text-xs font-medium px-2 py-0.5 rounded-full', statusColor(item.status)]">
                     {{ statusLabel(item.status) }}
                   </span>
-                  <span class="text-xs text-outline">{{ item.user }} · {{ item.time }}</span>
+                  <span class="text-sm font-semibold text-on-surface-variant">{{ item.time }}</span>
+                  <span class="text-xs text-outline">{{ item.user }}</span>
                 </div>
                 <p v-if="item.note" class="text-sm text-on-surface-variant">{{ item.note }}</p>
               </div>

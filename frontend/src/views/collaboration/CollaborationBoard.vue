@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { onMounted, ref } from 'vue'
+import { onMounted, ref, computed } from 'vue'
 import { useRouter } from 'vue-router'
 import { useCollaborationStore } from '@/stores/collaboration'
 import StatusBadge from '@/components/StatusBadge.vue'
@@ -75,6 +75,23 @@ async function moveToNextStatus(collab: Collaboration) {
   }
 }
 
+function isThisWeek(dateStr: string): boolean {
+  const d = new Date(dateStr)
+  const now = new Date()
+  const startOfWeek = new Date(now)
+  startOfWeek.setDate(now.getDate() - now.getDay())
+  startOfWeek.setHours(0, 0, 0, 0)
+  return d >= startOfWeek
+}
+
+const thisWeekFollowups = computed(() => {
+  return store.collaborations.filter((c) => c.updated_at && isThisWeek(c.updated_at)).length
+})
+
+const thisWeekNew = computed(() => {
+  return store.collaborations.filter((c) => c.created_at && isThisWeek(c.created_at)).length
+})
+
 function formatCurrency(val: number | null): string {
   if (val === null) return '-'
   return new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' }).format(val)
@@ -84,9 +101,21 @@ function formatCurrency(val: number | null): string {
 <template>
   <div v-loading="loading" class="font-body">
     <div class="flex items-center justify-between mb-6">
-      <div>
-        <p class="text-[10px] uppercase tracking-widest font-bold text-on-surface-variant mb-1">Collaborations</p>
-        <h3 class="font-headline text-xl font-bold text-on-surface tracking-tight">Kanban Board</h3>
+      <div class="flex items-center gap-4">
+        <div>
+          <p class="text-[10px] uppercase tracking-widest font-bold text-on-surface-variant mb-1">Collaborations</p>
+          <h3 class="font-headline text-xl font-bold text-on-surface tracking-tight">Kanban Board</h3>
+        </div>
+        <div class="flex items-center gap-2">
+          <div class="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-amber-50 border border-amber-200">
+            <span class="material-symbols-outlined text-sm text-amber-700">update</span>
+            <span class="text-xs font-semibold text-amber-800">This Week's Follow-ups: {{ thisWeekFollowups }}</span>
+          </div>
+          <div class="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-amber-50 border border-amber-200">
+            <span class="material-symbols-outlined text-sm text-amber-700">add_circle</span>
+            <span class="text-xs font-semibold text-amber-800">This Week's New: {{ thisWeekNew }}</span>
+          </div>
+        </div>
       </div>
       <button
         class="px-5 py-2.5 rounded-xl bg-gradient-to-r from-primary to-primary-container text-white font-semibold text-sm shadow-lg shadow-primary/20 hover:shadow-xl hover:shadow-primary/30 transition cursor-pointer flex items-center gap-2"
