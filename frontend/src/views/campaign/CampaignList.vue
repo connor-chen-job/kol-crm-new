@@ -1,11 +1,14 @@
 <script setup lang="ts">
-import { onMounted, watch } from 'vue'
+import { onMounted, watch, computed } from 'vue'
 import { useRouter } from 'vue-router'
 import { useCampaignStore } from '@/stores/campaign'
 import StatusBadge from '@/components/StatusBadge.vue'
 import { ElMessage, ElMessageBox } from 'element-plus'
 import { Plus } from '@element-plus/icons-vue'
 
+import { useI18n } from '@/i18n'
+
+const { t } = useI18n()
 const router = useRouter()
 const store = useCampaignStore()
 
@@ -18,14 +21,14 @@ watch(
   () => store.fetchCampaigns(),
 )
 
-const statusOptions = [
-  { label: 'All', value: '' },
-  { label: 'Draft', value: 'draft' },
-  { label: 'Active', value: 'active' },
-  { label: 'Paused', value: 'paused' },
-  { label: 'Completed', value: 'completed' },
-  { label: 'Cancelled', value: 'cancelled' },
-]
+const statusOptions = computed(() => [
+  { label: t('campaign.status_all'), value: '' },
+  { label: t('campaign.status_draft'), value: 'draft' },
+  { label: t('campaign.status_active'), value: 'active' },
+  { label: t('campaign.status_paused'), value: 'paused' },
+  { label: t('campaign.status_completed'), value: 'completed' },
+  { label: t('campaign.status_cancelled'), value: 'cancelled' },
+])
 
 function handleView(id: string) {
   router.push(`/campaigns/${id}`)
@@ -36,12 +39,12 @@ function handleReport(id: string) {
 }
 
 async function handleDelete(id: string) {
-  await ElMessageBox.confirm('Are you sure you want to delete this campaign?', 'Confirm', { type: 'warning' })
+  await ElMessageBox.confirm(t('campaign.delete_confirm'), t('kols.confirm'), { type: 'warning' })
   try {
     await store.deleteCampaign(id)
-    ElMessage.success('Deleted successfully')
+    ElMessage.success(t('campaign.deleted'))
   } catch {
-    ElMessage.error('Delete failed')
+    ElMessage.error(t('campaign.delete_failed'))
   }
 }
 
@@ -61,42 +64,42 @@ const showCreateDialog = () => {
       <template #header>
         <div class="card-header">
           <div class="header-left">
-            <span style="font-weight: 600">Campaign List</span>
+            <span style="font-weight: 600">{{ t('campaign.list_title') }}</span>
             <el-select
               v-model="store.statusFilter"
-              placeholder="Filter by status"
+              :placeholder="t('campaign.filter_status')"
               clearable
               style="margin-left: 16px; width: 130px"
             >
               <el-option v-for="s in statusOptions" :key="s.value" :label="s.label" :value="s.value || undefined" />
             </el-select>
           </div>
-          <el-button type="primary" :icon="Plus" @click="showCreateDialog">New Campaign</el-button>
+          <el-button type="primary" :icon="Plus" @click="showCreateDialog">{{ t('campaign.new_campaign') }}</el-button>
         </div>
       </template>
 
       <el-table v-loading="store.loading" :data="store.campaigns" stripe style="width: 100%">
-        <el-table-column prop="name" label="Campaign Name" min-width="200">
+        <el-table-column prop="name" :label="t('campaign.col_name')" min-width="200">
           <template #default="{ row }">
             <el-link type="primary" @click="handleView(row.id)">{{ row.name }}</el-link>
           </template>
         </el-table-column>
-        <el-table-column prop="status" label="Status" width="100">
+        <el-table-column prop="status" :label="t('campaign.col_status')" width="100">
           <template #default="{ row }">
             <StatusBadge :status="row.status" />
           </template>
         </el-table-column>
-        <el-table-column prop="start_date" label="Start Date" width="120" />
-        <el-table-column prop="end_date" label="End Date" width="120" />
-        <el-table-column prop="budget" label="Budget" width="130">
+        <el-table-column prop="start_date" :label="t('campaign.col_start')" width="120" />
+        <el-table-column prop="end_date" :label="t('campaign.col_end')" width="120" />
+        <el-table-column prop="budget" :label="t('campaign.col_budget')" width="130">
           <template #default="{ row }">{{ formatCurrency(row.budget) }}</template>
         </el-table-column>
-        <el-table-column prop="collaboration_count" label="Collabs" width="80" />
-        <el-table-column label="Actions" width="220" fixed="right">
+        <el-table-column prop="collaboration_count" :label="t('campaign.col_collabs')" width="80" />
+        <el-table-column :label="t('campaign.col_actions')" width="220" fixed="right">
           <template #default="{ row }">
-            <el-button size="small" @click="handleView(row.id)">Details</el-button>
-            <el-button size="small" type="success" @click="handleReport(row.id)">Report</el-button>
-            <el-button size="small" type="danger" @click="handleDelete(row.id)">Delete</el-button>
+            <el-button size="small" @click="handleView(row.id)">{{ t('campaign.details') }}</el-button>
+            <el-button size="small" type="success" @click="handleReport(row.id)">{{ t('campaign.report') }}</el-button>
+            <el-button size="small" type="danger" @click="handleDelete(row.id)">{{ t('campaign.delete') }}</el-button>
           </template>
         </el-table-column>
       </el-table>

@@ -6,19 +6,15 @@ import StatusBadge from '@/components/StatusBadge.vue'
 import { CollaborationStatus } from '@/types/collaboration'
 import type { Collaboration } from '@/types/collaboration'
 import { ElMessage } from 'element-plus'
+import { useI18n } from '@/i18n'
 
+const { t, locale } = useI18n()
 const router = useRouter()
 const store = useCollaborationStore()
 const loading = ref(false)
 
-const columnLabels: Record<string, string> = {
-  [CollaborationStatus.YET_ASSIGNED_BD]: 'Yet assigned BD',
-  [CollaborationStatus.ASSIGNED_BD]: 'Assigned BD, but yet contacted',
-  [CollaborationStatus.CONTACTED]: 'Contacted, but yet response',
-  [CollaborationStatus.RESPONDED]: 'Responsed, negotiating',
-  [CollaborationStatus.CONFIRMED]: 'Confirmed, but yet whitelisted',
-  [CollaborationStatus.WHITELISTED]: 'Confirmed, whitelisted',
-  [CollaborationStatus.REJECTED]: 'Rejected',
+function columnLabel(status: string): string {
+  return t('status.' + status)
 }
 
 const columnColors: Record<string, string> = {
@@ -69,9 +65,9 @@ async function moveToNextStatus(collab: Collaboration) {
 
   try {
     await store.updateStatus(collab.id, next)
-    ElMessage.success('Status updated')
+    ElMessage.success(t('collab.status_updated'))
   } catch {
-    ElMessage.error('Update failed')
+    ElMessage.error(t('collab.update_failed'))
   }
 }
 
@@ -103,17 +99,21 @@ function formatCurrency(val: number | null): string {
     <div class="flex items-center justify-between mb-6">
       <div class="flex items-center gap-4">
         <div>
-          <p class="text-[10px] uppercase tracking-widest font-bold text-on-surface-variant mb-1">Collaborations</p>
-          <h3 class="font-headline text-xl font-bold text-on-surface tracking-tight">Kanban Board</h3>
+          <p class="text-[10px] uppercase tracking-widest font-bold text-on-surface-variant mb-1">
+            {{ t('collab.collaborations') }}
+          </p>
+          <h3 class="font-headline text-xl font-bold text-on-surface tracking-tight">{{ t('collab.kanban_board') }}</h3>
         </div>
         <div class="flex items-center gap-2">
           <div class="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-amber-50 border border-amber-200">
             <span class="material-symbols-outlined text-sm text-amber-700">update</span>
-            <span class="text-xs font-semibold text-amber-800">This Week's Follow-ups: {{ thisWeekFollowups }}</span>
+            <span class="text-xs font-semibold text-amber-800"
+              >{{ t('collab.week_followups') }}{{ thisWeekFollowups }}</span
+            >
           </div>
           <div class="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-amber-50 border border-amber-200">
             <span class="material-symbols-outlined text-sm text-amber-700">add_circle</span>
-            <span class="text-xs font-semibold text-amber-800">This Week's New: {{ thisWeekNew }}</span>
+            <span class="text-xs font-semibold text-amber-800">{{ t('collab.week_new') }}{{ thisWeekNew }}</span>
           </div>
         </div>
       </div>
@@ -122,7 +122,7 @@ function formatCurrency(val: number | null): string {
         @click="router.push('/collaborations/new')"
       >
         <span class="material-symbols-outlined text-lg">add</span>
-        New Collab
+        {{ t('collab.new_collab') }}
       </button>
     </div>
 
@@ -132,7 +132,7 @@ function formatCurrency(val: number | null): string {
           class="flex justify-between items-center px-4 py-3 bg-white rounded-t-xl border-t-[3px]"
           :style="{ borderTopColor: columnColors[status] }"
         >
-          <span class="text-sm font-semibold text-on-surface">{{ columnLabels[status] }}</span>
+          <span class="text-sm font-semibold text-on-surface">{{ columnLabel(status) }}</span>
           <span class="text-[10px] font-bold bg-stone-100 text-stone-600 px-2 py-0.5 rounded-full">
             {{ store.boardColumns[status]?.length || 0 }}
           </span>
@@ -163,11 +163,15 @@ function formatCurrency(val: number | null): string {
                 class="text-xs font-semibold text-primary hover:text-primary-container transition cursor-pointer"
                 @click="moveToNextStatus(collab)"
               >
-                Advance &rarr;
+                {{ t('collab.advance') }} &rarr;
               </button>
             </div>
           </div>
-          <el-empty v-if="!store.boardColumns[status]?.length" :image-size="40" description="No collaborations" />
+          <el-empty
+            v-if="!store.boardColumns[status]?.length"
+            :image-size="40"
+            :description="t('collab.no_collaborations')"
+          />
         </div>
       </div>
     </div>

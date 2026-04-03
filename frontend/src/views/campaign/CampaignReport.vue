@@ -11,6 +11,9 @@ import { ArrowLeft } from '@element-plus/icons-vue'
 
 use([CanvasRenderer, LineChart, BarChart, TitleComponent, TooltipComponent, LegendComponent, GridComponent])
 
+import { useI18n } from '@/i18n'
+
+const { t } = useI18n()
 const route = useRoute()
 const router = useRouter()
 const store = useCampaignStore()
@@ -30,30 +33,30 @@ const dailyChartOption = computed(() => {
   if (!store.report?.daily_metrics) return {}
   const dates = store.report.daily_metrics.map((d) => d.date)
   return {
-    title: { text: 'Daily Trends', left: 'center' },
+    title: { text: t('campaign.daily_trends'), left: 'center' },
     tooltip: { trigger: 'axis' },
-    legend: { bottom: 0, data: ['Clicks', 'Conversions', 'Revenue'] },
+    legend: { bottom: 0, data: [t('campaign.clicks'), t('campaign.conversions'), t('campaign.revenue')] },
     grid: { left: '3%', right: '4%', bottom: '15%', containLabel: true },
     xAxis: { type: 'category', data: dates },
     yAxis: [
-      { type: 'value', name: 'Count' },
-      { type: 'value', name: 'Revenue', position: 'right' },
+      { type: 'value', name: t('campaign.count') },
+      { type: 'value', name: t('campaign.revenue'), position: 'right' },
     ],
     series: [
       {
-        name: 'Clicks',
+        name: t('campaign.clicks'),
         type: 'line',
         data: store.report.daily_metrics.map((d) => d.clicks),
         smooth: true,
       },
       {
-        name: 'Conversions',
+        name: t('campaign.conversions'),
         type: 'line',
         data: store.report.daily_metrics.map((d) => d.conversions),
         smooth: true,
       },
       {
-        name: 'Revenue',
+        name: t('campaign.revenue'),
         type: 'bar',
         yAxisIndex: 1,
         data: store.report.daily_metrics.map((d) => d.revenue),
@@ -70,23 +73,30 @@ function formatCurrency(val: number): string {
 <template>
   <div v-loading="loading" class="campaign-report">
     <div class="page-actions">
-      <el-button :icon="ArrowLeft" @click="router.push(`/campaigns/${campaignId}`)">Back to Details</el-button>
+      <el-button :icon="ArrowLeft" @click="router.push(`/campaigns/${campaignId}`)">{{
+        t('campaign.back_to_details')
+      }}</el-button>
     </div>
 
     <template v-if="store.report">
       <!-- Summary -->
       <el-row :gutter="20" class="summary-row">
         <el-col :span="6">
-          <el-statistic title="Total Clicks" :value="store.report.total_clicks" />
+          <el-statistic :title="t('campaign.total_clicks')" :value="store.report.total_clicks" />
         </el-col>
         <el-col :span="6">
-          <el-statistic title="Total Conversions" :value="store.report.total_conversions" />
+          <el-statistic :title="t('campaign.total_conversions')" :value="store.report.total_conversions" />
         </el-col>
         <el-col :span="6">
-          <el-statistic title="Total Revenue" :value="store.report.total_revenue" prefix="$" :precision="2" />
+          <el-statistic
+            :title="t('campaign.total_revenue')"
+            :value="store.report.total_revenue"
+            prefix="$"
+            :precision="2"
+          />
         </el-col>
         <el-col :span="6">
-          <el-statistic title="ROI" :value="store.report.roi" suffix="%" :precision="1" />
+          <el-statistic :title="t('campaign.roi')" :value="store.report.roi" suffix="%" :precision="1" />
         </el-col>
       </el-row>
 
@@ -97,12 +107,14 @@ function formatCurrency(val: number): string {
 
       <!-- Daily Metrics Table -->
       <el-card shadow="never" style="margin-top: 16px">
-        <template #header><span style="font-weight: 600">Daily Data</span></template>
+        <template #header
+          ><span style="font-weight: 600">{{ t('campaign.daily_data') }}</span></template
+        >
         <el-table :data="store.report.daily_metrics" stripe>
-          <el-table-column prop="date" label="Date" width="120" />
-          <el-table-column prop="clicks" label="Clicks" width="100" sortable />
-          <el-table-column prop="conversions" label="Conversions" width="100" sortable />
-          <el-table-column prop="revenue" label="Revenue" width="130" sortable>
+          <el-table-column prop="date" :label="t('campaign.col_date')" width="120" />
+          <el-table-column prop="clicks" :label="t('campaign.clicks')" width="100" sortable />
+          <el-table-column prop="conversions" :label="t('campaign.conversions')" width="100" sortable />
+          <el-table-column prop="revenue" :label="t('campaign.revenue')" width="130" sortable>
             <template #default="{ row }">{{ formatCurrency(row.revenue) }}</template>
           </el-table-column>
         </el-table>

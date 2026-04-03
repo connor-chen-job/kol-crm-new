@@ -123,7 +123,7 @@ async function fetchJobs() {
 
 async function triggerCrawl() {
   if (!crawlForm.value.platform) {
-    ElMessage.warning('Select a platform')
+    ElMessage.warning(t('crawler.select_platform_warn'))
     return
   }
   submitting.value = true
@@ -136,11 +136,11 @@ async function triggerCrawl() {
         region: crawlForm.value.region,
       },
     })
-    ElMessage.success('Crawl job created')
+    ElMessage.success(t('crawler.job_created'))
     crawlForm.value = { platform: '', keyword: '', max_results: 50, region: '' }
     await fetchJobs()
   } catch (err: any) {
-    ElMessage.error(err.response?.data?.detail || 'Failed to create job')
+    ElMessage.error(err.response?.data?.detail || t('crawler.job_failed'))
   } finally {
     submitting.value = false
   }
@@ -173,15 +173,15 @@ onMounted(() => fetchJobs())
     <!-- Header -->
     <div class="flex items-end justify-between mb-6">
       <div>
-        <h1 class="font-headline text-3xl font-extrabold text-on-surface tracking-tight">Crawler Management</h1>
-        <p class="mt-1 text-sm text-on-surface-variant">Manage and monitor KOL data crawl jobs</p>
+        <h1 class="font-headline text-3xl font-extrabold text-on-surface tracking-tight">{{ t('crawler.title') }}</h1>
+        <p class="mt-1 text-sm text-on-surface-variant">{{ t('crawler.subtitle') }}</p>
       </div>
       <button
         class="flex items-center gap-1.5 px-4 py-2 rounded-xl bg-surface-low text-sm text-on-surface-variant font-medium hover:bg-surface-high transition cursor-pointer"
         @click="fetchJobs"
       >
         <span class="material-symbols-outlined text-lg">refresh</span>
-        Refresh
+        {{ t('crawler.refresh') }}
       </button>
     </div>
 
@@ -218,20 +218,24 @@ onMounted(() => fetchJobs())
 
     <!-- Create Job -->
     <div class="bg-surface-card rounded-xl p-5 shadow-[0_20px_40px_rgba(77,65,223,0.04)] mb-6">
-      <h2 class="font-headline font-bold text-on-surface mb-4">Create Crawl Job</h2>
+      <h2 class="font-headline font-bold text-on-surface mb-4">{{ t('crawler.create_job') }}</h2>
       <div class="flex items-end gap-3 flex-wrap">
         <div class="flex-1 min-w-[150px]">
-          <label class="text-xs text-outline uppercase tracking-wider font-medium mb-1 block"> Platform </label>
+          <label class="text-xs text-outline uppercase tracking-wider font-medium mb-1 block">
+            {{ t('crawler.platform') }}
+          </label>
           <select
             v-model="crawlForm.platform"
             class="w-full px-3 py-2.5 rounded-lg bg-surface-low text-sm text-on-surface border-none focus:outline-none focus:ring-2 focus:ring-primary/20"
           >
-            <option value="">Select platform</option>
+            <option value="">{{ t('crawler.select_platform') }}</option>
             <option v-for="p in platformOptions" :key="p.value" :value="p.value">{{ p.label }}</option>
           </select>
         </div>
         <div class="flex-[2] min-w-[200px]">
-          <label class="text-xs text-outline uppercase tracking-wider font-medium mb-1 block"> Keyword / Source </label>
+          <label class="text-xs text-outline uppercase tracking-wider font-medium mb-1 block">
+            {{ t('crawler.keyword_source') }}
+          </label>
           <input
             v-model="crawlForm.keyword"
             type="text"
@@ -240,7 +244,9 @@ onMounted(() => fetchJobs())
           />
         </div>
         <div class="w-[100px]">
-          <label class="text-xs text-outline uppercase tracking-wider font-medium mb-1 block"> Limit </label>
+          <label class="text-xs text-outline uppercase tracking-wider font-medium mb-1 block">
+            {{ t('crawler.limit') }}
+          </label>
           <input
             v-model.number="crawlForm.max_results"
             type="number"
@@ -250,7 +256,9 @@ onMounted(() => fetchJobs())
           />
         </div>
         <div class="w-[100px]">
-          <label class="text-xs text-outline uppercase tracking-wider font-medium mb-1 block"> Region </label>
+          <label class="text-xs text-outline uppercase tracking-wider font-medium mb-1 block">
+            {{ t('crawler.region') }}
+          </label>
           <input
             v-model="crawlForm.region"
             type="text"
@@ -264,7 +272,7 @@ onMounted(() => fetchJobs())
           @click="triggerCrawl"
         >
           <span class="material-symbols-outlined text-lg">rocket_launch</span>
-          Launch
+          {{ t('crawler.launch') }}
         </button>
       </div>
     </div>
@@ -273,24 +281,36 @@ onMounted(() => fetchJobs())
     <div class="bg-surface-card rounded-xl shadow-[0_20px_40px_rgba(77,65,223,0.04)] overflow-hidden">
       <div class="flex items-center justify-between px-6 py-4">
         <h2 class="font-headline font-bold text-on-surface">
-          Job History
+          {{ t('crawler.job_history') }}
           <span v-if="activeFilter !== 'all'" class="text-primary text-sm font-normal ml-2">
             ({{ activeFilter }})
           </span>
         </h2>
-        <span class="text-xs text-outline">{{ filteredJobs.length }} jobs</span>
+        <span class="text-xs text-outline">{{ filteredJobs.length }} {{ t('crawler.jobs') }}</span>
       </div>
 
       <div class="overflow-x-auto">
         <table class="w-full">
           <thead>
             <tr class="text-left">
-              <th class="px-6 py-3 text-[10px] font-semibold uppercase tracking-wider text-outline">Platform</th>
-              <th class="px-4 py-3 text-[10px] font-semibold uppercase tracking-wider text-outline">Status</th>
-              <th class="px-4 py-3 text-[10px] font-semibold uppercase tracking-wider text-outline">Params</th>
-              <th class="px-4 py-3 text-[10px] font-semibold uppercase tracking-wider text-outline">Results</th>
-              <th class="px-4 py-3 text-[10px] font-semibold uppercase tracking-wider text-outline">Duration</th>
-              <th class="px-4 py-3 text-[10px] font-semibold uppercase tracking-wider text-outline">Time</th>
+              <th class="px-6 py-3 text-[10px] font-semibold uppercase tracking-wider text-outline">
+                {{ t('crawler.col_platform') }}
+              </th>
+              <th class="px-4 py-3 text-[10px] font-semibold uppercase tracking-wider text-outline">
+                {{ t('crawler.col_status') }}
+              </th>
+              <th class="px-4 py-3 text-[10px] font-semibold uppercase tracking-wider text-outline">
+                {{ t('crawler.col_params') }}
+              </th>
+              <th class="px-4 py-3 text-[10px] font-semibold uppercase tracking-wider text-outline">
+                {{ t('crawler.col_results') }}
+              </th>
+              <th class="px-4 py-3 text-[10px] font-semibold uppercase tracking-wider text-outline">
+                {{ t('crawler.col_duration') }}
+              </th>
+              <th class="px-4 py-3 text-[10px] font-semibold uppercase tracking-wider text-outline">
+                {{ t('crawler.col_time') }}
+              </th>
             </tr>
           </thead>
           <tbody>
@@ -357,7 +377,7 @@ onMounted(() => fetchJobs())
 
       <div v-if="filteredJobs.length === 0 && !loading" class="px-6 py-12 text-center">
         <span class="material-symbols-outlined text-3xl text-outline-variant">search_off</span>
-        <p class="text-sm text-outline mt-2">No crawl jobs found</p>
+        <p class="text-sm text-outline mt-2">{{ t('crawler.no_jobs') }}</p>
       </div>
     </div>
   </div>

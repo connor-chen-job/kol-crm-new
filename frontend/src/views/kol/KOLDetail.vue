@@ -30,21 +30,21 @@ const followUpStatus = ref(kol.value?.latest_collab_status || 'contacted')
 const followUpNote = ref('')
 const followUpHistory = ref<{ status: string; note: string; time: string; user: string }[]>([])
 
-const statusOptions = [
-  { label: 'Yet assigned BD', value: 'yet_assigned_bd', color: 'bg-stone-100 text-stone-600' },
-  { label: 'Assigned BD, but yet contacted', value: 'assigned_bd', color: 'bg-amber-100 text-amber-800' },
-  { label: 'Contacted, but yet response', value: 'contacted', color: 'bg-amber-100 text-amber-800' },
-  { label: 'Responsed, negotiating', value: 'responded', color: 'bg-primary-fixed text-amber-900' },
-  { label: 'Confirmed, but yet whitelisted', value: 'confirmed', color: 'bg-secondary-fixed/30 text-secondary' },
-  { label: 'Confirmed, whitelisted', value: 'whitelisted', color: 'bg-emerald-100 text-emerald-800' },
-  { label: 'Rejected', value: 'rejected', color: 'bg-red-100 text-red-800' },
-]
+const statusOptions = computed(() => [
+  { label: t('status.yet_assigned_bd'), value: 'yet_assigned_bd', color: 'bg-stone-100 text-stone-600' },
+  { label: t('status.assigned_bd'), value: 'assigned_bd', color: 'bg-amber-100 text-amber-800' },
+  { label: t('status.contacted'), value: 'contacted', color: 'bg-amber-100 text-amber-800' },
+  { label: t('status.responded'), value: 'responded', color: 'bg-primary-fixed text-amber-900' },
+  { label: t('status.confirmed'), value: 'confirmed', color: 'bg-secondary-fixed/30 text-secondary' },
+  { label: t('status.whitelisted'), value: 'whitelisted', color: 'bg-emerald-100 text-emerald-800' },
+  { label: t('status.rejected'), value: 'rejected', color: 'bg-red-100 text-red-800' },
+])
 
 function statusLabel(val: string) {
-  return statusOptions.find((o) => o.value === val)?.label || val
+  return statusOptions.value.find((o) => o.value === val)?.label || val
 }
 function statusColor(val: string) {
-  return statusOptions.find((o) => o.value === val)?.color || 'bg-slate-100 text-slate-600'
+  return statusOptions.value.find((o) => o.value === val)?.color || 'bg-slate-100 text-slate-600'
 }
 
 function addFollowUp() {
@@ -200,7 +200,7 @@ const tabs = computed(() => [
           @click="router.push(`/kols/${kolId}/edit`)"
         >
           <span class="material-symbols-outlined text-lg">edit</span>
-          Edit
+          {{ t('detail.edit_btn') }}
         </button>
       </div>
 
@@ -248,21 +248,27 @@ const tabs = computed(() => [
               <div class="text-2xl font-extrabold font-headline text-on-surface">
                 {{ fmt(primaryPlatform?.followers) }}
               </div>
-              <div class="text-[10px] text-outline uppercase tracking-wider font-medium mt-0.5">Followers</div>
+              <div class="text-[10px] text-outline uppercase tracking-wider font-medium mt-0.5">
+                {{ t('detail.followers') }}
+              </div>
             </div>
             <div class="w-px h-10 bg-outline-variant/30"></div>
             <div class="text-center">
               <div class="text-2xl font-extrabold font-headline text-primary">
                 {{ primaryPlatform?.engagement_rate || '-' }}%
               </div>
-              <div class="text-[10px] text-outline uppercase tracking-wider font-medium mt-0.5">Engagement</div>
+              <div class="text-[10px] text-outline uppercase tracking-wider font-medium mt-0.5">
+                {{ t('detail.engagement') }}
+              </div>
             </div>
             <div class="w-px h-10 bg-outline-variant/30"></div>
             <div class="text-center">
               <div class="text-2xl font-extrabold font-headline text-on-surface">
                 {{ fmt(primaryPlatform?.avg_views_7d) }}
               </div>
-              <div class="text-[10px] text-outline uppercase tracking-wider font-medium mt-0.5">7d Avg Views</div>
+              <div class="text-[10px] text-outline uppercase tracking-wider font-medium mt-0.5">
+                {{ t('detail.7d_avg_views') }}
+              </div>
             </div>
           </div>
         </div>
@@ -318,31 +324,43 @@ const tabs = computed(() => [
             </div>
             <div class="grid grid-cols-2 gap-3">
               <div class="bg-surface-low rounded-lg p-3">
-                <div class="text-[10px] text-outline uppercase tracking-wider font-medium">Followers</div>
+                <div class="text-[10px] text-outline uppercase tracking-wider font-medium">
+                  {{ t('detail.followers') }}
+                </div>
                 <div class="text-lg font-bold font-headline text-on-surface mt-0.5">{{ fmt(plat.followers) }}</div>
               </div>
               <div class="bg-surface-low rounded-lg p-3">
-                <div class="text-[10px] text-outline uppercase tracking-wider font-medium">Engagement</div>
+                <div class="text-[10px] text-outline uppercase tracking-wider font-medium">
+                  {{ t('detail.engagement') }}
+                </div>
                 <div class="text-lg font-bold font-headline text-primary mt-0.5">
                   {{ plat.engagement_rate || '-' }}%
                 </div>
               </div>
               <div class="bg-surface-low rounded-lg p-3">
-                <div class="text-[10px] text-outline uppercase tracking-wider font-medium">7d Views</div>
+                <div class="text-[10px] text-outline uppercase tracking-wider font-medium">
+                  {{ t('detail.7d_views') }}
+                </div>
                 <div class="text-lg font-bold font-headline text-on-surface mt-0.5">{{ fmt(plat.avg_views_7d) }}</div>
               </div>
               <div class="bg-surface-low rounded-lg p-3">
-                <div class="text-[10px] text-outline uppercase tracking-wider font-medium">7d Likes</div>
+                <div class="text-[10px] text-outline uppercase tracking-wider font-medium">
+                  {{ t('detail.7d_likes') }}
+                </div>
                 <div class="text-lg font-bold font-headline text-on-surface mt-0.5">{{ fmt(plat.avg_likes_7d) }}</div>
               </div>
               <div class="bg-surface-low rounded-lg p-3">
-                <div class="text-[10px] text-outline uppercase tracking-wider font-medium">7d Retweets</div>
+                <div class="text-[10px] text-outline uppercase tracking-wider font-medium">
+                  {{ t('detail.7d_retweets') }}
+                </div>
                 <div class="text-lg font-bold font-headline text-on-surface mt-0.5">
                   {{ fmt(plat.avg_retweets_7d) }}
                 </div>
               </div>
               <div class="bg-surface-low rounded-lg p-3">
-                <div class="text-[10px] text-outline uppercase tracking-wider font-medium">Last Post</div>
+                <div class="text-[10px] text-outline uppercase tracking-wider font-medium">
+                  {{ t('detail.last_post') }}
+                </div>
                 <div class="text-sm font-medium text-on-surface mt-0.5">{{ fmtDate(plat.last_post_time) }}</div>
               </div>
             </div>
@@ -368,32 +386,34 @@ const tabs = computed(() => [
             <div class="flex items-center gap-3 mb-2">
               <span class="material-symbols-outlined text-lg text-primary">campaign</span>
               <span class="text-sm font-semibold text-on-surface">{{ post.name }}</span>
-              <a :href="post.url" target="_blank" class="text-xs text-primary hover:underline ml-auto">View tweet →</a>
+              <a :href="post.url" target="_blank" class="text-xs text-primary hover:underline ml-auto"
+                >{{ t('detail.view_tweet') }} &rarr;</a
+              >
             </div>
             <div v-if="post.metrics" class="grid grid-cols-3 md:grid-cols-6 gap-2 mt-2">
               <div class="bg-surface-low rounded-lg px-3 py-2 text-center">
                 <div class="text-lg font-bold text-on-surface">{{ fmt(post.metrics.views) }}</div>
-                <div class="text-[10px] text-outline uppercase">Views</div>
+                <div class="text-[10px] text-outline uppercase">{{ t('detail.views') }}</div>
               </div>
               <div class="bg-surface-low rounded-lg px-3 py-2 text-center">
                 <div class="text-lg font-bold text-red-500">{{ fmt(post.metrics.likes) }}</div>
-                <div class="text-[10px] text-outline uppercase">Likes</div>
+                <div class="text-[10px] text-outline uppercase">{{ t('detail.likes') }}</div>
               </div>
               <div class="bg-surface-low rounded-lg px-3 py-2 text-center">
                 <div class="text-lg font-bold text-emerald-600">{{ fmt(post.metrics.retweets) }}</div>
-                <div class="text-[10px] text-outline uppercase">Retweets</div>
+                <div class="text-[10px] text-outline uppercase">{{ t('detail.retweets') }}</div>
               </div>
               <div class="bg-surface-low rounded-lg px-3 py-2 text-center">
                 <div class="text-lg font-bold text-blue-600">{{ fmt(post.metrics.replies) }}</div>
-                <div class="text-[10px] text-outline uppercase">Replies</div>
+                <div class="text-[10px] text-outline uppercase">{{ t('detail.replies') }}</div>
               </div>
               <div class="bg-surface-low rounded-lg px-3 py-2 text-center">
                 <div class="text-lg font-bold text-on-surface-variant">{{ fmt(post.metrics.quotes) }}</div>
-                <div class="text-[10px] text-outline uppercase">Quotes</div>
+                <div class="text-[10px] text-outline uppercase">{{ t('detail.quotes') }}</div>
               </div>
               <div class="bg-surface-low rounded-lg px-3 py-2 text-center">
                 <div class="text-lg font-bold text-on-surface-variant">{{ fmt(post.metrics.bookmarks) }}</div>
-                <div class="text-[10px] text-outline uppercase">Bookmarks</div>
+                <div class="text-[10px] text-outline uppercase">{{ t('detail.bookmarks') }}</div>
               </div>
             </div>
           </div>
@@ -404,7 +424,7 @@ const tabs = computed(() => [
           <div class="px-6 py-12 text-center">
             <span class="material-symbols-outlined text-4xl text-outline-variant">article</span>
             <p class="text-sm text-outline mt-2">
-              No content data. Add tweet URLs in Campaigns tab to auto-fetch engagement metrics.
+              {{ t('detail.no_content') }}
             </p>
           </div>
         </div>
@@ -435,7 +455,7 @@ const tabs = computed(() => [
               @click="addCampaignPost"
             >
               <span class="material-symbols-outlined text-lg">add_link</span>
-              Add
+              {{ t('detail.campaign_add_btn') }}
             </button>
           </div>
         </div>
@@ -444,7 +464,9 @@ const tabs = computed(() => [
         <div class="bg-surface-card rounded-xl shadow-[0_20px_40px_rgba(77,65,223,0.04)] overflow-hidden">
           <div class="px-6 py-4 flex items-center justify-between">
             <h3 class="font-headline font-bold text-on-surface">{{ t('detail.campaign_records') }}</h3>
-            <span class="text-xs text-outline">{{ campaignPosts.length }} records</span>
+            <span class="text-xs text-outline">{{
+              t('detail.campaign_records_count', { n: campaignPosts.length })
+            }}</span>
           </div>
 
           <div v-if="campaignPosts.length">
@@ -496,33 +518,33 @@ const tabs = computed(() => [
               <!-- Tweet Metrics (auto-fetched) -->
               <div v-if="post.metrics" class="mt-3 ml-13 grid grid-cols-3 md:grid-cols-6 gap-2">
                 <div class="bg-surface-low rounded-lg px-3 py-2 text-center">
-                  <div class="text-xs text-outline">Views</div>
+                  <div class="text-xs text-outline">{{ t('detail.views') }}</div>
                   <div class="text-sm font-bold text-on-surface">{{ fmt(post.metrics.views) }}</div>
                 </div>
                 <div class="bg-surface-low rounded-lg px-3 py-2 text-center">
-                  <div class="text-xs text-outline">Likes</div>
+                  <div class="text-xs text-outline">{{ t('detail.likes') }}</div>
                   <div class="text-sm font-bold text-red-500">{{ fmt(post.metrics.likes) }}</div>
                 </div>
                 <div class="bg-surface-low rounded-lg px-3 py-2 text-center">
-                  <div class="text-xs text-outline">Retweets</div>
+                  <div class="text-xs text-outline">{{ t('detail.retweets') }}</div>
                   <div class="text-sm font-bold text-emerald-600">{{ fmt(post.metrics.retweets) }}</div>
                 </div>
                 <div class="bg-surface-low rounded-lg px-3 py-2 text-center">
-                  <div class="text-xs text-outline">Replies</div>
+                  <div class="text-xs text-outline">{{ t('detail.replies') }}</div>
                   <div class="text-sm font-bold text-blue-600">{{ fmt(post.metrics.replies) }}</div>
                 </div>
                 <div class="bg-surface-low rounded-lg px-3 py-2 text-center">
-                  <div class="text-xs text-outline">Quotes</div>
+                  <div class="text-xs text-outline">{{ t('detail.quotes') }}</div>
                   <div class="text-sm font-bold text-on-surface-variant">{{ fmt(post.metrics.quotes) }}</div>
                 </div>
                 <div class="bg-surface-low rounded-lg px-3 py-2 text-center">
-                  <div class="text-xs text-outline">Bookmarks</div>
+                  <div class="text-xs text-outline">{{ t('detail.bookmarks') }}</div>
                   <div class="text-sm font-bold text-on-surface-variant">{{ fmt(post.metrics.bookmarks) }}</div>
                 </div>
               </div>
               <div v-else-if="post.loading" class="mt-3 ml-13 text-xs text-outline flex items-center gap-1">
                 <span class="material-symbols-outlined text-sm animate-spin">progress_activity</span>
-                Fetching tweet metrics...
+                {{ t('detail.fetching_metrics') }}
               </div>
 
               <!-- Delete (only for editors) -->
@@ -540,7 +562,7 @@ const tabs = computed(() => [
           <div v-else class="px-6 py-12 text-center">
             <span class="material-symbols-outlined text-3xl text-outline-variant">link_off</span>
             <p class="text-sm text-outline mt-2">{{ t('detail.campaign_empty') }}</p>
-            <p v-if="canEdit" class="text-xs text-outline-variant mt-1">Add campaign post URLs above</p>
+            <p v-if="canEdit" class="text-xs text-outline-variant mt-1">{{ t('detail.campaign_add_hint') }}</p>
           </div>
         </div>
       </div>
@@ -568,7 +590,7 @@ const tabs = computed(() => [
               class="px-4 py-2.5 rounded-lg bg-primary text-white text-sm font-medium hover:bg-primary-container transition cursor-pointer min-h-[44px]"
               @click="addFollowUp"
             >
-              Submit
+              {{ t('detail.submit') }}
             </button>
           </div>
         </div>
@@ -613,17 +635,19 @@ const tabs = computed(() => [
           <h3 class="font-headline text-sm font-bold text-on-surface mb-3">{{ t('detail.basic_info') }}</h3>
           <div class="space-y-2 text-sm">
             <div class="flex justify-between">
-              <span class="text-outline">BD Contact</span
+              <span class="text-outline">{{ t('detail.bd_contact') }}</span
               ><span class="text-on-surface">{{ kol.contact_person || '-' }}</span>
             </div>
             <div class="flex justify-between">
-              <span class="text-outline">Region</span><span class="text-on-surface">{{ kol.region_id || '-' }}</span>
+              <span class="text-outline">{{ t('detail.region') }}</span
+              ><span class="text-on-surface">{{ kol.region_id || '-' }}</span>
             </div>
             <div class="flex justify-between">
-              <span class="text-outline">Source</span><span class="text-on-surface">{{ kol.source }}</span>
+              <span class="text-outline">{{ t('detail.source') }}</span
+              ><span class="text-on-surface">{{ kol.source }}</span>
             </div>
             <div class="flex justify-between">
-              <span class="text-outline">Created</span
+              <span class="text-outline">{{ t('detail.created') }}</span
               ><span class="text-on-surface">{{ fmtDate(kol.created_at) }}</span>
             </div>
           </div>

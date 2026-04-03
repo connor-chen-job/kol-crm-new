@@ -1,10 +1,12 @@
 <script setup lang="ts">
-import { reactive, ref } from 'vue'
+import { reactive, ref, computed } from 'vue'
 import { useRouter, useRoute } from 'vue-router'
 import { useAuthStore } from '@/stores/auth'
 import type { FormInstance, FormRules } from 'element-plus'
 import { ElMessage } from 'element-plus'
+import { useI18n } from '@/i18n'
 
+const { t, locale } = useI18n()
 const router = useRouter()
 const route = useRoute()
 const authStore = useAuthStore()
@@ -17,16 +19,16 @@ const form = reactive({
   password: '',
 })
 
-const rules: FormRules = {
+const rules = computed<FormRules>(() => ({
   email: [
-    { required: true, message: 'Please enter your email', trigger: 'blur' },
-    { type: 'email', message: 'Please enter a valid email', trigger: 'blur' },
+    { required: true, message: t('login.email_required'), trigger: 'blur' },
+    { type: 'email', message: t('login.email_invalid'), trigger: 'blur' },
   ],
   password: [
-    { required: true, message: 'Please enter your password', trigger: 'blur' },
-    { min: 6, message: 'Password must be at least 6 characters', trigger: 'blur' },
+    { required: true, message: t('login.password_required'), trigger: 'blur' },
+    { min: 6, message: t('login.password_min'), trigger: 'blur' },
   ],
-}
+}))
 
 const demoAccounts = [
   {
@@ -51,11 +53,11 @@ async function doLogin(email: string, password: string) {
   loading.value = true
   try {
     await authStore.login({ email, password })
-    ElMessage.success('Login successful')
+    ElMessage.success(t('login.login_success'))
     const redirect = (route.query.redirect as string) || '/dashboard'
     router.push(redirect)
   } catch (err: any) {
-    ElMessage.error(err.response?.data?.detail || 'Login failed, please check your credentials')
+    ElMessage.error(err.response?.data?.detail || t('login.login_failed'))
   } finally {
     loading.value = false
   }
@@ -87,10 +89,10 @@ async function demoLogin(email: string) {
           <span class="material-symbols-outlined text-white text-3xl">local_cafe</span>
         </div>
         <h1 class="font-headline text-5xl font-extrabold text-white tracking-tight leading-tight">
-          The <span class="text-primary-fixed">BGW</span> Workspace
+          {{ t('login.bgw_workspace') }}
         </h1>
         <p class="text-white/60 text-lg mt-4 leading-relaxed">
-          Manage your key opinion leaders, campaigns, and collaborations in one unified admin workspace.
+          {{ t('login.workspace_desc') }}
         </p>
       </div>
     </div>
@@ -105,27 +107,29 @@ async function demoLogin(email: string) {
           >
             <span class="material-symbols-outlined text-white text-3xl">local_cafe</span>
           </div>
-          <h1 class="font-headline text-3xl font-extrabold text-on-surface tracking-tight">BGW Cafe Bar</h1>
-          <p class="text-on-surface-variant text-sm mt-1">Admin Workspace</p>
+          <h1 class="font-headline text-3xl font-extrabold text-on-surface tracking-tight">
+            {{ t('sidebar.bgw_cafe') }}
+          </h1>
+          <p class="text-on-surface-variant text-sm mt-1">{{ t('sidebar.admin_workspace') }}</p>
         </div>
 
         <!-- Card -->
         <div class="bg-white rounded-2xl shadow-2xl shadow-black/10 p-5 md:p-8">
-          <h2 class="font-headline text-xl font-bold text-on-surface mb-1">Welcome back</h2>
-          <p class="text-sm text-on-surface-variant mb-6">Sign in to your workspace</p>
+          <h2 class="font-headline text-xl font-bold text-on-surface mb-1">{{ t('login.welcome_back') }}</h2>
+          <p class="text-sm text-on-surface-variant mb-6">{{ t('login.sign_in_workspace') }}</p>
           <el-form ref="formRef" :model="form" :rules="rules" label-position="top" size="large">
-            <el-form-item label="Email" prop="email">
-              <el-input v-model="form.email" placeholder="Enter your email" @keyup.enter="handleLogin">
+            <el-form-item :label="t('login.email_label')" prop="email">
+              <el-input v-model="form.email" :placeholder="t('login.enter_email')" @keyup.enter="handleLogin">
                 <template #prefix>
                   <span class="material-symbols-outlined text-outline text-lg">mail</span>
                 </template>
               </el-input>
             </el-form-item>
-            <el-form-item label="Password" prop="password">
+            <el-form-item :label="t('login.password_label')" prop="password">
               <el-input
                 v-model="form.password"
                 type="password"
-                placeholder="Enter your password"
+                :placeholder="t('login.enter_password')"
                 show-password
                 @keyup.enter="handleLogin"
               >
@@ -140,7 +144,7 @@ async function demoLogin(email: string) {
                 class="w-full py-3 rounded-xl bg-gradient-to-r from-primary to-primary-container text-white font-semibold text-sm shadow-lg shadow-primary/20 hover:shadow-xl hover:shadow-primary/30 transition disabled:opacity-50 cursor-pointer"
                 @click.prevent="handleLogin"
               >
-                {{ loading ? 'Signing in...' : 'Sign In' }}
+                {{ loading ? t('login.signing_in') : t('login.sign_in') }}
               </button>
             </el-form-item>
           </el-form>

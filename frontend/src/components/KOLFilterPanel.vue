@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { reactive, ref } from 'vue'
+import { reactive, ref, computed } from 'vue'
 import type { KOLFilter } from '@/types/kol'
 import { useI18n } from '@/i18n'
 
@@ -28,8 +28,8 @@ const filters = reactive({
   source: '', // '', 'crawler', 'manual'
 })
 
-const regionOptions = [
-  { label: 'All Regions', value: '' },
+const regionOptions = computed(() => [
+  { label: t('filter.all_regions'), value: '' },
   { label: 'US', value: 'US' },
   { label: 'China', value: 'CN' },
   { label: 'APAC', value: 'APAC' },
@@ -38,16 +38,16 @@ const regionOptions = [
   { label: 'Europe', value: 'EU' },
   { label: 'LATAM', value: 'LATAM' },
   { label: 'MEA', value: 'MEA' },
-]
+])
 
-const platformOptions = [
-  { label: 'All Platforms', value: '' },
+const platformOptions = computed(() => [
+  { label: t('filter.all_platforms'), value: '' },
   { label: 'Twitter / X', value: 'twitter' },
   { label: 'YouTube', value: 'youtube' },
   { label: 'Telegram', value: 'telegram' },
   { label: 'Instagram', value: 'instagram' },
   { label: 'TikTok', value: 'tiktok' },
-]
+])
 
 const followerPresets = [
   { label: 'Any', min: undefined, max: undefined },
@@ -58,26 +58,26 @@ const followerPresets = [
   { label: '> 1M', min: 1000000, max: undefined },
 ]
 
-const collabStatusOptions = [
-  { label: 'All Statuses', value: '' },
-  { label: 'Yet assigned BD', value: 'yet_assigned_bd' },
-  { label: 'Assigned BD', value: 'assigned_bd' },
-  { label: 'Contacted', value: 'contacted' },
-  { label: 'Responsed', value: 'responded' },
-  { label: 'Confirmed', value: 'confirmed' },
-  { label: 'Whitelisted', value: 'whitelisted' },
-  { label: 'Rejected', value: 'rejected' },
-]
+const collabStatusOptions = computed(() => [
+  { label: t('filter.all_statuses'), value: '' },
+  { label: t('status.yet_assigned_bd'), value: 'yet_assigned_bd' },
+  { label: t('status.assigned_bd'), value: 'assigned_bd' },
+  { label: t('status.contacted'), value: 'contacted' },
+  { label: t('status.responded'), value: 'responded' },
+  { label: t('status.confirmed'), value: 'confirmed' },
+  { label: t('status.whitelisted'), value: 'whitelisted' },
+  { label: t('status.rejected'), value: 'rejected' },
+])
 
 const productTags = ['Swap', 'Meme', 'RWA', 'Card', 'Future', 'Earn', 'US Stocks', 'QR Payment', 'Predictive Market']
 const cryptoTags = ['DeFi', 'NFT', 'Trading', 'AI', 'Gaming', 'Infrastructure', 'Analysis', 'VC']
 const tagOptions = [...productTags, ...cryptoTags]
 
-const sourceOptions = [
-  { label: 'All Sources', value: '' },
-  { label: 'Crawler', value: 'crawler' },
-  { label: 'Manual', value: 'manual' },
-]
+const sourceOptions = computed(() => [
+  { label: t('filter.source_all'), value: '' },
+  { label: t('filter.source_crawler'), value: 'crawler' },
+  { label: t('filter.source_manual'), value: 'manual' },
+])
 
 function toggleTag(tag: string) {
   const idx = filters.tags.indexOf(tag)
@@ -202,7 +202,7 @@ function countActiveFilters(): number {
           class="px-5 py-2.5 rounded-xl bg-primary text-white text-sm font-semibold hover:bg-primary-container transition cursor-pointer min-h-[44px]"
           @click="handleSearch"
         >
-          Search
+          {{ t('filter.search_btn') }}
         </button>
       </div>
     </div>
@@ -212,7 +212,8 @@ function countActiveFilters(): number {
       <!-- Tags: Product -->
       <div>
         <div class="text-xs text-outline uppercase tracking-wider font-medium mb-2">
-          <span class="text-primary mr-2">Product</span>{{ t('filter.tags') }}
+          <span class="text-primary mr-2">{{ t('filter.product') }}</span
+          >{{ t('filter.tags') }}
         </div>
         <div class="flex flex-wrap gap-1.5 mb-2">
           <button
@@ -269,7 +270,7 @@ function countActiveFilters(): number {
 
         <!-- Source -->
         <div>
-          <div class="text-xs text-outline uppercase tracking-wider font-medium mb-2">Source</div>
+          <div class="text-xs text-outline uppercase tracking-wider font-medium mb-2">{{ t('filter.source') }}</div>
           <div class="flex gap-1.5">
             <button
               v-for="opt in sourceOptions"
@@ -289,7 +290,9 @@ function countActiveFilters(): number {
 
         <!-- Follow-up Status -->
         <div>
-          <div class="text-xs text-outline uppercase tracking-wider font-medium mb-2">Follow-up Status</div>
+          <div class="text-xs text-outline uppercase tracking-wider font-medium mb-2">
+            {{ t('filter.followup_status') }}
+          </div>
           <div class="flex flex-wrap gap-1.5">
             <button
               v-for="opt in collabStatusOptions"
@@ -309,11 +312,13 @@ function countActiveFilters(): number {
 
         <!-- Assigned BD -->
         <div>
-          <div class="text-xs text-outline uppercase tracking-wider font-medium mb-2">Assigned BD</div>
+          <div class="text-xs text-outline uppercase tracking-wider font-medium mb-2">
+            {{ t('filter.assigned_bd') }}
+          </div>
           <input
             v-model="filters.assigned_bd"
             type="text"
-            placeholder="BD name or ID..."
+            :placeholder="t('filter.bd_placeholder')"
             class="px-3 py-1.5 rounded-lg bg-surface-low text-sm text-on-surface placeholder:text-outline border-none focus:outline-none focus:ring-2 focus:ring-primary/20 w-48"
             @keyup.enter="handleSearch"
           />

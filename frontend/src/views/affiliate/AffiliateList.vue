@@ -2,6 +2,9 @@
 import { ref, onMounted } from 'vue'
 import client from '@/api/client'
 import { usePagination } from '@/composables/usePagination'
+import { useI18n } from '@/i18n'
+
+const { t } = useI18n()
 
 interface Affiliate {
   id: string
@@ -77,10 +80,10 @@ function formatCurrency(val: number): string {
       <template #header>
         <div class="card-header">
           <div class="header-left">
-            <span style="font-weight: 600">Affiliate List</span>
+            <span style="font-weight: 600">{{ t('affiliate.title') }}</span>
             <el-select
               v-model="regionFilter"
-              placeholder="Filter by region"
+              :placeholder="t('affiliate.filter_region')"
               clearable
               style="margin-left: 16px; width: 130px"
               @change="onRegionChange"
@@ -92,25 +95,25 @@ function formatCurrency(val: number): string {
       </template>
 
       <el-table v-loading="loading" :data="affiliates" stripe style="width: 100%">
-        <el-table-column prop="name" label="Name" min-width="180" />
-        <el-table-column prop="platform" label="Platform" width="120" />
-        <el-table-column prop="region" label="Region" width="80" />
-        <el-table-column prop="commission_rate" label="Commission" width="100">
+        <el-table-column prop="name" :label="t('affiliate.col_name')" min-width="180" />
+        <el-table-column prop="platform" :label="t('affiliate.col_platform')" width="120" />
+        <el-table-column prop="region" :label="t('affiliate.col_region')" width="80" />
+        <el-table-column prop="commission_rate" :label="t('affiliate.col_commission')" width="100">
           <template #default="{ row }">{{ (row.commission_rate * 100).toFixed(1) }}%</template>
         </el-table-column>
-        <el-table-column prop="total_clicks" label="Clicks" width="100" sortable />
-        <el-table-column prop="total_conversions" label="Conversions" width="100" sortable />
-        <el-table-column prop="total_revenue" label="Revenue" width="130" sortable>
+        <el-table-column prop="total_clicks" :label="t('affiliate.col_clicks')" width="100" sortable />
+        <el-table-column prop="total_conversions" :label="t('affiliate.col_conversions')" width="100" sortable />
+        <el-table-column prop="total_revenue" :label="t('affiliate.col_revenue')" width="130" sortable>
           <template #default="{ row }">{{ formatCurrency(row.total_revenue) }}</template>
         </el-table-column>
-        <el-table-column prop="status" label="Status" width="100">
+        <el-table-column prop="status" :label="t('affiliate.col_status')" width="100">
           <template #default="{ row }">
             <el-tag :type="row.status === 'active' ? 'success' : 'info'" size="small">
-              {{ row.status === 'active' ? 'Active' : 'Inactive' }}
+              {{ row.status === 'active' ? t('affiliate.active') : t('affiliate.inactive') }}
             </el-tag>
           </template>
         </el-table-column>
-        <el-table-column prop="created_at" label="Created" width="120" />
+        <el-table-column prop="created_at" :label="t('affiliate.col_created')" width="120" />
       </el-table>
 
       <div class="pagination-wrapper">

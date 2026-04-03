@@ -41,14 +41,8 @@ const myFollowUps = ref<{ kol_name: string; status: string; last_update: string;
 // Team members from real API (admin/users)
 const teamMembers = ref<any[]>([])
 
-const statusLabel: Record<string, string> = {
-  yet_assigned_bd: 'Yet assigned BD',
-  assigned_bd: 'Assigned BD, but yet contacted',
-  contacted: 'Contacted, but yet response',
-  responded: 'Responsed, negotiating',
-  confirmed: 'Confirmed, but yet whitelisted',
-  whitelisted: 'Confirmed, whitelisted',
-  rejected: 'Rejected',
+function statusLabel(key: string): string {
+  return t('status.' + key)
 }
 
 const allStatuses = ['yet_assigned_bd', 'assigned_bd', 'contacted', 'responded', 'confirmed', 'whitelisted', 'rejected']
@@ -63,11 +57,8 @@ const statusColor: Record<string, string> = {
   rejected: 'bg-red-100 text-red-800',
 }
 
-const roleLabels: Record<string, string> = {
-  admin: 'Admin',
-  regional_manager: 'Manager',
-  payfi_bd: 'PayFi BD',
-  trading_bd: 'Trading BD',
+function roleLabel(key: string): string {
+  return t('role.' + key)
 }
 
 const statCards = computed(() => [
@@ -168,7 +159,7 @@ onMounted(async () => {
       teamMembers.value = (data.items || []).map((u: any) => ({
         name: u.full_name,
         email: u.email,
-        role: roleLabels[u.role] || u.role,
+        role: roleLabel(u.role) || u.role,
         region: u.region_id || '-',
         is_active: u.is_active,
       }))
@@ -185,8 +176,12 @@ onMounted(async () => {
   <div class="font-body">
     <!-- Hero Header -->
     <div class="mb-8">
-      <p class="text-[10px] uppercase tracking-widest font-bold text-on-surface-variant mb-2">Dashboard</p>
-      <h1 class="font-headline text-3xl md:text-4xl font-extrabold text-on-surface tracking-tight">Overview Metrics</h1>
+      <p class="text-[10px] uppercase tracking-widest font-bold text-on-surface-variant mb-2">
+        {{ t('dash.dashboard_label') }}
+      </p>
+      <h1 class="font-headline text-3xl md:text-4xl font-extrabold text-on-surface tracking-tight">
+        {{ t('dash.overview_metrics') }}
+      </h1>
       <p class="mt-1 text-on-surface-variant text-sm">
         {{ t('dash.greeting', { name: userName }) }} &mdash; {{ t('dash.subtitle') }}
       </p>
@@ -233,7 +228,7 @@ onMounted(async () => {
 
     <!-- PayFi / Trading BD Stats -->
     <div class="mb-6">
-      <h2 class="font-headline text-lg font-bold text-on-surface mb-4">PayFi / Trading BD</h2>
+      <h2 class="font-headline text-lg font-bold text-on-surface mb-4">{{ t('dash.payfi_trading') }}</h2>
       <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5 mb-4">
         <div class="bg-surface-card rounded-xl p-5 shadow-[0_20px_40px_rgba(133,83,0,0.04)]">
           <div class="flex items-start justify-between mb-4">
@@ -241,7 +236,9 @@ onMounted(async () => {
               <span class="material-symbols-outlined text-xl text-emerald-600">verified</span>
             </div>
           </div>
-          <div class="text-xs text-on-surface-variant font-medium uppercase tracking-wider">Total Whitelisted</div>
+          <div class="text-xs text-on-surface-variant font-medium uppercase tracking-wider">
+            {{ t('dash.total_whitelisted') }}
+          </div>
           <div class="text-3xl font-extrabold font-headline text-on-surface mt-1">
             {{ myStats.payfi_trading.total_whitelisted }}
           </div>
@@ -252,12 +249,12 @@ onMounted(async () => {
               <span class="material-symbols-outlined text-xl text-primary">rocket_launch</span>
             </div>
           </div>
-          <div class="text-xs text-on-surface-variant font-medium uppercase tracking-wider">Meme</div>
+          <div class="text-xs text-on-surface-variant font-medium uppercase tracking-wider">{{ t('dash.meme') }}</div>
           <div class="text-3xl font-extrabold font-headline text-on-surface mt-1">
             {{ myStats.payfi_trading.meme_count }}
           </div>
           <div v-if="myStats.payfi_trading.avg_meme_rate" class="text-xs text-outline mt-1">
-            Avg rate: {{ myStats.payfi_trading.avg_meme_rate.toFixed(2) }}%
+            {{ t('dash.avg_rate') }}{{ myStats.payfi_trading.avg_meme_rate.toFixed(2) }}%
           </div>
         </div>
         <div class="bg-surface-card rounded-xl p-5 shadow-[0_20px_40px_rgba(133,83,0,0.04)]">
@@ -266,7 +263,7 @@ onMounted(async () => {
               <span class="material-symbols-outlined text-xl text-secondary">credit_card</span>
             </div>
           </div>
-          <div class="text-xs text-on-surface-variant font-medium uppercase tracking-wider">Card</div>
+          <div class="text-xs text-on-surface-variant font-medium uppercase tracking-wider">{{ t('dash.card') }}</div>
           <div class="text-3xl font-extrabold font-headline text-on-surface mt-1">
             {{ myStats.payfi_trading.card_count }}
           </div>
@@ -277,12 +274,14 @@ onMounted(async () => {
               <span class="material-symbols-outlined text-xl text-orange-600">trending_up</span>
             </div>
           </div>
-          <div class="text-xs text-on-surface-variant font-medium uppercase tracking-wider">Futures</div>
+          <div class="text-xs text-on-surface-variant font-medium uppercase tracking-wider">
+            {{ t('dash.futures') }}
+          </div>
           <div class="text-3xl font-extrabold font-headline text-on-surface mt-1">
             {{ myStats.payfi_trading.future_count }}
           </div>
           <div v-if="myStats.payfi_trading.avg_futures_rate" class="text-xs text-outline mt-1">
-            Avg rate: {{ myStats.payfi_trading.avg_futures_rate.toFixed(2) }}%
+            {{ t('dash.avg_rate') }}{{ myStats.payfi_trading.avg_futures_rate.toFixed(2) }}%
           </div>
         </div>
       </div>
@@ -290,7 +289,7 @@ onMounted(async () => {
 
     <!-- Status Breakdown -->
     <div class="mb-6">
-      <h2 class="font-headline text-lg font-bold text-on-surface mb-4">Collaboration Status Breakdown</h2>
+      <h2 class="font-headline text-lg font-bold text-on-surface mb-4">{{ t('dash.status_breakdown') }}</h2>
       <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-7 gap-3">
         <div
           v-for="s in allStatuses"
@@ -303,7 +302,7 @@ onMounted(async () => {
               statusColor[s] || 'bg-stone-100 text-stone-600',
             ]"
           >
-            {{ statusLabel[s] }}
+            {{ statusLabel(s) }}
           </span>
           <div class="text-2xl font-extrabold font-headline text-on-surface">
             {{ myStats.status_breakdown[s] || 0 }}
@@ -319,24 +318,32 @@ onMounted(async () => {
     >
       <div class="px-6 py-4 flex items-center justify-between">
         <div>
-          <h2 class="font-headline font-bold text-on-surface">Team Members</h2>
-          <p class="text-xs text-outline mt-0.5">{{ teamMembers.length }} users</p>
+          <h2 class="font-headline font-bold text-on-surface">{{ t('dash.team_members') }}</h2>
+          <p class="text-xs text-outline mt-0.5">{{ t('dash.users_count', { n: teamMembers.length }) }}</p>
         </div>
         <button
           class="text-sm text-primary font-semibold hover:text-primary-container transition cursor-pointer"
           @click="router.push('/admin/users')"
         >
-          Manage
+          {{ t('dash.manage') }}
         </button>
       </div>
       <div class="overflow-x-auto">
         <table class="w-full">
           <thead>
             <tr class="text-left">
-              <th class="px-6 py-3 text-[10px] font-bold uppercase tracking-wider text-outline">Member</th>
-              <th class="px-4 py-3 text-[10px] font-bold uppercase tracking-wider text-outline">Role</th>
-              <th class="px-4 py-3 text-[10px] font-bold uppercase tracking-wider text-outline">Region</th>
-              <th class="px-4 py-3 text-[10px] font-bold uppercase tracking-wider text-outline">Status</th>
+              <th class="px-6 py-3 text-[10px] font-bold uppercase tracking-wider text-outline">
+                {{ t('dash.col_member') }}
+              </th>
+              <th class="px-4 py-3 text-[10px] font-bold uppercase tracking-wider text-outline">
+                {{ t('dash.col_role') }}
+              </th>
+              <th class="px-4 py-3 text-[10px] font-bold uppercase tracking-wider text-outline">
+                {{ t('dash.col_region') }}
+              </th>
+              <th class="px-4 py-3 text-[10px] font-bold uppercase tracking-wider text-outline">
+                {{ t('dash.col_status') }}
+              </th>
             </tr>
           </thead>
           <tbody>
@@ -365,7 +372,7 @@ onMounted(async () => {
                 <div class="flex items-center gap-1.5">
                   <span :class="['w-2 h-2 rounded-full', m.is_active ? 'bg-emerald-500' : 'bg-slate-300']"></span>
                   <span class="text-xs" :class="m.is_active ? 'text-emerald-600' : 'text-slate-400'">
-                    {{ m.is_active ? 'Active' : 'Inactive' }}
+                    {{ m.is_active ? t('dash.active') : t('dash.inactive') }}
                   </span>
                 </div>
               </td>

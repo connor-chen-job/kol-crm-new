@@ -45,9 +45,9 @@ function navigate(path: string) {
         <span class="material-symbols-outlined text-white text-xl">local_cafe</span>
       </div>
       <div>
-        <div class="font-headline text-lg font-extrabold text-primary tracking-tight">BGW Cafe Bar</div>
+        <div class="font-headline text-lg font-extrabold text-primary tracking-tight">{{ t('sidebar.bgw_cafe') }}</div>
         <div class="text-[10px] text-on-surface-variant uppercase tracking-widest font-bold -mt-0.5">
-          Admin Workspace
+          {{ t('sidebar.admin_workspace') }}
         </div>
       </div>
     </div>
@@ -75,7 +75,7 @@ function navigate(path: string) {
         @click="navigate('/collaborations/new')"
       >
         <span class="material-symbols-outlined text-lg">add</span>
-        New Campaign
+        {{ t('sidebar.new_campaign') }}
       </button>
     </div>
     <div class="px-6 py-4 text-xs text-outline">v1.0</div>

@@ -9,6 +9,9 @@ import type { FormInstance } from 'element-plus'
 import { ElMessage } from 'element-plus'
 import { ArrowLeft, Plus } from '@element-plus/icons-vue'
 
+import { useI18n } from '@/i18n'
+
+const { t, locale } = useI18n()
 const route = useRoute()
 const router = useRouter()
 const store = useCollaborationStore()
@@ -44,14 +47,8 @@ const whitelistForm = ref<WhitelistPayload>({
 })
 const whitelistSubmitting = ref(false)
 
-const statusLabels: Record<string, string> = {
-  [CollaborationStatus.YET_ASSIGNED_BD]: 'Yet assigned BD',
-  [CollaborationStatus.ASSIGNED_BD]: 'Assigned BD, but yet contacted',
-  [CollaborationStatus.CONTACTED]: 'Contacted, but yet response',
-  [CollaborationStatus.RESPONDED]: 'Responsed, negotiating',
-  [CollaborationStatus.CONFIRMED]: 'Confirmed, but yet whitelisted',
-  [CollaborationStatus.WHITELISTED]: 'Confirmed, whitelisted',
-  [CollaborationStatus.REJECTED]: 'Rejected',
+function statusLabel(key: string): string {
+  return t('status.' + key)
 }
 
 const rebateOptions = [
@@ -107,7 +104,7 @@ async function handleSave() {
         assigned_bd: form.value.assigned_bd || undefined,
       }
       const created = await store.createCollaboration(payload)
-      ElMessage.success('Created successfully')
+      ElMessage.success(t('collab.created_success'))
       router.push(`/collaborations/${created.id}`)
     } else {
       await store.updateCollaboration(collabId.value, {
@@ -115,10 +112,10 @@ async function handleSave() {
         contract_notes: form.value.contract_notes || undefined,
         publish_deadline: form.value.publish_deadline || undefined,
       })
-      ElMessage.success('Saved successfully')
+      ElMessage.success(t('collab.saved_success'))
     }
   } catch (err: any) {
-    ElMessage.error(err.response?.data?.detail || 'Operation failed')
+    ElMessage.error(err.response?.data?.detail || t('form.operation_failed'))
   } finally {
     submitting.value = false
   }
@@ -132,9 +129,9 @@ async function handleStatusChange(status: CollaborationStatus) {
   }
   try {
     await store.updateStatus(collabId.value, status)
-    ElMessage.success('Status updated')
+    ElMessage.success(t('collab.status_updated'))
   } catch {
-    ElMessage.error('Status update failed')
+    ElMessage.error(t('collab.status_update_failed'))
   }
 }
 
@@ -158,10 +155,10 @@ async function handleWhitelistSubmit() {
       card_vip_type: whitelistForm.value.card_vip_type || undefined,
       whitelisted_date: whitelistForm.value.whitelisted_date || undefined,
     })
-    ElMessage.success('Whitelisted successfully')
+    ElMessage.success(t('collab.whitelist_success'))
     whitelistDialogVisible.value = false
   } catch (err: any) {
-    ElMessage.error(err.response?.data?.detail || 'Whitelist failed')
+    ElMessage.error(err.response?.data?.detail || t('collab.whitelist_failed'))
   } finally {
     whitelistSubmitting.value = false
   }
@@ -169,15 +166,15 @@ async function handleWhitelistSubmit() {
 
 async function handleAddLink() {
   if (!linkForm.value.url || !linkForm.value.platform) {
-    ElMessage.warning('Please fill in link and platform')
+    ElMessage.warning(t('collab.link_fill_warning'))
     return
   }
   try {
     await store.addLink(collabId.value, linkForm.value)
     linkForm.value = { url: '', platform: '' }
-    ElMessage.success('Link added')
+    ElMessage.success(t('collab.link_added'))
   } catch {
-    ElMessage.error('Failed to add link')
+    ElMessage.error(t('collab.link_add_failed'))
   }
 }
 
@@ -190,7 +187,7 @@ const showCardVip = computed(() => whitelistForm.value.rebate_type?.includes(Reb
 <template>
   <div v-loading="loading" class="collaboration-form">
     <div class="page-actions">
-      <el-button :icon="ArrowLeft" @click="router.push('/collaborations')">Back to Board</el-button>
+      <el-button :icon="ArrowLeft" @click="router.push('/collaborations')">{{ t('collab.back_to_board') }}</el-button>
       <div class="status-actions">
         <StatusBadge v-if="store.currentCollaboration" :status="store.currentCollaboration.status" />
         <el-button
@@ -199,7 +196,7 @@ const showCardVip = computed(() => whitelistForm.value.rebate_type?.includes(Reb
           size="small"
           @click="handleAdvanceStatus"
         >
-          Advance to {{ statusLabels[nextStatusMap[store.currentCollaboration.status]!] }} &rarr;
+          {{ t('collab.advance_to') }}{{ statusLabel(nextStatusMap[store.currentCollaboration.status]!) }} &rarr;
         </el-button>
       </div>
     </div>
@@ -207,44 +204,53 @@ const showCardVip = computed(() => whitelistForm.value.rebate_type?.includes(Reb
     <el-form ref="formRef" :model="form" label-width="100px" style="max-width: 700px">
       <!-- Basic Info (for new collaborations) -->
       <el-card v-if="isNew" shadow="never" style="margin-bottom: 16px">
-        <template #header><span style="font-weight: 600">Basic Info</span></template>
-        <el-form-item label="KOL ID" prop="kol_id">
-          <el-input v-model="form.kol_id" placeholder="Enter KOL ID" />
+        <template #header
+          ><span style="font-weight: 600">{{ t('collab.basic_info') }}</span></template
+        >
+        <el-form-item :label="t('collab.kol_id')" prop="kol_id">
+          <el-input v-model="form.kol_id" :placeholder="t('collab.enter_kol_id')" />
         </el-form-item>
-        <el-form-item label="Campaign ID" prop="campaign_id">
-          <el-input v-model="form.campaign_id" placeholder="Enter Campaign ID" />
+        <el-form-item :label="t('collab.campaign_id')" prop="campaign_id">
+          <el-input v-model="form.campaign_id" :placeholder="t('collab.enter_campaign_id')" />
         </el-form-item>
-        <el-form-item label="Assigned BD">
-          <el-input v-model="form.assigned_bd" placeholder="BD user ID (optional, leave blank for unassigned)" />
+        <el-form-item :label="t('collab.assigned_bd')">
+          <el-input v-model="form.assigned_bd" :placeholder="t('collab.assigned_bd_placeholder')" />
         </el-form-item>
       </el-card>
 
       <!-- Detail Info (for existing collaborations) -->
       <el-card v-if="!isNew" shadow="never" style="margin-bottom: 16px">
-        <template #header><span style="font-weight: 600">Collaboration Details</span></template>
-        <el-form-item label="KOL">
+        <template #header
+          ><span style="font-weight: 600">{{ t('collab.details') }}</span></template
+        >
+        <el-form-item :label="t('collab.kol')">
           <span>{{ store.currentCollaboration?.kol_name || '-' }}</span>
         </el-form-item>
-        <el-form-item label="Campaign">
+        <el-form-item :label="t('collab.campaign')">
           <span>{{ store.currentCollaboration?.campaign_name || '-' }}</span>
         </el-form-item>
-        <el-form-item label="Agreed Price">
+        <el-form-item :label="t('collab.agreed_price')">
           <el-input-number
             v-model="form.agreed_price"
             :min="0"
             :precision="2"
-            placeholder="Price"
+            :placeholder="t('collab.price')"
             style="width: 200px"
           />
         </el-form-item>
-        <el-form-item label="Contract Notes">
-          <el-input v-model="form.contract_notes" type="textarea" :rows="3" placeholder="Contract notes" />
+        <el-form-item :label="t('collab.contract_notes')">
+          <el-input
+            v-model="form.contract_notes"
+            type="textarea"
+            :rows="3"
+            :placeholder="t('collab.contract_notes_placeholder')"
+          />
         </el-form-item>
-        <el-form-item label="Publish Deadline">
+        <el-form-item :label="t('collab.publish_deadline')">
           <el-date-picker
             v-model="form.publish_deadline"
             type="date"
-            placeholder="Select publish deadline"
+            :placeholder="t('collab.select_deadline')"
             value-format="YYYY-MM-DD"
           />
         </el-form-item>
@@ -258,18 +264,18 @@ const showCardVip = computed(() => whitelistForm.value.rebate_type?.includes(Reb
       >
         <template #header>
           <div style="display: flex; align-items: center; gap: 8px">
-            <span style="font-weight: 600">Whitelist Info</span>
-            <el-tag type="success" size="small">Whitelisted</el-tag>
+            <span style="font-weight: 600">{{ t('collab.whitelist_info') }}</span>
+            <el-tag type="success" size="small">{{ t('collab.whitelisted_tag') }}</el-tag>
           </div>
         </template>
         <el-descriptions :column="2" border size="small">
-          <el-descriptions-item label="Referral Code">
+          <el-descriptions-item :label="t('collab.referral_code')">
             {{ store.currentCollaboration.referral_code || '-' }}
           </el-descriptions-item>
-          <el-descriptions-item label="Wallet ID (PayFi)">
+          <el-descriptions-item :label="t('collab.wallet_id')">
             {{ store.currentCollaboration.wallet_id || '-' }}
           </el-descriptions-item>
-          <el-descriptions-item label="Rebate Type">
+          <el-descriptions-item :label="t('collab.rebate_type')">
             <el-tag
               v-for="rt in store.currentCollaboration.rebate_type"
               :key="rt"
@@ -281,24 +287,24 @@ const showCardVip = computed(() => whitelistForm.value.rebate_type?.includes(Reb
             </el-tag>
             <span v-if="!store.currentCollaboration.rebate_type?.length">-</span>
           </el-descriptions-item>
-          <el-descriptions-item label="Meme Rebate Rate">
+          <el-descriptions-item :label="t('collab.meme_rebate_rate')">
             {{
               store.currentCollaboration.meme_rebate_rate != null
                 ? `${store.currentCollaboration.meme_rebate_rate}%`
                 : '-'
             }}
           </el-descriptions-item>
-          <el-descriptions-item label="Futures Rebate Rate">
+          <el-descriptions-item :label="t('collab.futures_rebate_rate')">
             {{
               store.currentCollaboration.futures_rebate_rate != null
                 ? `${store.currentCollaboration.futures_rebate_rate}%`
                 : '-'
             }}
           </el-descriptions-item>
-          <el-descriptions-item label="Card VIP Type">
+          <el-descriptions-item :label="t('collab.card_vip_type')">
             {{ store.currentCollaboration.card_vip_type || '-' }}
           </el-descriptions-item>
-          <el-descriptions-item label="Whitelist Date">
+          <el-descriptions-item :label="t('collab.whitelist_date')">
             {{ store.currentCollaboration.whitelisted_date || '-' }}
           </el-descriptions-item>
         </el-descriptions>
@@ -306,36 +312,40 @@ const showCardVip = computed(() => whitelistForm.value.rebate_type?.includes(Reb
 
       <!-- Links (for existing collaborations) -->
       <el-card v-if="!isNew" shadow="never" style="margin-bottom: 16px">
-        <template #header><span style="font-weight: 600">Promotion Links</span></template>
+        <template #header
+          ><span style="font-weight: 600">{{ t('collab.promotion_links') }}</span></template
+        >
         <div v-if="store.currentCollaboration?.links?.length" style="margin-bottom: 16px">
           <el-table :data="store.currentCollaboration.links" stripe size="small">
-            <el-table-column prop="platform" label="Platform" width="100" />
+            <el-table-column prop="platform" :label="t('collab.link_platform')" width="100" />
             <el-table-column prop="url" label="Link">
               <template #default="{ row }">
                 <el-link :href="row.url" target="_blank" type="primary">{{ row.url }}</el-link>
               </template>
             </el-table-column>
-            <el-table-column prop="published_at" label="Published At" width="160">
+            <el-table-column prop="published_at" :label="t('collab.link_published')" width="160">
               <template #default="{ row }">{{ row.published_at || '-' }}</template>
             </el-table-column>
           </el-table>
         </div>
         <div style="display: flex; gap: 8px; align-items: flex-start">
-          <el-select v-model="linkForm.platform" placeholder="Platform" style="width: 140px">
+          <el-select v-model="linkForm.platform" :placeholder="t('collab.link_platform')" style="width: 140px">
             <el-option v-for="p in platformOptions" :key="p" :label="p" :value="p.toLowerCase()" />
           </el-select>
-          <el-input v-model="linkForm.url" placeholder="Promotion link URL" style="flex: 1" />
-          <el-button type="primary" :icon="Plus" @click="handleAddLink">Add</el-button>
+          <el-input v-model="linkForm.url" :placeholder="t('collab.link_url')" style="flex: 1" />
+          <el-button type="primary" :icon="Plus" @click="handleAddLink">{{ t('collab.link_add') }}</el-button>
         </div>
       </el-card>
 
       <div class="step-nav">
-        <el-button type="success" :loading="submitting" @click="handleSave">Save</el-button>
+        <el-button type="success" :loading="submitting" @click="handleSave">{{ t('collab.save') }}</el-button>
       </div>
 
       <!-- Status Change (for existing collaborations) -->
       <el-card v-if="!isNew && store.currentCollaboration" shadow="never" style="margin-top: 16px">
-        <template #header><span style="font-weight: 600">Status Change</span></template>
+        <template #header
+          ><span style="font-weight: 600">{{ t('collab.status_change') }}</span></template
+        >
         <el-space wrap>
           <el-button
             v-for="s in Object.values(CollaborationStatus)"
@@ -345,7 +355,7 @@ const showCardVip = computed(() => whitelistForm.value.rebate_type?.includes(Reb
             :disabled="store.currentCollaboration.status === s"
             @click="handleStatusChange(s)"
           >
-            {{ statusLabels[s] || s }}
+            {{ statusLabel(s) || s }}
           </el-button>
         </el-space>
       </el-card>
@@ -354,27 +364,27 @@ const showCardVip = computed(() => whitelistForm.value.rebate_type?.includes(Reb
     <!-- Whitelist Dialog -->
     <el-dialog
       v-model="whitelistDialogVisible"
-      title="Whitelist Process - Info Collection"
+      :title="t('collab.whitelist_dialog_title')"
       width="600px"
       :close-on-click-modal="false"
     >
       <el-form label-width="140px">
-        <el-form-item label="KOL Name">
+        <el-form-item :label="t('collab.kol_name_label')">
           <span style="font-weight: 600">{{ store.currentCollaboration?.kol_name }}</span>
         </el-form-item>
 
-        <el-form-item label="Referral Code">
-          <el-input v-model="whitelistForm.referral_code" placeholder="Enter Referral Code" />
+        <el-form-item :label="t('collab.referral_code')">
+          <el-input v-model="whitelistForm.referral_code" :placeholder="t('collab.enter_referral_code')" />
         </el-form-item>
 
-        <el-form-item label="Wallet ID (PayFi)">
-          <el-input v-model="whitelistForm.wallet_id" placeholder="PayFi Wallet ID" />
+        <el-form-item :label="t('collab.wallet_id')">
+          <el-input v-model="whitelistForm.wallet_id" :placeholder="t('collab.wallet_id_placeholder')" />
           <div style="font-size: 12px; color: #909399; margin-top: 4px">
-            Only required for PayFi, will not be uploaded to the system
+            {{ t('collab.wallet_id_hint') }}
           </div>
         </el-form-item>
 
-        <el-form-item label="Rebate Type">
+        <el-form-item :label="t('collab.rebate_type')">
           <el-checkbox-group v-model="whitelistForm.rebate_type">
             <el-checkbox v-for="opt in rebateOptions" :key="opt.value" :value="opt.value">
               {{ opt.label }}
@@ -382,7 +392,7 @@ const showCardVip = computed(() => whitelistForm.value.rebate_type?.includes(Reb
           </el-checkbox-group>
         </el-form-item>
 
-        <el-form-item v-if="showMemeRate" label="Meme Rebate Rate">
+        <el-form-item v-if="showMemeRate" :label="t('collab.meme_rebate_rate')">
           <el-input-number
             v-model="whitelistForm.meme_rebate_rate"
             :min="0"
@@ -395,7 +405,7 @@ const showCardVip = computed(() => whitelistForm.value.rebate_type?.includes(Reb
           <span style="margin-left: 8px">%</span>
         </el-form-item>
 
-        <el-form-item v-if="showFuturesRate" label="Futures Rebate Rate">
+        <el-form-item v-if="showFuturesRate" :label="t('collab.futures_rebate_rate')">
           <el-input-number
             v-model="whitelistForm.futures_rebate_rate"
             :min="0"
@@ -408,26 +418,30 @@ const showCardVip = computed(() => whitelistForm.value.rebate_type?.includes(Reb
           <span style="margin-left: 8px">%</span>
         </el-form-item>
 
-        <el-form-item v-if="showCardVip" label="Card VIP Type">
-          <el-select v-model="whitelistForm.card_vip_type" placeholder="Select VIP Type" style="width: 180px">
+        <el-form-item v-if="showCardVip" :label="t('collab.card_vip_type')">
+          <el-select
+            v-model="whitelistForm.card_vip_type"
+            :placeholder="t('collab.select_vip_type')"
+            style="width: 180px"
+          >
             <el-option v-for="v in cardVipOptions" :key="v" :label="v" :value="v" />
           </el-select>
         </el-form-item>
 
-        <el-form-item label="Whitelist Date">
+        <el-form-item :label="t('collab.whitelist_date')">
           <el-date-picker
             v-model="whitelistForm.whitelisted_date"
             type="date"
-            placeholder="Select whitelist date"
+            :placeholder="t('collab.select_whitelist_date')"
             value-format="YYYY-MM-DD"
           />
         </el-form-item>
       </el-form>
 
       <template #footer>
-        <el-button @click="whitelistDialogVisible = false">Cancel</el-button>
+        <el-button @click="whitelistDialogVisible = false">{{ t('collab.cancel') }}</el-button>
         <el-button type="primary" :loading="whitelistSubmitting" @click="handleWhitelistSubmit">
-          Confirm Whitelist
+          {{ t('collab.confirm_whitelist') }}
         </el-button>
       </template>
     </el-dialog>

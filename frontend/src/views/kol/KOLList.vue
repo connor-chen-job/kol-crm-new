@@ -26,10 +26,13 @@ const showRegionFilter = computed(() => role.value === UserRole.ADMIN)
 // Status filter from URL query (e.g. /kols?status=pending)
 const statusFromUrl = ref((route.query.status as string) || '')
 
-const statusLabels: Record<string, string> = {
-  pending: 'To Contact',
-  in_progress: 'In Progress',
-  completed: 'Completed',
+function statusLabel(key: string): string {
+  const map: Record<string, string> = {
+    pending: 'dash.pending',
+    in_progress: 'dash.in_progress',
+    completed: 'dash.completed',
+  }
+  return map[key] ? t(map[key]) : key
 }
 
 function clearStatusFilter() {
@@ -165,7 +168,7 @@ async function handleImport() {
       .map((l) => l.trim())
       .filter((l) => l)
     if (lines.length < 2) {
-      ElMessage.error('File is empty or has no data rows')
+      ElMessage.error(t('kols.import_empty_file'))
       return
     }
 
@@ -180,7 +183,7 @@ async function handleImport() {
     const notesIdx = headers.indexOf('notes')
 
     if (nameIdx < 0 || handleIdx < 0) {
-      ElMessage.error('CSV must have "name" and "handle" columns')
+      ElMessage.error(t('kols.import_missing_cols'))
       return
     }
 
@@ -240,11 +243,11 @@ async function handleImport() {
 
     importResults.value = { total: lines.length - 1, imported, skipped }
     if (imported > 0) {
-      ElMessage.success(`${imported} KOLs imported`)
+      ElMessage.success(t('kols.import_success', { n: imported }))
       kolStore.fetchKOLs()
     }
   } catch (err) {
-    ElMessage.error('Failed to parse file')
+    ElMessage.error(t('kols.import_parse_failed'))
   } finally {
     importing.value = false
   }
@@ -279,21 +282,21 @@ function handleEdit(id: string) {
 }
 
 async function handleDelete(id: string) {
-  await ElMessageBox.confirm('Delete this KOL?', 'Confirm', { type: 'warning' })
+  await ElMessageBox.confirm(t('kols.delete_confirm'), t('kols.confirm'), { type: 'warning' })
   try {
     await kolStore.deleteKOL(id)
-    ElMessage.success('Deleted')
+    ElMessage.success(t('kols.deleted'))
   } catch {
-    ElMessage.error('Delete failed')
+    ElMessage.error(t('kols.delete_failed'))
   }
 }
 
 async function handleExport() {
   try {
     await kolStore.exportKOLs()
-    ElMessage.success('Exported')
+    ElMessage.success(t('kols.exported'))
   } catch {
-    ElMessage.error('Export failed')
+    ElMessage.error(t('kols.export_failed'))
   }
 }
 
@@ -316,10 +319,10 @@ function formatDate(dateStr: string | null): string {
   const now = new Date()
   const diffMs = now.getTime() - d.getTime()
   const diffDays = Math.floor(diffMs / 86400000)
-  if (diffDays === 0) return 'Today'
-  if (diffDays === 1) return 'Yesterday'
-  if (diffDays < 7) return `${diffDays}d ago`
-  if (diffDays < 30) return `${Math.floor(diffDays / 7)}w ago`
+  if (diffDays === 0) return t('kols.today')
+  if (diffDays === 1) return t('kols.yesterday')
+  if (diffDays < 7) return t('kols.days_ago', { n: diffDays })
+  if (diffDays < 30) return t('kols.weeks_ago', { n: Math.floor(diffDays / 7) })
   return d.toLocaleDateString('en-US', { month: 'short', day: 'numeric' })
 }
 
@@ -365,7 +368,7 @@ function goPage(p: number) {
           @click="showImportDialog = true"
         >
           <span class="material-symbols-outlined text-lg">upload_file</span>
-          <span class="hidden md:inline">Import</span>
+          <span class="hidden md:inline">{{ t('kols.import') }}</span>
         </button>
         <button
           v-if="canCreate"
@@ -420,12 +423,12 @@ function goPage(p: number) {
               <span
                 v-if="kol.source === 'manual'"
                 class="px-1.5 py-0 rounded text-[9px] font-bold uppercase tracking-wider bg-amber-100 text-amber-700"
-                >Manual</span
+                >{{ t('kols.source_manual') }}</span
               >
               <span
                 v-else
                 class="px-1.5 py-0 rounded text-[9px] font-bold uppercase tracking-wider bg-blue-100 text-blue-600"
-                >Crawler</span
+                >{{ t('kols.source_crawler') }}</span
               >
             </div>
             <div v-if="primaryPlatform(kol)" class="text-xs text-outline mt-0.5">
@@ -492,7 +495,9 @@ function goPage(p: number) {
               <th class="px-4 py-4 text-[10px] font-semibold uppercase tracking-wider text-outline">
                 {{ t('kols.col_tags') }}
               </th>
-              <th class="px-4 py-4 text-[10px] font-semibold uppercase tracking-wider text-outline">Status</th>
+              <th class="px-4 py-4 text-[10px] font-semibold uppercase tracking-wider text-outline">
+                {{ t('kols.col_status') }}
+              </th>
               <th class="px-4 py-4 text-[10px] font-semibold uppercase tracking-wider text-outline">
                 {{ t('kols.col_actions') }}
               </th>
@@ -517,12 +522,12 @@ function goPage(p: number) {
                       <span
                         v-if="kol.source === 'manual'"
                         class="px-1.5 py-0 rounded text-[9px] font-bold uppercase tracking-wider bg-amber-100 text-amber-700"
-                        >Manual</span
+                        >{{ t('kols.source_manual') }}</span
                       >
                       <span
                         v-else
                         class="px-1.5 py-0 rounded text-[9px] font-bold uppercase tracking-wider bg-blue-100 text-blue-600"
-                        >Crawler</span
+                        >{{ t('kols.source_crawler') }}</span
                       >
                     </div>
                     <div v-if="primaryPlatform(kol)" class="text-xs text-outline mt-0.5">
@@ -554,11 +559,11 @@ function goPage(p: number) {
               <td class="px-4 py-4">
                 <div class="text-xs text-on-surface-variant space-y-0.5">
                   <div>
-                    Views
+                    {{ t('kols.views') }}
                     {{ formatNumber(primaryPlatform(kol)?.avg_views_7d ?? null) }}
                   </div>
                   <div>
-                    Likes
+                    {{ t('kols.likes') }}
                     {{ formatNumber(primaryPlatform(kol)?.avg_likes_7d ?? null) }}
                   </div>
                 </div>
@@ -640,7 +645,7 @@ function goPage(p: number) {
         v-if="filteredKols.length > 20"
         class="flex items-center justify-between px-6 py-4 border-t border-outline-variant/20"
       >
-        <div class="text-xs text-outline">{{ kolStore.total }} records</div>
+        <div class="text-xs text-outline">{{ kolStore.total }} {{ t('kols.records') }}</div>
         <div class="flex items-center gap-1">
           <button
             :disabled="kolStore.page <= 1"
@@ -678,7 +683,7 @@ function goPage(p: number) {
       class="hidden md:block mt-8 bg-surface-card rounded-3xl shadow-[0_20px_40px_rgba(77,65,223,0.04)] overflow-hidden"
     >
       <div class="px-6 py-5">
-        <h2 class="font-headline text-lg font-bold text-on-surface">Global Reach Map</h2>
+        <h2 class="font-headline text-lg font-bold text-on-surface">{{ t('kols.map_title') }}</h2>
         <p class="text-xs text-on-surface-variant mt-0.5">{{ t('kols.map_subtitle') }}</p>
       </div>
       <div class="relative h-52 bg-slate-50 mx-6 mb-6 rounded-2xl flex items-center justify-center overflow-hidden">
@@ -692,34 +697,34 @@ function goPage(p: number) {
           <div class="absolute w-3 h-3 rounded-full bg-secondary/40 top-[35%] left-[82%]"></div>
           <div class="absolute w-2.5 h-2.5 rounded-full bg-primary/50 top-[55%] left-[15%]"></div>
         </div>
-        <span class="text-outline text-sm z-10">Map visualization (coming soon)</span>
+        <span class="text-outline text-sm z-10">{{ t('kols.map_coming_soon') }}</span>
       </div>
     </div>
 
     <!-- Import Dialog -->
-    <el-dialog v-model="showImportDialog" title="Bulk Import KOLs" width="560px" destroy-on-close>
+    <el-dialog v-model="showImportDialog" :title="t('kols.import_title')" width="560px" destroy-on-close>
       <div class="space-y-5 font-body">
         <!-- Step 1: Download template -->
         <div class="bg-surface-low rounded-xl p-4">
           <div class="flex items-center justify-between">
             <div>
-              <div class="text-sm font-semibold text-on-surface">1. Download Template</div>
-              <div class="text-xs text-outline mt-0.5">CSV format, editable in Excel</div>
+              <div class="text-sm font-semibold text-on-surface">{{ t('kols.import_step1') }}</div>
+              <div class="text-xs text-outline mt-0.5">{{ t('kols.import_step1_desc') }}</div>
             </div>
             <button
               class="flex items-center gap-1.5 px-4 py-2 rounded-lg bg-primary text-white text-sm font-medium cursor-pointer"
               @click="downloadTemplate"
             >
               <span class="material-symbols-outlined text-lg">download</span>
-              Download
+              {{ t('kols.import_download') }}
             </button>
           </div>
         </div>
 
         <!-- Step 2: Upload file -->
         <div class="bg-surface-low rounded-xl p-4">
-          <div class="text-sm font-semibold text-on-surface mb-2">2. Upload Filled File</div>
-          <div class="text-xs text-outline mb-3">System deduplicates by exact handle match (e.g. @VitalikButerin)</div>
+          <div class="text-sm font-semibold text-on-surface mb-2">{{ t('kols.import_step2') }}</div>
+          <div class="text-xs text-outline mb-3">{{ t('kols.import_step2_desc') }}</div>
           <input
             type="file"
             accept=".csv,.xlsx,.xls"
@@ -730,19 +735,19 @@ function goPage(p: number) {
 
         <!-- Results -->
         <div v-if="importResults" class="bg-surface-low rounded-xl p-4">
-          <div class="text-sm font-semibold text-on-surface mb-2">Import Results</div>
+          <div class="text-sm font-semibold text-on-surface mb-2">{{ t('kols.import_results') }}</div>
           <div class="grid grid-cols-3 gap-3 text-center mb-3">
             <div>
               <div class="text-lg font-bold text-on-surface">{{ importResults.total }}</div>
-              <div class="text-[10px] text-outline uppercase">Total</div>
+              <div class="text-[10px] text-outline uppercase">{{ t('kols.import_total') }}</div>
             </div>
             <div>
               <div class="text-lg font-bold text-emerald-600">{{ importResults.imported }}</div>
-              <div class="text-[10px] text-outline uppercase">Imported</div>
+              <div class="text-[10px] text-outline uppercase">{{ t('kols.import_imported') }}</div>
             </div>
             <div>
               <div class="text-lg font-bold text-amber-600">{{ importResults.skipped.length }}</div>
-              <div class="text-[10px] text-outline uppercase">Skipped</div>
+              <div class="text-[10px] text-outline uppercase">{{ t('kols.import_skipped') }}</div>
             </div>
           </div>
           <div v-if="importResults.skipped.length" class="max-h-32 overflow-y-auto">
@@ -757,14 +762,14 @@ function goPage(p: number) {
             class="px-5 py-2 rounded-lg bg-surface-low text-sm text-on-surface-variant font-medium hover:bg-surface-high transition cursor-pointer"
             @click="showImportDialog = false"
           >
-            Close
+            {{ t('kols.import_close') }}
           </button>
           <button
             :disabled="!importFile || importing"
             class="px-5 py-2 rounded-lg bg-primary text-white text-sm font-semibold hover:bg-primary-container transition cursor-pointer disabled:opacity-50"
             @click="handleImport"
           >
-            {{ importing ? 'Importing...' : 'Start Import' }}
+            {{ importing ? t('kols.import_importing') : t('kols.import_start') }}
           </button>
         </div>
       </template>

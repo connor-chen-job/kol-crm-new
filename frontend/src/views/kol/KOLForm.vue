@@ -51,7 +51,7 @@ function checkDuplicateHandles() {
   }
   if (matches.length > 0) {
     dupMatches.value = [...new Set(matches)].slice(0, 5)
-    dupWarning.value = `Handle already exists, cannot add duplicate`
+    dupWarning.value = t('form.dup_warning')
     dupBlocked.value = true
   } else {
     dupWarning.value = ''
@@ -132,13 +132,13 @@ function toggleTag(tag: string) {
 async function handleSubmit() {
   // Simple validation — just check name
   if (!form.name.trim()) {
-    ElMessage.error('KOL name is required')
+    ElMessage.error(t('form.name_required'))
     return
   }
 
   // Block if duplicate handle
   if (dupBlocked.value) {
-    ElMessage.error('Duplicate handle detected, cannot submit')
+    ElMessage.error(t('form.dup_blocked'))
     return
   }
 
@@ -156,7 +156,7 @@ async function handleSubmit() {
   try {
     if (isEdit.value) {
       await kolStore.updateKOL(kolId.value, payload)
-      ElMessage.success('Updated')
+      ElMessage.success(t('form.updated'))
       router.push(`/kols/${kolId.value}`)
     } else {
       const newKol = await kolStore.createKOL(payload)
@@ -181,12 +181,12 @@ async function handleSubmit() {
           }
         }
       }
-      ElMessage.success('Created')
+      ElMessage.success(t('form.created'))
       router.push('/kols')
     }
   } catch (err: any) {
     console.error('Submit error:', err)
-    let msg = 'Operation failed'
+    let msg = t('form.operation_failed')
     const detail = err?.response?.data?.detail
     if (typeof detail === 'string') {
       msg = detail
@@ -211,10 +211,10 @@ async function handleSubmit() {
         @click="router.back()"
       >
         <span class="material-symbols-outlined text-lg">arrow_back</span>
-        Back
+        {{ t('form.back') }}
       </button>
       <h1 class="font-headline text-xl font-bold text-on-surface">
-        {{ isEdit ? 'Edit KOL' : 'New KOL' }}
+        {{ isEdit ? t('form.edit_kol') : t('form.new_kol') }}
       </h1>
       <div></div>
     </div>
@@ -222,21 +222,25 @@ async function handleSubmit() {
     <div ref="formRef" class="max-w-3xl mx-auto space-y-5">
       <!-- Basic Info -->
       <div class="bg-surface-card rounded-xl p-4 md:p-6 shadow-[0_20px_40px_rgba(77,65,223,0.04)]">
-        <h3 class="font-headline font-bold text-on-surface mb-4">Basic Info</h3>
+        <h3 class="font-headline font-bold text-on-surface mb-4">{{ t('form.basic_info') }}</h3>
         <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
           <div>
-            <label class="text-xs text-outline uppercase tracking-wider font-medium mb-1.5 block">KOL Name *</label>
+            <label class="text-xs text-outline uppercase tracking-wider font-medium mb-1.5 block">{{
+              t('form.kol_name')
+            }}</label>
             <input
               v-model="form.name"
-              placeholder="e.g. CryptoAlpha"
+              :placeholder="t('form.kol_name_placeholder')"
               class="w-full px-3 py-2.5 rounded-lg bg-surface-low text-sm text-on-surface border-none focus:outline-none focus:ring-2 focus:ring-primary/20 min-h-[44px]"
             />
           </div>
           <div>
-            <label class="text-xs text-outline uppercase tracking-wider font-medium mb-1.5 block">BD Contact</label>
+            <label class="text-xs text-outline uppercase tracking-wider font-medium mb-1.5 block">{{
+              t('form.bd_contact')
+            }}</label>
             <input
               v-model="form.contact_person"
-              placeholder="e.g. Alex"
+              :placeholder="t('form.bd_contact_placeholder')"
               class="w-full px-3 py-2.5 rounded-lg bg-surface-low text-sm text-on-surface border-none focus:outline-none focus:ring-2 focus:ring-primary/20 min-h-[44px]"
             />
           </div>
@@ -248,7 +252,7 @@ async function handleSubmit() {
               v-model="form.region_id"
               class="w-full px-3 py-2.5 rounded-lg bg-surface-low text-sm text-on-surface border-none focus:outline-none focus:ring-2 focus:ring-primary/20 min-h-[44px]"
             >
-              <option value="">Select region</option>
+              <option value="">{{ t('form.select_region') }}</option>
               <option v-for="r in regionOptions" :key="r.value" :value="r.value">{{ r.label }}</option>
             </select>
           </div>
@@ -256,9 +260,13 @@ async function handleSubmit() {
 
         <!-- Tags — use plain buttons, no el-select re-render -->
         <div class="mt-4">
-          <label class="text-xs text-outline uppercase tracking-wider font-medium mb-2 block"> Tags </label>
+          <label class="text-xs text-outline uppercase tracking-wider font-medium mb-2 block">
+            {{ t('form.tags') }}
+          </label>
           <div class="mb-2">
-            <span class="text-[10px] text-primary uppercase tracking-wider font-bold mr-2">Product</span>
+            <span class="text-[10px] text-primary uppercase tracking-wider font-bold mr-2">{{
+              t('form.product')
+            }}</span>
             <span
               v-for="tag in productTags"
               :key="'p-' + tag"
@@ -273,7 +281,7 @@ async function handleSubmit() {
             >
           </div>
           <div>
-            <span class="text-[10px] text-outline uppercase tracking-wider font-bold mr-2">Crypto</span>
+            <span class="text-[10px] text-outline uppercase tracking-wider font-bold mr-2">{{ t('form.crypto') }}</span>
             <span
               v-for="tag in cryptoTags"
               :key="'c-' + tag"
@@ -288,14 +296,16 @@ async function handleSubmit() {
             >
           </div>
           <!-- Show selected tags -->
-          <div v-if="form.tags.length" class="mt-2 text-xs text-outline">Selected: {{ form.tags.join(', ') }}</div>
+          <div v-if="form.tags.length" class="mt-2 text-xs text-outline">
+            {{ t('form.selected') }}{{ form.tags.join(', ') }}
+          </div>
         </div>
 
         <div class="mb-3">
           <textarea
             v-model="form.notes"
             rows="3"
-            placeholder="Internal notes..."
+            :placeholder="t('form.notes_placeholder')"
             class="w-full px-3 py-2.5 rounded-lg bg-surface-low text-sm text-on-surface border-none focus:outline-none focus:ring-2 focus:ring-primary/20"
           ></textarea>
         </div>
@@ -304,13 +314,13 @@ async function handleSubmit() {
       <!-- Platforms -->
       <div v-if="!isEdit" class="bg-surface-card rounded-xl p-4 md:p-6 shadow-[0_20px_40px_rgba(77,65,223,0.04)]">
         <div class="flex items-center justify-between mb-4">
-          <h3 class="font-headline font-bold text-on-surface">Social Platforms</h3>
+          <h3 class="font-headline font-bold text-on-surface">{{ t('form.social_platforms') }}</h3>
           <button
             type="button"
             class="flex items-center gap-1 text-xs text-primary font-medium cursor-pointer min-h-[44px]"
             @click.prevent="addPlatformEntry"
           >
-            <span class="material-symbols-outlined text-sm">add</span> Add
+            <span class="material-symbols-outlined text-sm">add</span> {{ t('form.add') }}
           </button>
         </div>
         <div
@@ -322,17 +332,17 @@ async function handleSubmit() {
             v-model="entry.platform"
             class="px-3 py-2.5 rounded-lg bg-surface-low text-sm md:w-32 border-none focus:outline-none focus:ring-2 focus:ring-primary/20 min-h-[44px]"
           >
-            <option value="">Platform</option>
+            <option value="">{{ t('form.platform') }}</option>
             <option v-for="p in platformOptions" :key="p" :value="p.toLowerCase()">{{ p }}</option>
           </select>
           <input
             v-model="entry.handle"
-            placeholder="@handle (e.g. VitalikButerin)"
+            :placeholder="t('form.handle_placeholder')"
             class="px-3 py-2.5 rounded-lg bg-surface-low text-sm flex-1 border-none focus:outline-none focus:ring-2 focus:ring-primary/20 min-h-[44px]"
           />
           <input
             v-model="entry.url"
-            placeholder="Profile URL"
+            :placeholder="t('form.profile_url')"
             class="px-3 py-2.5 rounded-lg bg-surface-low text-sm flex-1 md:flex-[2] border-none focus:outline-none focus:ring-2 focus:ring-primary/20 min-h-[44px]"
           />
           <button
@@ -343,7 +353,7 @@ async function handleSubmit() {
             <span class="material-symbols-outlined text-error text-lg">close</span>
           </button>
         </div>
-        <p v-if="!platformEntries.length" class="text-xs text-outline">Click Add to link social accounts</p>
+        <p v-if="!platformEntries.length" class="text-xs text-outline">{{ t('form.add_social_hint') }}</p>
 
         <!-- Dedup warning -->
         <div v-if="dupWarning" class="mt-3 p-3 bg-red-50 rounded-lg">
@@ -367,14 +377,14 @@ async function handleSubmit() {
           class="flex-1 md:flex-none px-6 py-3 md:py-2.5 rounded-xl bg-gradient-to-r from-primary to-primary-container text-white text-sm font-semibold shadow-lg shadow-primary/20 transition cursor-pointer disabled:opacity-50 min-h-[44px]"
           @click.prevent="handleSubmit"
         >
-          {{ submitting ? 'Saving...' : isEdit ? 'Save Changes' : 'Create KOL' }}
+          {{ submitting ? t('form.saving') : isEdit ? t('form.save_changes') : t('form.create_kol') }}
         </button>
         <button
           type="button"
           class="flex-1 md:flex-none px-6 py-3 md:py-2.5 rounded-xl bg-surface-low text-sm text-on-surface-variant font-medium hover:bg-surface-high transition cursor-pointer min-h-[44px]"
           @click.prevent="router.back()"
         >
-          Cancel
+          {{ t('form.cancel') }}
         </button>
       </div>
     </div>

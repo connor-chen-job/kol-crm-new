@@ -25,19 +25,19 @@ const form = reactive({
 
 // Permission definitions
 const allPermissions = [
-  { key: 'view_all_kols', label: 'View all KOLs', labelZh: 'View all KOLs' },
-  { key: 'view_region_kols', label: 'View region KOLs', labelZh: 'View region KOLs' },
-  { key: 'create_kol', label: 'Create KOL', labelZh: 'Create KOL' },
-  { key: 'edit_kol', label: 'Edit KOL', labelZh: 'Edit KOL' },
-  { key: 'delete_kol', label: 'Delete KOL', labelZh: 'Delete KOL' },
-  { key: 'export_kol', label: 'Export KOL', labelZh: 'Export KOL' },
-  { key: 'manage_campaigns', label: 'Manage campaigns', labelZh: 'Manage campaigns' },
-  { key: 'followup_all', label: 'Follow-up all KOLs', labelZh: 'Follow-up all KOLs' },
-  { key: 'followup_own', label: 'Follow-up own KOLs', labelZh: 'Follow-up own KOLs' },
-  { key: 'view_crawler', label: 'View crawler', labelZh: 'View crawler' },
-  { key: 'manage_crawler', label: 'Manage crawler', labelZh: 'Manage crawler' },
-  { key: 'manage_users', label: 'Manage users', labelZh: 'Manage users' },
-  { key: 'region_filter', label: 'Region filter', labelZh: 'Region filter' },
+  { key: 'view_all_kols', label: 'View all KOLs', labelZh: '查看所有 KOL' },
+  { key: 'view_region_kols', label: 'View region KOLs', labelZh: '查看区域 KOL' },
+  { key: 'create_kol', label: 'Create KOL', labelZh: '创建 KOL' },
+  { key: 'edit_kol', label: 'Edit KOL', labelZh: '编辑 KOL' },
+  { key: 'delete_kol', label: 'Delete KOL', labelZh: '删除 KOL' },
+  { key: 'export_kol', label: 'Export KOL', labelZh: '导出 KOL' },
+  { key: 'manage_campaigns', label: 'Manage campaigns', labelZh: '管理推广' },
+  { key: 'followup_all', label: 'Follow-up all KOLs', labelZh: '跟进所有 KOL' },
+  { key: 'followup_own', label: 'Follow-up own KOLs', labelZh: '跟进自己的 KOL' },
+  { key: 'view_crawler', label: 'View crawler', labelZh: '查看爬虫' },
+  { key: 'manage_crawler', label: 'Manage crawler', labelZh: '管理爬虫' },
+  { key: 'manage_users', label: 'Manage users', labelZh: '管理用户' },
+  { key: 'region_filter', label: 'Region filter', labelZh: '区域筛选' },
 ]
 
 // Default permissions per role
@@ -57,12 +57,12 @@ const roleDefaults: Record<string, string[]> = {
   [UserRole.TRADING_BD]: ['view_region_kols', 'followup_own'],
 }
 
-const roleOptions = [
-  { label: 'Admin', value: UserRole.ADMIN },
-  { label: 'Regional Manager', value: UserRole.REGIONAL_MANAGER },
-  { label: 'PayFi BD', value: UserRole.PAYFI_BD },
-  { label: 'Trading BD', value: UserRole.TRADING_BD },
-]
+const roleOptions = computed(() => [
+  { label: t('role.admin'), value: UserRole.ADMIN },
+  { label: t('role.regional_manager'), value: UserRole.REGIONAL_MANAGER },
+  { label: t('role.payfi_bd'), value: UserRole.PAYFI_BD },
+  { label: t('role.trading_bd'), value: UserRole.TRADING_BD },
+])
 
 const roleColors: Record<string, string> = {
   [UserRole.ADMIN]: 'bg-red-100 text-red-700',
@@ -123,7 +123,7 @@ async function fetchUsers() {
 
 async function handleSubmit() {
   if (!form.email || !form.full_name || (!isEditing.value && !form.password)) {
-    ElMessage.warning('Please fill all required fields')
+    ElMessage.warning(t('admin.fill_required'))
     return
   }
   submitting.value = true
@@ -135,7 +135,7 @@ async function handleSubmit() {
         is_active: form.is_active,
         ...(form.password ? { password: form.password } : {}),
       })
-      ElMessage.success('User updated')
+      ElMessage.success(t('admin.user_updated'))
     } else {
       await client.post('/admin/users', {
         email: form.email,
@@ -143,12 +143,12 @@ async function handleSubmit() {
         password: form.password,
         role: form.role,
       })
-      ElMessage.success('User created')
+      ElMessage.success(t('admin.user_created'))
     }
     dialogVisible.value = false
     await fetchUsers()
   } catch (err: any) {
-    ElMessage.error(err.response?.data?.detail || 'Operation failed')
+    ElMessage.error(err.response?.data?.detail || t('form.operation_failed'))
   } finally {
     submitting.value = false
   }
@@ -158,20 +158,20 @@ async function handleDelete(user: User) {
   await ElMessageBox.confirm(`Delete user ${user.full_name}?`, 'Confirm', { type: 'warning' })
   try {
     await client.delete(`/admin/users/${user.id}`)
-    ElMessage.success('User deleted')
+    ElMessage.success(t('admin.user_deleted'))
     await fetchUsers()
   } catch {
-    ElMessage.error('Delete failed')
+    ElMessage.error(t('admin.delete_failed'))
   }
 }
 
 async function toggleActive(user: User) {
   try {
     await client.put(`/admin/users/${user.id}`, { is_active: !user.is_active })
-    ElMessage.success(user.is_active ? 'Disabled' : 'Enabled')
+    ElMessage.success(user.is_active ? t('admin.disabled') : t('admin.enabled'))
     await fetchUsers()
   } catch {
-    ElMessage.error('Operation failed')
+    ElMessage.error(t('form.operation_failed'))
   }
 }
 
@@ -183,15 +183,17 @@ onMounted(() => fetchUsers())
     <!-- Header -->
     <div class="flex items-end justify-between mb-6">
       <div>
-        <h1 class="font-headline text-3xl font-extrabold text-on-surface tracking-tight">User Management</h1>
-        <p class="mt-1 text-sm text-on-surface-variant">Manage user accounts and role permissions</p>
+        <h1 class="font-headline text-3xl font-extrabold text-on-surface tracking-tight">
+          {{ t('admin.user_management') }}
+        </h1>
+        <p class="mt-1 text-sm text-on-surface-variant">{{ t('admin.user_subtitle') }}</p>
       </div>
       <button
         class="flex items-center gap-2 px-5 py-2.5 rounded-xl bg-gradient-to-r from-primary to-primary-container text-white text-sm font-semibold shadow-lg shadow-primary/20 transition cursor-pointer"
         @click="openCreateDialog"
       >
         <span class="material-symbols-outlined text-lg">person_add</span>
-        Add User
+        {{ t('admin.add_user') }}
       </button>
     </div>
 
@@ -200,11 +202,21 @@ onMounted(() => fetchUsers())
       <table class="w-full">
         <thead>
           <tr class="text-left">
-            <th class="px-6 py-4 text-[10px] font-semibold uppercase tracking-wider text-outline">User</th>
-            <th class="px-4 py-4 text-[10px] font-semibold uppercase tracking-wider text-outline">Role</th>
-            <th class="px-4 py-4 text-[10px] font-semibold uppercase tracking-wider text-outline">Permissions</th>
-            <th class="px-4 py-4 text-[10px] font-semibold uppercase tracking-wider text-outline">Status</th>
-            <th class="px-4 py-4 text-[10px] font-semibold uppercase tracking-wider text-outline">Actions</th>
+            <th class="px-6 py-4 text-[10px] font-semibold uppercase tracking-wider text-outline">
+              {{ t('admin.col_user') }}
+            </th>
+            <th class="px-4 py-4 text-[10px] font-semibold uppercase tracking-wider text-outline">
+              {{ t('admin.col_role') }}
+            </th>
+            <th class="px-4 py-4 text-[10px] font-semibold uppercase tracking-wider text-outline">
+              {{ t('admin.col_permissions') }}
+            </th>
+            <th class="px-4 py-4 text-[10px] font-semibold uppercase tracking-wider text-outline">
+              {{ t('admin.col_status') }}
+            </th>
+            <th class="px-4 py-4 text-[10px] font-semibold uppercase tracking-wider text-outline">
+              {{ t('admin.col_actions') }}
+            </th>
           </tr>
         </thead>
         <tbody>
@@ -232,14 +244,14 @@ onMounted(() => fetchUsers())
             </td>
             <td class="px-4 py-4">
               <span class="text-xs text-on-surface-variant">
-                {{ (roleDefaults[user.role] || []).length }} permissions
+                {{ t('admin.permissions_count', { n: (roleDefaults[user.role] || []).length }) }}
               </span>
             </td>
             <td class="px-4 py-4">
               <div class="flex items-center gap-1.5">
                 <span :class="['w-2 h-2 rounded-full', user.is_active ? 'bg-emerald-500' : 'bg-slate-300']"></span>
                 <span class="text-xs font-medium" :class="user.is_active ? 'text-emerald-600' : 'text-slate-400'">
-                  {{ user.is_active ? 'Active' : 'Disabled' }}
+                  {{ user.is_active ? t('admin.active') : t('admin.disabled') }}
                 </span>
               </div>
             </td>
@@ -279,12 +291,19 @@ onMounted(() => fetchUsers())
     </div>
 
     <!-- Create/Edit Dialog -->
-    <el-dialog v-model="dialogVisible" :title="isEditing ? 'Edit User' : 'New User'" width="600px" destroy-on-close>
+    <el-dialog
+      v-model="dialogVisible"
+      :title="isEditing ? t('admin.edit_user') : t('admin.new_user')"
+      width="600px"
+      destroy-on-close
+    >
       <div class="space-y-5 font-body">
         <!-- Basic info -->
         <div class="grid grid-cols-2 gap-4">
           <div>
-            <label class="text-xs text-outline uppercase tracking-wider font-medium mb-1.5 block">Email</label>
+            <label class="text-xs text-outline uppercase tracking-wider font-medium mb-1.5 block">{{
+              t('admin.email')
+            }}</label>
             <input
               v-model="form.email"
               :disabled="isEditing"
@@ -294,11 +313,13 @@ onMounted(() => fetchUsers())
             />
           </div>
           <div>
-            <label class="text-xs text-outline uppercase tracking-wider font-medium mb-1.5 block">Name</label>
+            <label class="text-xs text-outline uppercase tracking-wider font-medium mb-1.5 block">{{
+              t('admin.name')
+            }}</label>
             <input
               v-model="form.full_name"
               type="text"
-              placeholder="Full name"
+              :placeholder="t('admin.full_name_placeholder')"
               class="w-full px-3 py-2.5 rounded-lg bg-surface-low text-sm text-on-surface border-none focus:outline-none focus:ring-2 focus:ring-primary/20"
             />
           </div>
@@ -306,19 +327,21 @@ onMounted(() => fetchUsers())
 
         <div>
           <label class="text-xs text-outline uppercase tracking-wider font-medium mb-1.5 block">
-            Password {{ isEditing ? '(leave blank to keep)' : '' }}
+            {{ t('admin.password') }} {{ isEditing ? t('admin.password_keep') : '' }}
           </label>
           <input
             v-model="form.password"
             type="password"
-            :placeholder="isEditing ? '••••••••' : 'Min 6 characters'"
+            :placeholder="isEditing ? '••••••••' : t('admin.password_placeholder')"
             class="w-full px-3 py-2.5 rounded-lg bg-surface-low text-sm text-on-surface border-none focus:outline-none focus:ring-2 focus:ring-primary/20"
           />
         </div>
 
         <!-- Role selector -->
         <div>
-          <label class="text-xs text-outline uppercase tracking-wider font-medium mb-2 block">Role</label>
+          <label class="text-xs text-outline uppercase tracking-wider font-medium mb-2 block">{{
+            t('admin.role')
+          }}</label>
           <div class="grid grid-cols-4 gap-2">
             <button
               v-for="r in roleOptions"
@@ -339,7 +362,9 @@ onMounted(() => fetchUsers())
         <!-- Permissions checkboxes -->
         <div>
           <div class="flex items-center justify-between mb-2">
-            <label class="text-xs text-outline uppercase tracking-wider font-medium">Permissions</label>
+            <label class="text-xs text-outline uppercase tracking-wider font-medium">{{
+              t('admin.permissions')
+            }}</label>
             <span class="text-xs text-outline">{{ form.permissions.length }}/{{ allPermissions.length }}</span>
           </div>
           <div class="grid grid-cols-2 gap-1.5">
@@ -357,14 +382,14 @@ onMounted(() => fetchUsers())
               <span class="material-symbols-outlined text-sm">
                 {{ form.permissions.includes(perm.key) ? 'check_box' : 'check_box_outline_blank' }}
               </span>
-              {{ perm.label }}
+              {{ locale === 'zh' ? perm.labelZh : perm.label }}
             </button>
           </div>
         </div>
 
         <!-- Active toggle (edit only) -->
         <div v-if="isEditing" class="flex items-center justify-between">
-          <label class="text-xs text-outline uppercase tracking-wider font-medium">Status</label>
+          <label class="text-xs text-outline uppercase tracking-wider font-medium">{{ t('admin.status') }}</label>
           <button
             :class="[
               'px-4 py-1.5 rounded-full text-xs font-medium transition cursor-pointer',
@@ -372,7 +397,7 @@ onMounted(() => fetchUsers())
             ]"
             @click="form.is_active = !form.is_active"
           >
-            {{ form.is_active ? 'Active' : 'Disabled' }}
+            {{ form.is_active ? t('admin.active') : t('admin.disabled') }}
           </button>
         </div>
       </div>
@@ -383,14 +408,14 @@ onMounted(() => fetchUsers())
             class="px-5 py-2 rounded-lg bg-surface-low text-sm text-on-surface-variant font-medium hover:bg-surface-high transition cursor-pointer"
             @click="dialogVisible = false"
           >
-            Cancel
+            {{ t('admin.cancel') }}
           </button>
           <button
             :disabled="submitting"
             class="px-5 py-2 rounded-lg bg-primary text-white text-sm font-semibold hover:bg-primary-container transition cursor-pointer disabled:opacity-50"
             @click="handleSubmit"
           >
-            {{ submitting ? 'Saving...' : 'Save' }}
+            {{ submitting ? t('admin.saving') : t('admin.save') }}
           </button>
         </div>
       </template>

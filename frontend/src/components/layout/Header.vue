@@ -59,7 +59,7 @@ function handleCommand(command: string) {
         >
           <span class="material-symbols-outlined text-white text-base">local_cafe</span>
         </div>
-        <span class="font-headline text-base font-extrabold text-primary">BGW Cafe Bar</span>
+        <span class="font-headline text-base font-extrabold text-primary">{{ t('sidebar.bgw_cafe') }}</span>
       </div>
 
       <!-- Right -->
