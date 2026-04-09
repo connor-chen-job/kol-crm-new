@@ -6,7 +6,8 @@ import { useAuthStore } from '@/stores/auth'
 import { UserRole } from '@/types/user'
 import StatusBadge from '@/components/StatusBadge.vue'
 import { useI18n } from '@/i18n'
-import { updateCollaborationStatus, getCollaborations } from '@/api/collaboration'
+import { getCollaborations } from '@/api/collaboration'
+import { setKOLFollowUpStatus } from '@/api/kol'
 import type { Collaboration } from '@/types/collaboration'
 
 const { t, locale } = useI18n()
@@ -65,10 +66,10 @@ function addFollowUp() {
 }
 
 async function handleStatusChange(newStatus: string) {
-  if (!latestCollab.value) return
   statusChanging.value = true
   try {
-    await updateCollaborationStatus(latestCollab.value.id, newStatus)
+    // Use the new follow-up endpoint that bypasses state machine and creates collab if missing
+    await setKOLFollowUpStatus(kolId, newStatus)
     followUpStatus.value = newStatus
     // Refresh KOL to update latest_collab_status
     await kolStore.fetchKOL(kolId)
@@ -610,8 +611,8 @@ const tabs = computed(() => [
             <span class="text-sm text-on-surface-variant">{{ t('detail.assigned_bd') }}:</span>
             <span class="text-sm font-medium text-on-surface">{{ latestCollab.assigned_bd_name }}</span>
           </div>
-          <!-- Status change dropdown -->
-          <div v-if="latestCollab" class="flex items-center gap-3">
+          <!-- Status change dropdown - always available -->
+          <div class="flex items-center gap-3">
             <span class="text-sm text-on-surface-variant">{{ t('detail.change_status') }}:</span>
             <select
               :value="followUpStatus"
@@ -627,7 +628,6 @@ const tabs = computed(() => [
               >progress_activity</span
             >
           </div>
-          <div v-else class="text-sm text-outline">{{ t('detail.no_collab') }}</div>
         </div>
 
         <!-- Add Note -->

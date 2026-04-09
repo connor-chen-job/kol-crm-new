@@ -69,15 +69,6 @@ function navigate(path: string) {
       </button>
     </nav>
 
-    <div class="px-4 py-4">
-      <button
-        class="w-full py-3 rounded-xl bg-gradient-to-r from-primary to-primary-container text-white font-semibold text-sm shadow-lg shadow-primary/20 hover:shadow-xl hover:shadow-primary/30 transition cursor-pointer flex items-center justify-center gap-2"
-        @click="navigate('/collaborations/new')"
-      >
-        <span class="material-symbols-outlined text-lg">add</span>
-        {{ t('sidebar.new_campaign') }}
-      </button>
-    </div>
     <div class="px-6 py-4 text-xs text-outline">v1.0</div>
   </aside>
 </template>

@@ -5,12 +5,15 @@ from __future__ import annotations
 import uuid
 from typing import Annotated
 
-from fastapi import APIRouter, Depends, Query
+from fastapi import APIRouter, Depends, HTTPException, Query
 from fastapi.responses import StreamingResponse
+from pydantic import BaseModel
+from sqlalchemy import select, text
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.database import get_db
 from app.deps import get_current_active_user, require_role
+from app.models.collaboration import Collaboration, CollaborationStatus
 from app.models.kol import KOL
 from app.models.user import User
 from app.schemas.common import PaginatedResponse
@@ -27,6 +30,10 @@ from app.services import kol_service
 from app.utils.permissions import check_data_access
 
 router = APIRouter()
+
+
+class FollowUpStatusUpdate(BaseModel):
+    status: str
 
 
 @router.get("", response_model=PaginatedResponse[KOLResponse])
@@ -95,6 +102,30 @@ async def export_kols(
     )
 
 
+@router.delete("/cleanup-all", status_code=200)
+async def cleanup_all_kols(
+    db: Annotated[AsyncSession, Depends(get_db)],
+    current_user: Annotated[User, Depends(require_role("admin"))],
+) -> dict:
+    """Admin-only: hard-delete ALL KOLs and related data (collaborations, links, platforms).
+
+    Use to clean up mock/seed data before going to production.
+    """
+    deleted = {}
+    for table in [
+        "link_metrics",
+        "campaign_links",
+        "collaborations",
+        "kol_platforms",
+        "kols",
+    ]:
+        result = await db.execute(text(f"DELETE FROM {table}"))  # noqa: S608
+        deleted[table] = result.rowcount or 0
+
+    await db.commit()
+    return {"deleted": deleted}
+
+
 @router.get("/{kol_id}", response_model=KOLResponse)
 async def get_kol(
     kol_id: uuid.UUID,
@@ -155,3 +186,54 @@ async def remove_platform(
     """Remove a platform from a KOL."""
     await check_data_access(db, KOL, kol_id, current_user)
     await kol_service.remove_platform(db, kol_id, platform_id)
+
+
+# ---------------------------------------------------------------------------
+# Follow-up status (free-form, bypasses collaboration state machine)
+# ---------------------------------------------------------------------------
+
+
+@router.post("/{kol_id}/follow-up-status")
+async def set_follow_up_status(
+    kol_id: uuid.UUID,
+    data: FollowUpStatusUpdate,
+    db: Annotated[AsyncSession, Depends(get_db)],
+    current_user: Annotated[User, Depends(require_role("admin", "regional_manager", "payfi_bd", "trading_bd"))],
+) -> dict:
+    """Set the follow-up status on a KOL.
+
+    Bypasses the collaboration state machine — allows direct setting of any
+    of the 7 statuses. If no collaboration exists for this KOL, creates a
+    placeholder collaboration with the given status.
+    """
+    await check_data_access(db, KOL, kol_id, current_user)
+
+    try:
+        target = CollaborationStatus(data.status)
+    except ValueError:
+        raise HTTPException(status_code=400, detail=f"Invalid status: {data.status}")
+
+    # Find latest collaboration for this KOL
+    result = await db.execute(
+        select(Collaboration)
+        .where(Collaboration.kol_id == kol_id, Collaboration.deleted_at.is_(None))
+        .order_by(Collaboration.created_at.desc())
+        .limit(1)
+    )
+    collab = result.scalar_one_or_none()
+
+    if collab is None:
+        # Create a placeholder collaboration (no campaign)
+        collab = Collaboration(
+            kol_id=kol_id,
+            campaign_id=None,
+            assigned_bd=current_user.id if target != CollaborationStatus.yet_assigned_bd else None,
+            status=target,
+        )
+        db.add(collab)
+    else:
+        collab.status = target
+
+    await db.flush()
+    await db.commit()
+    return {"status": target.value, "collab_id": str(collab.id)}

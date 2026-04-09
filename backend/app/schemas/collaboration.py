@@ -79,7 +79,7 @@ class CollaborationResponse(BaseModel):
     model_config = ConfigDict(from_attributes=True, populate_by_name=True)
 
     id: UUID
-    campaign_id: UUID
+    campaign_id: UUID | None = None
     kol_id: UUID
     assigned_bd: UUID | None = None
     status: CollaborationStatus

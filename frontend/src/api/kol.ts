@@ -41,3 +41,7 @@ export function exportKOLs(filters: KOLFilter = {}) {
     responseType: 'blob',
   })
 }
+
+export function setKOLFollowUpStatus(kolId: string, status: string) {
+  return client.post<{ status: string; collab_id: string }>(`/kols/${kolId}/follow-up-status`, { status })
+}
