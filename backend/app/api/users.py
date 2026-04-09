@@ -42,6 +42,36 @@ async def list_users(
     return await paginate(db, query, page, page_size)
 
 
+@router.get("/bd-search", response_model=list[UserResponse])
+async def search_bds(
+    db: Annotated[AsyncSession, Depends(get_db)],
+    current_user: Annotated[User, Depends(get_current_active_user)],
+    keyword: str | None = Query(None),
+) -> list[User]:
+    """Search BD users (by name/email).
+
+    Returns users that the current user can assign as BD on a KOL:
+    - admin / regional_manager: any BD or other manager in the org
+    - payfi_bd / trading_bd: only themselves
+    """
+    from sqlalchemy import or_
+
+    # Non-managers can only see themselves
+    if current_user.role not in (UserRole.admin, UserRole.regional_manager):
+        return [current_user]
+
+    query = (
+        select(User).where(User.deleted_at.is_(None), User.is_active.is_(True)).order_by(User.full_name.asc()).limit(50)
+    )
+
+    if keyword:
+        pattern = f"%{keyword}%"
+        query = query.where(or_(User.full_name.ilike(pattern), User.email.ilike(pattern)))
+
+    result = await db.execute(query)
+    return list(result.scalars().all())
+
+
 @router.post(
     "",
     response_model=UserResponse,

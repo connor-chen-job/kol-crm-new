@@ -65,29 +65,42 @@ watch(platformEntries, checkDuplicateHandles, { deep: true })
 
 // No el-form rules — using manual validation in handleSubmit
 
-// Fetch regions from API — fallback to hardcoded if API unavailable
-const regionOptions = ref([
-  { label: 'US', value: 'US' },
-  { label: 'China', value: 'CN' },
-  { label: 'APAC', value: 'APAC' },
-  { label: 'Japan', value: 'JP' },
-  { label: 'Korea', value: 'KR' },
-  { label: 'Europe', value: 'EU' },
-  { label: 'LATAM', value: 'LATAM' },
-  { label: 'MEA', value: 'MEA' },
-])
+// Fetch regions from API — must be loaded before form is usable (no hardcoded fallback,
+// otherwise we'd send invalid string region_ids that fail backend UUID validation)
+const regionOptions = ref<{ label: string; value: string }[]>([])
+const regionsLoading = ref(true)
 
 async function loadRegions() {
   try {
     const { data } = await import('@/api/client').then((m) => m.default.get('/regions'))
-    if (Array.isArray(data) && data.length > 0) {
+    if (Array.isArray(data)) {
       regionOptions.value = data.map((r: any) => ({
         label: r.name || r.code,
         value: r.id,
       }))
     }
+  } finally {
+    regionsLoading.value = false
+  }
+}
+
+// BD search — call /users/bd-search; managers see all, BDs see only themselves
+const bdOptions = ref<{ label: string; value: string }[]>([])
+const bdSearchKeyword = ref('')
+
+async function loadBDs(keyword = '') {
+  try {
+    const { data } = await import('@/api/client').then((m) =>
+      m.default.get('/users/bd-search', { params: keyword ? { keyword } : {} }),
+    )
+    if (Array.isArray(data)) {
+      bdOptions.value = data.map((u: any) => ({
+        label: `${u.full_name} (${u.email})`,
+        value: u.id,
+      }))
+    }
   } catch {
-    // Keep hardcoded fallback for mock mode
+    bdOptions.value = []
   }
 }
 
@@ -98,6 +111,7 @@ const platformOptions = ['Twitter', 'YouTube', 'Telegram', 'Discord', 'Instagram
 
 onMounted(async () => {
   await loadRegions()
+  await loadBDs()
   if (kolStore.kols.length === 0) await kolStore.fetchKOLs()
   if (isEdit.value) {
     loading.value = true
@@ -238,11 +252,23 @@ async function handleSubmit() {
             <label class="text-xs text-outline uppercase tracking-wider font-medium mb-1.5 block">{{
               t('form.bd_contact')
             }}</label>
-            <input
+            <div class="flex gap-2">
+              <input
+                v-model="bdSearchKeyword"
+                :placeholder="'Search BD...'"
+                class="flex-1 px-3 py-2.5 rounded-lg bg-surface-low text-sm text-on-surface border-none focus:outline-none focus:ring-2 focus:ring-primary/20 min-h-[44px]"
+                @input="loadBDs(bdSearchKeyword)"
+              />
+            </div>
+            <select
               v-model="form.contact_person"
-              :placeholder="t('form.bd_contact_placeholder')"
-              class="w-full px-3 py-2.5 rounded-lg bg-surface-low text-sm text-on-surface border-none focus:outline-none focus:ring-2 focus:ring-primary/20 min-h-[44px]"
-            />
+              class="w-full mt-2 px-3 py-2.5 rounded-lg bg-surface-low text-sm text-on-surface border-none focus:outline-none focus:ring-2 focus:ring-primary/20 min-h-[44px]"
+            >
+              <option value="">-- Select BD --</option>
+              <option v-for="bd in bdOptions" :key="bd.value" :value="bd.label.split(' (')[0]">
+                {{ bd.label }}
+              </option>
+            </select>
           </div>
         </div>
 
