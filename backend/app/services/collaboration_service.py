@@ -12,7 +12,7 @@ from sqlalchemy.orm import selectinload
 
 from app.models.campaign import CampaignLink
 from app.models.collaboration import Collaboration, CollaborationStatus
-from app.models.kol import PlatformType
+from app.models.kol import KOL, PlatformType
 from app.models.user import User
 from app.schemas.campaign import CampaignLinkCreate
 from app.schemas.collaboration import (
@@ -81,13 +81,12 @@ async def get_collaborations(
     page: int = 1,
     page_size: int = 20,
 ):
-    from app.models.kol import KOL
     from app.utils.permissions import region_filter
 
     query = (
         select(Collaboration)
         .options(
-            selectinload(Collaboration.kol),
+            selectinload(Collaboration.kol).selectinload(KOL.region),
             selectinload(Collaboration.campaign),
             selectinload(Collaboration.assigned_bd_user),
         )
@@ -152,7 +151,7 @@ async def get_collaboration(db: AsyncSession, collab_id: uuid.UUID) -> Collabora
     result = await db.execute(
         select(Collaboration)
         .options(
-            selectinload(Collaboration.kol),
+            selectinload(Collaboration.kol).selectinload(KOL.region),
             selectinload(Collaboration.campaign),
             selectinload(Collaboration.assigned_bd_user),
         )
@@ -174,7 +173,11 @@ async def get_collaboration(db: AsyncSession, collab_id: uuid.UUID) -> Collabora
 def _set_display_names(collab: Collaboration) -> None:
     """Populate kol_name/campaign_name/kol_region/assigned_bd_name from loaded relationships."""
     collab.kol_name = collab.kol.name if collab.kol else None
-    collab.kol_region = collab.kol.region_id if collab.kol else None
+    # Display the region's human name (or code), not the UUID
+    if collab.kol and collab.kol.region:
+        collab.kol_region = collab.kol.region.name or collab.kol.region.code
+    else:
+        collab.kol_region = None
     collab.assigned_bd_name = collab.assigned_bd_user.full_name if collab.assigned_bd_user else None
     collab.campaign_name = collab.campaign.name if collab.campaign else None
 
