@@ -255,7 +255,7 @@ async function handleSubmit() {
             <div class="flex gap-2">
               <input
                 v-model="bdSearchKeyword"
-                :placeholder="'Search BD...'"
+                :placeholder="t('form.bd_search')"
                 class="flex-1 px-3 py-2.5 rounded-lg bg-surface-low text-sm text-on-surface border-none focus:outline-none focus:ring-2 focus:ring-primary/20 min-h-[44px]"
                 @input="loadBDs(bdSearchKeyword)"
               />
@@ -264,7 +264,7 @@ async function handleSubmit() {
               v-model="form.contact_person"
               class="w-full mt-2 px-3 py-2.5 rounded-lg bg-surface-low text-sm text-on-surface border-none focus:outline-none focus:ring-2 focus:ring-primary/20 min-h-[44px]"
             >
-              <option value="">-- Select BD --</option>
+              <option value="">{{ t('form.select_bd') }}</option>
               <option v-for="bd in bdOptions" :key="bd.value" :value="bd.label.split(' (')[0]">
                 {{ bd.label }}
               </option>

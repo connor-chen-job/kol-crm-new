@@ -54,10 +54,15 @@ watch(
 
 function handleFilterChange(filters: any) {
   localFilters.value = filters
+  // Pass filters to store and re-fetch from API
+  kolStore.setFilters(filters)
+  kolStore.fetchKOLs()
 }
 
 function handleFilterReset() {
   localFilters.value = {}
+  kolStore.resetFilters()
+  kolStore.fetchKOLs()
 }
 
 // Frontend-filtered list (since mock returns all KOLs)

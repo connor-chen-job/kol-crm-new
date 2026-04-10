@@ -43,6 +43,9 @@ export interface KOLFilter {
   min_score?: number
   max_score?: number
   source?: string
+  collab_status?: string
+  assigned_bd?: string
+  platform?: string
 }
 
 export interface KOLCreatePayload {

@@ -70,7 +70,7 @@ function handleCommand(command: string) {
           :title="locale === 'zh' ? 'Switch to English' : 'Switch to Chinese'"
           @click="toggleLocale()"
         >
-          {{ locale === 'zh' ? 'EN' : 'ZH' }}
+          {{ locale === 'zh' ? 'EN' : '中文' }}
         </button>
 
         <!-- Notification bell -->
