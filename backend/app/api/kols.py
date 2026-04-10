@@ -106,21 +106,42 @@ async def export_kols(
 async def cleanup_all_kols(
     db: Annotated[AsyncSession, Depends(get_db)],
     current_user: Annotated[User, Depends(require_role("admin"))],
+    source: str | None = Query(
+        None, description="Only delete KOLs from this source (e.g. 'crawler'). Omit to delete all."
+    ),
 ) -> dict:
-    """Admin-only: hard-delete ALL KOLs and related data (collaborations, links, platforms).
+    """Admin-only: hard-delete KOLs and related data.
 
-    Use to clean up mock/seed data before going to production.
+    Pass ?source=crawler to only remove crawler-imported data while keeping
+    manually created KOLs.
     """
-    deleted = {}
-    for table in [
-        "link_metrics",
-        "campaign_links",
-        "collaborations",
-        "kol_platforms",
-        "kols",
-    ]:
-        result = await db.execute(text(f"DELETE FROM {table}"))  # noqa: S608
-        deleted[table] = result.rowcount or 0
+    if source:
+        # Delete only KOLs from the specified source + their related records
+        kol_ids_q = select(KOL.id).where(KOL.source == source)
+        kol_ids = [row[0] for row in (await db.execute(kol_ids_q)).all()]
+        if not kol_ids:
+            return {"deleted": {}, "message": f"No KOLs with source='{source}'"}
+        id_list = ",".join(f"'{uid}'" for uid in kol_ids)
+        deleted = {}
+        for table, fk in [
+            ("collaborations", "kol_id"),
+            ("kol_platforms", "kol_id"),
+        ]:
+            r = await db.execute(text(f"DELETE FROM {table} WHERE {fk} IN ({id_list})"))  # noqa: S608, E501
+            deleted[table] = r.rowcount or 0
+        r = await db.execute(text(f"DELETE FROM kols WHERE source = '{source}'"))  # noqa: S608
+        deleted["kols"] = r.rowcount or 0
+    else:
+        deleted = {}
+        for table in [
+            "link_metrics",
+            "campaign_links",
+            "collaborations",
+            "kol_platforms",
+            "kols",
+        ]:
+            result = await db.execute(text(f"DELETE FROM {table}"))  # noqa: S608
+            deleted[table] = result.rowcount or 0
 
     await db.commit()
     return {"deleted": deleted}

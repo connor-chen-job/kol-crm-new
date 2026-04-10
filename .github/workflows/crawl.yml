@@ -1,9 +1,9 @@
 name: Scheduled KOL Crawl
 
 on:
-  schedule:
-    # Run daily at 02:00 UTC
-    - cron: '0 2 * * *'
+  # schedule:
+  #   # Disabled — production data only. Re-enable when crawler is ready.
+  #   - cron: '0 2 * * *'
   workflow_dispatch:
     inputs:
       sources:
