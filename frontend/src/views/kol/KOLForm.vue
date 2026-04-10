@@ -90,11 +90,10 @@ async function loadRegions() {
 
 // BD search — call /users/bd-search; managers see all, BDs see only themselves
 const bdOptions = ref<{ label: string; value: string }[]>([])
-const bdSearchKeyword = ref('')
 
-async function loadBDs(keyword = '') {
+async function loadBDs() {
   try {
-    const { data } = await client.get('/users/bd-search', { params: keyword ? { keyword } : {} })
+    const { data } = await client.get('/users/bd-search')
     if (Array.isArray(data)) {
       bdOptions.value = data.map((u: any) => ({
         label: `${u.full_name} (${u.email})`,
@@ -153,12 +152,20 @@ async function handleSubmit() {
     ElMessage.error(t('form.name_required'))
     return
   }
+  if (!form.contact_person) {
+    ElMessage.error(t('form.bd_required'))
+    return
+  }
   if (!form.region_id) {
     ElMessage.error(t('form.region_required'))
     return
   }
   if (form.tags.length === 0) {
     ElMessage.error(t('form.tags_required'))
+    return
+  }
+  if (!isEdit.value && platformEntries.value.filter((p) => p.platform && p.handle.trim()).length === 0) {
+    ElMessage.error(t('form.platform_required'))
     return
   }
   if (dupBlocked.value) {
@@ -264,22 +271,14 @@ async function handleSubmit() {
             />
           </div>
           <div>
-            <label class="text-xs text-outline uppercase tracking-wider font-medium mb-1.5 block">{{
-              t('form.bd_pic')
-            }}</label>
-            <div class="flex gap-2">
-              <input
-                v-model="bdSearchKeyword"
-                :placeholder="t('form.bd_search')"
-                class="flex-1 px-3 py-2.5 rounded-lg bg-surface-low text-sm text-on-surface border-none focus:outline-none focus:ring-2 focus:ring-primary/20 min-h-[44px]"
-                @input="loadBDs(bdSearchKeyword)"
-              />
-            </div>
+            <label class="text-xs text-outline uppercase tracking-wider font-medium mb-1.5 block"
+              >{{ t('form.bd_pic') }} <span class="text-error">*</span></label
+            >
             <select
               v-model="form.contact_person"
-              class="w-full mt-2 px-3 py-2.5 rounded-lg bg-surface-low text-sm text-on-surface border-none focus:outline-none focus:ring-2 focus:ring-primary/20 min-h-[44px]"
+              class="w-full px-3 py-2.5 rounded-lg bg-surface-low text-sm text-on-surface border-none focus:outline-none focus:ring-2 focus:ring-primary/20 min-h-[44px] cursor-pointer"
             >
-              <option value="">{{ t('form.select_bd') }}</option>
+              <option value="" disabled>{{ t('form.select_bd') }}</option>
               <option v-for="bd in bdOptions" :key="bd.value" :value="bd.value">
                 {{ bd.label }}
               </option>
