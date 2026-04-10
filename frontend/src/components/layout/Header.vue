@@ -67,10 +67,10 @@ function handleCommand(command: string) {
         <!-- Language toggle -->
         <button
           class="px-2.5 py-1 rounded-full bg-surface-low text-xs font-semibold text-on-surface-variant hover:bg-surface-high transition cursor-pointer"
-          :title="locale === 'zh' ? 'Switch to English' : 'Switch to Chinese'"
+          :title="locale === 'zh' ? 'Switch to English' : '切换中文'"
           @click="toggleLocale()"
         >
-          {{ locale === 'zh' ? 'EN' : '中文' }}
+          {{ locale === 'zh' ? '中文' : 'EN' }}
         </button>
 
         <!-- Notification bell -->

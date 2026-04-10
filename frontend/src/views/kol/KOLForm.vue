@@ -23,6 +23,9 @@ const form = reactive({
   region_id: '',
   tags: [] as string[],
   notes: '',
+  referral_code: '',
+  contact_info_telegram: '',
+  contact_info_email: '',
 })
 
 const platformEntries = ref<{ platform: string; handle: string; url: string }[]>([])
@@ -123,6 +126,9 @@ onMounted(async () => {
         form.region_id = kol.region_id || ''
         form.tags = [...(kol.tags || [])]
         form.notes = kol.notes || ''
+        form.referral_code = kol.contact_info?.referral_code || ''
+        form.contact_info_telegram = kol.contact_info?.telegram || ''
+        form.contact_info_email = kol.contact_info?.email || ''
       }
     } finally {
       loading.value = false
@@ -144,24 +150,34 @@ function toggleTag(tag: string) {
 }
 
 async function handleSubmit() {
-  // Simple validation — just check name
   if (!form.name.trim()) {
     ElMessage.error(t('form.name_required'))
     return
   }
-
-  // Block if duplicate handle
+  if (!form.region_id) {
+    ElMessage.error(t('form.region_required'))
+    return
+  }
+  if (form.tags.length === 0) {
+    ElMessage.error(t('form.tags_required'))
+    return
+  }
   if (dupBlocked.value) {
     ElMessage.error(t('form.dup_blocked'))
     return
   }
 
+  const contactInfo: Record<string, string> = {}
+  if (form.referral_code) contactInfo.referral_code = form.referral_code
+  if (form.contact_info_telegram) contactInfo.telegram = form.contact_info_telegram
+  if (form.contact_info_email) contactInfo.email = form.contact_info_email
+
   const payload = {
     name: form.name.trim(),
     contact_person: form.contact_person || '',
-    region_id: form.region_id || undefined,
+    region_id: form.region_id,
     tags: form.tags,
-    contact_info: {},
+    contact_info: contactInfo,
     pricing: {},
     notes: form.notes || '',
   }
@@ -250,7 +266,7 @@ async function handleSubmit() {
           </div>
           <div>
             <label class="text-xs text-outline uppercase tracking-wider font-medium mb-1.5 block">{{
-              t('form.bd_contact')
+              t('form.bd_pic')
             }}</label>
             <div class="flex gap-2">
               <input
@@ -272,22 +288,59 @@ async function handleSubmit() {
           </div>
         </div>
 
-        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mt-2">
-          <div class="mb-3">
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mt-3">
+          <div>
+            <label class="text-xs text-outline uppercase tracking-wider font-medium mb-1.5 block"
+              >{{ t('form.select_region') }} <span class="text-error">*</span></label
+            >
             <select
               v-model="form.region_id"
               class="w-full px-3 py-2.5 rounded-lg bg-surface-low text-sm text-on-surface border-none focus:outline-none focus:ring-2 focus:ring-primary/20 min-h-[44px]"
             >
-              <option value="">{{ t('form.select_region') }}</option>
+              <option value="" disabled>{{ t('form.select_region') }}</option>
               <option v-for="r in regionOptions" :key="r.value" :value="r.value">{{ r.label }}</option>
             </select>
+          </div>
+          <div>
+            <label class="text-xs text-outline uppercase tracking-wider font-medium mb-1.5 block">{{
+              t('form.referral_code')
+            }}</label>
+            <input
+              v-model="form.referral_code"
+              :placeholder="t('form.referral_code_placeholder')"
+              class="w-full px-3 py-2.5 rounded-lg bg-surface-low text-sm text-on-surface border-none focus:outline-none focus:ring-2 focus:ring-primary/20 min-h-[44px]"
+            />
+          </div>
+        </div>
+
+        <!-- Contact Info -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mt-3">
+          <div>
+            <label class="text-xs text-outline uppercase tracking-wider font-medium mb-1.5 block">{{
+              t('form.contact_telegram')
+            }}</label>
+            <input
+              v-model="form.contact_info_telegram"
+              :placeholder="t('form.contact_telegram_placeholder')"
+              class="w-full px-3 py-2.5 rounded-lg bg-surface-low text-sm text-on-surface border-none focus:outline-none focus:ring-2 focus:ring-primary/20 min-h-[44px]"
+            />
+          </div>
+          <div>
+            <label class="text-xs text-outline uppercase tracking-wider font-medium mb-1.5 block">{{
+              t('form.contact_email')
+            }}</label>
+            <input
+              v-model="form.contact_info_email"
+              :placeholder="t('form.contact_email_placeholder')"
+              class="w-full px-3 py-2.5 rounded-lg bg-surface-low text-sm text-on-surface border-none focus:outline-none focus:ring-2 focus:ring-primary/20 min-h-[44px]"
+            />
           </div>
         </div>
 
         <!-- Tags — use plain buttons, no el-select re-render -->
         <div class="mt-4">
           <label class="text-xs text-outline uppercase tracking-wider font-medium mb-2 block">
-            {{ t('form.tags') }}
+            {{ t('form.tags') }} <span class="text-error">*</span>
           </label>
           <div class="mb-2">
             <span class="text-[10px] text-primary uppercase tracking-wider font-bold mr-2">{{
