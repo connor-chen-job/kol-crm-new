@@ -27,7 +27,7 @@ def region_filter(query: Select, model, current_user: User) -> Select:
     -------
     The (possibly filtered) ``select()`` statement.
     """
-    if current_user.role == UserRole.admin:
+    if current_user.role == UserRole.admin or getattr(current_user, "can_view_all_kols", False):
         return query
     if current_user.region_id is not None:
         return query.where(model.region_id == current_user.region_id)
@@ -62,7 +62,7 @@ async def check_data_access(
             detail=f"{model.__name__} not found",
         )
 
-    if current_user.role != UserRole.admin:
+    if current_user.role != UserRole.admin and not getattr(current_user, "can_view_all_kols", False):
         record_region = getattr(record, "region_id", None)
         if current_user.region_id is None:
             raise HTTPException(

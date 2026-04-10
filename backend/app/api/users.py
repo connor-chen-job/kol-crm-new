@@ -100,12 +100,19 @@ async def create_user(
             detail=f"Invalid role: {data.role.value}",
         )
 
+    if model_role != UserRole.admin and not data.region_id:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="region_id is required for non-admin roles",
+        )
+
     user = User(
         email=data.email,
         hashed_password=get_password_hash(data.password),
         full_name=data.full_name,
         role=model_role,
         region_id=data.region_id,
+        can_view_all_kols=data.can_view_all_kols,
     )
     db.add(user)
     await db.flush()

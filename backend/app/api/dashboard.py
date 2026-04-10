@@ -94,6 +94,70 @@ async def dashboard_stats(
     return result
 
 
+@router.get("/weekly-region-stats")
+async def weekly_region_stats(
+    db: Annotated[AsyncSession, Depends(get_db)],
+    current_user: Annotated[User, Depends(get_current_active_user)],
+) -> list[dict]:
+    from datetime import date, timedelta
+
+    from sqlalchemy import and_
+
+    from app.models.region import Region
+
+    today = date.today()
+    week_start = today - timedelta(days=today.weekday())
+
+    is_admin = current_user.role == UserRole.admin or getattr(current_user, "can_view_all_kols", False)
+
+    # KOLs added this week per region
+    kols_q = (
+        select(Region.code, Region.name, func.count(KOL.id).label("kols_added"))
+        .outerjoin(
+            KOL,
+            and_(
+                KOL.region_id == Region.id,
+                KOL.deleted_at.is_(None),
+                func.date(KOL.created_at) >= week_start,
+            ),
+        )
+        .group_by(Region.id, Region.code, Region.name)
+        .order_by(Region.code)
+    )
+    if not is_admin and current_user.region_id:
+        kols_q = kols_q.where(Region.id == current_user.region_id)
+
+    kols_rows = (await db.execute(kols_q)).all()
+
+    # Followups this week per region
+    followups_q = (
+        select(Region.code, func.count(Collaboration.id).label("followups"))
+        .select_from(Collaboration)
+        .join(KOL, Collaboration.kol_id == KOL.id)
+        .join(Region, KOL.region_id == Region.id)
+        .where(
+            Collaboration.deleted_at.is_(None),
+            func.date(Collaboration.updated_at) >= week_start,
+        )
+        .group_by(Region.code)
+    )
+    if not is_admin and current_user.region_id:
+        followups_q = followups_q.where(Region.id == current_user.region_id)
+
+    followup_map = {r.code: r.followups for r in (await db.execute(followups_q)).all()}
+
+    return [
+        {
+            "region_code": r.code,
+            "region_name": r.name,
+            "kols_added_this_week": r.kols_added or 0,
+            "followups_this_week": followup_map.get(r.code, 0),
+        }
+        for r in kols_rows
+        if (r.kols_added or 0) > 0 or followup_map.get(r.code, 0) > 0
+    ]
+
+
 @router.get("/my-followups")
 async def my_followups(
     db: Annotated[AsyncSession, Depends(get_db)],

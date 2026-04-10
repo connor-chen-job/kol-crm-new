@@ -504,6 +504,9 @@ function goPage(p: number) {
                 {{ t('kols.col_status') }}
               </th>
               <th class="px-4 py-4 text-[10px] font-semibold uppercase tracking-wider text-outline">
+                {{ t('kols.col_created_at') }}
+              </th>
+              <th class="px-4 py-4 text-[10px] font-semibold uppercase tracking-wider text-outline">
                 {{ t('kols.col_actions') }}
               </th>
             </tr>
@@ -604,6 +607,11 @@ function goPage(p: number) {
               <td class="px-4 py-4">
                 <StatusBadge v-if="kol.latest_collab_status" :status="kol.latest_collab_status" />
                 <span v-else class="text-xs text-outline">-</span>
+              </td>
+
+              <!-- Added -->
+              <td class="px-4 py-4">
+                <span class="text-xs text-on-surface-variant">{{ formatDate(kol.created_at) }}</span>
               </td>
 
               <!-- Actions -->

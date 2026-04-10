@@ -391,7 +391,9 @@ async function handleSubmit() {
       <!-- Platforms -->
       <div v-if="!isEdit" class="bg-surface-card rounded-xl p-4 md:p-6 shadow-[0_20px_40px_rgba(77,65,223,0.04)]">
         <div class="flex items-center justify-between mb-4">
-          <h3 class="font-headline font-bold text-on-surface">{{ t('form.social_platforms') }}</h3>
+          <h3 class="font-headline font-bold text-on-surface">
+            {{ t('form.social_platforms') }} <span class="text-error">*</span>
+          </h3>
           <button
             type="button"
             class="flex items-center gap-1 text-xs text-primary font-medium cursor-pointer min-h-[44px]"

@@ -35,6 +35,7 @@ class UserCreate(BaseModel):
     full_name: str = Field(..., min_length=1, max_length=255)
     role: UserRole = UserRole.PAYFI_BD
     region_id: UUID | None = None
+    can_view_all_kols: bool = False
 
 
 class UserUpdate(BaseModel):
@@ -42,6 +43,7 @@ class UserUpdate(BaseModel):
     role: UserRole | None = None
     region_id: UUID | None = None
     is_active: bool | None = None
+    can_view_all_kols: bool | None = None
 
 
 class UserLogin(BaseModel):
@@ -63,6 +65,7 @@ class UserResponse(BaseModel):
     role: UserRole
     region_id: UUID | None = None
     is_active: bool
+    can_view_all_kols: bool = False
     created_at: datetime
 
 

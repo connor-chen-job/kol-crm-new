@@ -38,6 +38,11 @@ const myStats = ref({
 // Follow-ups from real API
 const myFollowUps = ref<{ kol_name: string; status: string; last_update: string; kol_id: string }[]>([])
 
+// Weekly region stats
+const weeklyRegionStats = ref<
+  { region_code: string; region_name: string; kols_added_this_week: number; followups_this_week: number }[]
+>([])
+
 // Team members from real API (admin/users)
 const teamMembers = ref<any[]>([])
 
@@ -121,6 +126,13 @@ onMounted(async () => {
   try {
     const { data } = await client.get('/dashboard/my-followups')
     myFollowUps.value = data
+  } catch {
+    // Endpoint may not exist
+  }
+
+  try {
+    const { data } = await client.get('/dashboard/weekly-region-stats')
+    weeklyRegionStats.value = data
   } catch {
     // Endpoint may not exist
   }
@@ -282,6 +294,50 @@ onMounted(async () => {
           </div>
         </div>
       </div>
+    </div>
+
+    <!-- Weekly Region Stats -->
+    <div class="mb-6">
+      <h2 class="font-headline text-lg font-bold text-on-surface mb-4">{{ t('dash.weekly_region') }}</h2>
+      <p class="text-sm text-on-surface-variant mb-4">{{ t('dash.weekly_region_desc') }}</p>
+      <div
+        v-if="weeklyRegionStats.length"
+        class="bg-surface-card rounded-xl shadow-[0_20px_40px_rgba(133,83,0,0.04)] overflow-hidden"
+      >
+        <div class="overflow-x-auto">
+          <table class="w-full">
+            <thead>
+              <tr class="text-left">
+                <th class="px-6 py-3 text-[10px] font-bold uppercase tracking-wider text-outline">
+                  {{ t('dash.col_region_name') }}
+                </th>
+                <th class="px-4 py-3 text-[10px] font-bold uppercase tracking-wider text-outline">
+                  {{ t('dash.col_kols_added') }}
+                </th>
+                <th class="px-4 py-3 text-[10px] font-bold uppercase tracking-wider text-outline">
+                  {{ t('dash.col_followups_week') }}
+                </th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr v-for="row in weeklyRegionStats" :key="row.region_code" class="hover:bg-surface-low transition">
+                <td class="px-6 py-3">
+                  <span class="text-sm font-medium text-on-surface"
+                    >{{ row.region_code }} &mdash; {{ row.region_name }}</span
+                  >
+                </td>
+                <td class="px-4 py-3">
+                  <span class="text-sm font-bold text-on-surface">{{ row.kols_added_this_week }}</span>
+                </td>
+                <td class="px-4 py-3">
+                  <span class="text-sm font-bold text-on-surface">{{ row.followups_this_week }}</span>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+      <div v-else class="text-center py-8 text-sm text-outline">{{ t('dash.no_weekly_data') }}</div>
     </div>
 
     <!-- Team Members (Admin only, from real API) -->

@@ -21,7 +21,24 @@ const form = reactive({
   role: UserRole.PAYFI_BD as UserRole,
   is_active: true,
   permissions: [] as string[],
+  region_id: '',
+  can_view_all_kols: false,
 })
+
+const regionOptions = ref<{ label: string; value: string }[]>([])
+
+async function loadRegions() {
+  try {
+    const { data } = await client.get('/regions')
+    const items = data.items || data || []
+    regionOptions.value = items.map((r: any) => ({
+      label: r.code + ' - ' + r.name,
+      value: r.id,
+    }))
+  } catch {
+    regionOptions.value = []
+  }
+}
 
 // Permission definitions
 const allPermissions = [
@@ -88,6 +105,8 @@ function openCreateDialog() {
   form.role = UserRole.PAYFI_BD
   form.is_active = true
   form.permissions = [...roleDefaults[UserRole.PAYFI_BD]]
+  form.region_id = ''
+  form.can_view_all_kols = false
   dialogVisible.value = true
 }
 
@@ -100,6 +119,8 @@ function openEditDialog(user: User) {
   form.role = user.role
   form.is_active = user.is_active
   form.permissions = [...(roleDefaults[user.role] || [])]
+  form.region_id = user.region_id || ''
+  form.can_view_all_kols = user.can_view_all_kols || false
   dialogVisible.value = true
 }
 
@@ -132,6 +153,11 @@ async function handleSubmit() {
     ElMessage.warning(t('admin.password_placeholder'))
     return
   }
+  // Region required for non-admin roles
+  if (form.role !== UserRole.ADMIN && !form.region_id) {
+    ElMessage.warning(t('admin.region_required'))
+    return
+  }
   submitting.value = true
   try {
     if (editingId.value) {
@@ -139,6 +165,8 @@ async function handleSubmit() {
         full_name: form.full_name,
         role: form.role,
         is_active: form.is_active,
+        region_id: form.region_id || null,
+        can_view_all_kols: form.can_view_all_kols,
         ...(form.password ? { password: form.password } : {}),
       })
       ElMessage.success(t('admin.user_updated'))
@@ -148,6 +176,8 @@ async function handleSubmit() {
         full_name: form.full_name,
         password: form.password,
         role: form.role,
+        region_id: form.region_id || null,
+        can_view_all_kols: form.can_view_all_kols,
       })
       ElMessage.success(t('admin.user_created'))
     }
@@ -181,7 +211,10 @@ async function toggleActive(user: User) {
   }
 }
 
-onMounted(() => fetchUsers())
+onMounted(() => {
+  fetchUsers()
+  loadRegions()
+})
 </script>
 
 <template>
@@ -363,6 +396,42 @@ onMounted(() => fetchUsers())
               {{ r.label }}
             </button>
           </div>
+        </div>
+
+        <!-- Region selector -->
+        <div>
+          <label class="text-xs text-outline uppercase tracking-wider font-medium mb-1.5 block">
+            {{ t('admin.region') }}
+            <span v-if="form.role !== UserRole.ADMIN" class="text-error">*</span>
+          </label>
+          <select
+            v-model="form.region_id"
+            class="w-full px-3 py-2.5 rounded-lg bg-surface-low text-sm text-on-surface border-none focus:outline-none focus:ring-2 focus:ring-primary/20"
+          >
+            <option value="">{{ t('admin.select_region') }}</option>
+            <option v-for="r in regionOptions" :key="r.value" :value="r.value">
+              {{ r.label }}
+            </option>
+          </select>
+        </div>
+
+        <!-- View All KOLs toggle -->
+        <div class="flex items-center justify-between">
+          <div>
+            <label class="text-xs text-outline uppercase tracking-wider font-medium">{{
+              t('admin.view_all_kols')
+            }}</label>
+            <p class="text-xs text-on-surface-variant mt-0.5">{{ t('admin.view_all_kols_hint') }}</p>
+          </div>
+          <button
+            :class="[
+              'px-4 py-1.5 rounded-full text-xs font-medium transition cursor-pointer',
+              form.can_view_all_kols ? 'bg-primary-fixed/60 text-primary' : 'bg-surface-low text-on-surface-variant',
+            ]"
+            @click="form.can_view_all_kols = !form.can_view_all_kols"
+          >
+            {{ form.can_view_all_kols ? 'ON' : 'OFF' }}
+          </button>
         </div>
 
         <!-- Permissions checkboxes -->

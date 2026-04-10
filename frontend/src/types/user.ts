@@ -12,6 +12,7 @@ export interface User {
   role: UserRole
   region_id?: string
   is_active: boolean
+  can_view_all_kols?: boolean
   created_at: string
   updated_at: string
 }
@@ -32,11 +33,15 @@ export interface UserCreatePayload {
   full_name: string
   password: string
   role: UserRole
+  region_id?: string
+  can_view_all_kols?: boolean
 }
 
 export interface UserUpdatePayload {
   full_name?: string
   role?: UserRole
+  region_id?: string
   is_active?: boolean
   password?: string
+  can_view_all_kols?: boolean
 }
