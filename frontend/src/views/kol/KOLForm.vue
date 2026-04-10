@@ -2,6 +2,7 @@
 import { reactive, ref, computed, onMounted, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { useKOLStore } from '@/stores/kol'
+import client from '@/api/client'
 import { useI18n } from '@/i18n'
 import type { FormInstance } from 'element-plus'
 import { ElMessage } from 'element-plus'
@@ -75,10 +76,10 @@ const regionsLoading = ref(true)
 
 async function loadRegions() {
   try {
-    const { data } = await import('@/api/client').then((m) => m.default.get('/regions'))
+    const { data } = await client.get('/regions')
     if (Array.isArray(data)) {
       regionOptions.value = data.map((r: any) => ({
-        label: r.name || r.code,
+        label: `${r.code} - ${r.name}`,
         value: r.id,
       }))
     }
@@ -93,13 +94,11 @@ const bdSearchKeyword = ref('')
 
 async function loadBDs(keyword = '') {
   try {
-    const { data } = await import('@/api/client').then((m) =>
-      m.default.get('/users/bd-search', { params: keyword ? { keyword } : {} }),
-    )
+    const { data } = await client.get('/users/bd-search', { params: keyword ? { keyword } : {} })
     if (Array.isArray(data)) {
       bdOptions.value = data.map((u: any) => ({
         label: `${u.full_name} (${u.email})`,
-        value: u.id,
+        value: u.full_name,
       }))
     }
   } catch {
@@ -281,7 +280,7 @@ async function handleSubmit() {
               class="w-full mt-2 px-3 py-2.5 rounded-lg bg-surface-low text-sm text-on-surface border-none focus:outline-none focus:ring-2 focus:ring-primary/20 min-h-[44px]"
             >
               <option value="">{{ t('form.select_bd') }}</option>
-              <option v-for="bd in bdOptions" :key="bd.value" :value="bd.label.split(' (')[0]">
+              <option v-for="bd in bdOptions" :key="bd.value" :value="bd.value">
                 {{ bd.label }}
               </option>
             </select>
