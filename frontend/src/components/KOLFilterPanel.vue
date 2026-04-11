@@ -1,6 +1,7 @@
 <script setup lang="ts">
-import { reactive, ref, computed } from 'vue'
+import { reactive, ref, computed, onMounted } from 'vue'
 import type { KOLFilter } from '@/types/kol'
+import client from '@/api/client'
 import { useI18n } from '@/i18n'
 
 const { t, locale } = useI18n()
@@ -28,17 +29,25 @@ const filters = reactive({
   source: '', // '', 'crawler', 'manual'
 })
 
-const regionOptions = computed(() => [
-  { label: t('filter.all_regions'), value: '' },
-  { label: 'US', value: 'US' },
-  { label: 'China', value: 'CN' },
-  { label: 'APAC', value: 'APAC' },
-  { label: 'Japan', value: 'JP' },
-  { label: 'Korea', value: 'KR' },
-  { label: 'Europe', value: 'EU' },
-  { label: 'LATAM', value: 'LATAM' },
-  { label: 'MEA', value: 'MEA' },
-])
+const regionOptions = ref([{ label: t('filter.all_regions'), value: '' }])
+
+async function loadRegions() {
+  try {
+    const { data } = await client.get('/regions')
+    if (Array.isArray(data)) {
+      regionOptions.value = [
+        { label: t('filter.all_regions'), value: '' },
+        ...data.map((r: any) => ({ label: `${r.code} - ${r.name}`, value: r.id })),
+      ]
+    }
+  } catch {
+    // keep default
+  }
+}
+
+onMounted(() => {
+  loadRegions()
+})
 
 const platformOptions = computed(() => [
   { label: t('filter.all_platforms'), value: '' },
