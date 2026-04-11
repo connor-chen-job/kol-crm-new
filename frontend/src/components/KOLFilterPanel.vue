@@ -45,8 +45,22 @@ async function loadRegions() {
   }
 }
 
+const bdOptions = ref<{ label: string; value: string }[]>([])
+
+async function loadBDs() {
+  try {
+    const { data } = await client.get('/users/bd-search')
+    if (Array.isArray(data)) {
+      bdOptions.value = data.map((u: any) => ({ label: u.full_name, value: u.full_name }))
+    }
+  } catch {
+    // keep default
+  }
+}
+
 onMounted(() => {
   loadRegions()
+  loadBDs()
 })
 
 const platformOptions = computed(() => [
@@ -324,13 +338,14 @@ function countActiveFilters(): number {
           <div class="text-xs text-outline uppercase tracking-wider font-medium mb-2">
             {{ t('filter.assigned_bd') }}
           </div>
-          <input
+          <select
             v-model="filters.assigned_bd"
-            type="text"
-            :placeholder="t('filter.bd_placeholder')"
-            class="px-3 py-1.5 rounded-lg bg-surface-low text-sm text-on-surface placeholder:text-outline border-none focus:outline-none focus:ring-2 focus:ring-primary/20 w-48"
-            @keyup.enter="handleSearch"
-          />
+            class="px-3 py-2.5 rounded-xl bg-surface-low text-sm text-on-surface border-none focus:outline-none focus:ring-2 focus:ring-primary/20 transition appearance-none cursor-pointer min-h-[44px] w-48"
+            @change="handleSearch"
+          >
+            <option value="">{{ t('filter.all_bds') }}</option>
+            <option v-for="opt in bdOptions" :key="opt.value" :value="opt.value">{{ opt.label }}</option>
+          </select>
         </div>
       </div>
 

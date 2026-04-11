@@ -245,8 +245,10 @@ async def set_follow_up_status(
     collab = result.scalar_one_or_none()
 
     # Determine assigned BD: explicit from request, or fallback to current user
-    bd_id = data.assigned_bd if data.assigned_bd else (
-        current_user.id if target != CollaborationStatus.yet_assigned_bd else None
+    bd_id = (
+        data.assigned_bd
+        if data.assigned_bd
+        else (current_user.id if target != CollaborationStatus.yet_assigned_bd else None)
     )
 
     if collab is None:

@@ -101,6 +101,7 @@ class KOLResponse(BaseModel):
     source: str | None = None
     platforms: list[KOLPlatformResponse] = Field(default_factory=list)
     latest_collab_status: str | None = None
+    assigned_bd_name: str | None = None
     created_at: datetime | None = None
     updated_at: datetime | None = None
 
@@ -123,6 +124,7 @@ class KOLListResponse(BaseModel):
     source: str | None = None
     platforms: list[KOLPlatformResponse] = Field(default_factory=list)
     latest_collab_status: str | None = None
+    assigned_bd_name: str | None = None
     created_at: datetime | None = None
 
     @field_serializer("id", "region_id")

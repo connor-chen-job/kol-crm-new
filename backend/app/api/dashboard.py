@@ -4,8 +4,8 @@ from __future__ import annotations
 
 from typing import Annotated
 
-from fastapi import APIRouter, Depends
-from sqlalchemy import func, select
+from fastapi import APIRouter, Depends, HTTPException, Query
+from sqlalchemy import and_, func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.database import get_db
@@ -13,6 +13,7 @@ from app.deps import get_current_active_user
 from app.models.collaboration import Collaboration, CollaborationStatus
 from app.models.crawl_job import CrawlJob
 from app.models.kol import KOL
+from app.models.region import Region
 from app.models.user import User, UserRole
 
 router = APIRouter()
@@ -203,3 +204,181 @@ async def my_followups(
         }
         for c in collabs
     ]
+
+
+@router.get("/admin-overview")
+async def admin_overview(
+    db: Annotated[AsyncSession, Depends(get_db)],
+    current_user: Annotated[User, Depends(get_current_active_user)],
+    period: str = Query("week", pattern="^(week|month|all)$"),
+) -> dict:
+    """Admin-only overview: region stats, BD leaderboard, and status funnel."""
+    from datetime import date, timedelta
+
+    if current_user.role != UserRole.admin:
+        raise HTTPException(status_code=403, detail="Admin access required")
+
+    # Determine period start date
+    today = date.today()
+    if period == "week":
+        period_start = today - timedelta(days=today.weekday())  # Monday
+    elif period == "month":
+        period_start = today.replace(day=1)
+    else:
+        period_start = None  # "all" — no date filter
+
+    # ------------------------------------------------------------------
+    # 1) region_stats
+    # ------------------------------------------------------------------
+
+    # Total KOLs per region
+    total_kols_q = (
+        select(Region.id, Region.code, Region.name, func.count(KOL.id).label("total_kols"))
+        .outerjoin(KOL, and_(KOL.region_id == Region.id, KOL.deleted_at.is_(None)))
+        .group_by(Region.id, Region.code, Region.name)
+        .order_by(Region.code)
+    )
+    total_kols_rows = (await db.execute(total_kols_q)).all()
+    region_lookup = {r.id: {"code": r.code, "name": r.name, "total_kols": r.total_kols} for r in total_kols_rows}
+
+    # New KOLs in period per region
+    new_kols_map: dict = {}
+    if period_start is not None:
+        new_kols_q = (
+            select(KOL.region_id, func.count(KOL.id).label("new_kols"))
+            .where(KOL.deleted_at.is_(None), func.date(KOL.created_at) >= period_start)
+            .group_by(KOL.region_id)
+        )
+        new_kols_map = {r.region_id: r.new_kols for r in (await db.execute(new_kols_q)).all()}
+    else:
+        # "all" — new_kols equals total_kols
+        new_kols_map = {rid: info["total_kols"] for rid, info in region_lookup.items()}
+
+    # Followups in period per region (collaborations updated in period)
+    followups_map: dict = {}
+    followups_q = (
+        select(KOL.region_id, func.count(Collaboration.id).label("followups"))
+        .select_from(Collaboration)
+        .join(KOL, Collaboration.kol_id == KOL.id)
+        .where(Collaboration.deleted_at.is_(None))
+    )
+    if period_start is not None:
+        followups_q = followups_q.where(func.date(Collaboration.updated_at) >= period_start)
+    followups_q = followups_q.group_by(KOL.region_id)
+    followups_map = {r.region_id: r.followups for r in (await db.execute(followups_q)).all()}
+
+    # Whitelisted per region
+    whitelisted_q = (
+        select(KOL.region_id, func.count(Collaboration.id).label("whitelisted"))
+        .select_from(Collaboration)
+        .join(KOL, Collaboration.kol_id == KOL.id)
+        .where(
+            Collaboration.deleted_at.is_(None),
+            Collaboration.status == CollaborationStatus.whitelisted,
+        )
+        .group_by(KOL.region_id)
+    )
+    whitelisted_map = {r.region_id: r.whitelisted for r in (await db.execute(whitelisted_q)).all()}
+
+    # BD count per region
+    bd_count_q = (
+        select(User.region_id, func.count(User.id).label("bd_count"))
+        .where(User.deleted_at.is_(None), User.is_active.is_(True))
+        .group_by(User.region_id)
+    )
+    bd_count_map = {r.region_id: r.bd_count for r in (await db.execute(bd_count_q)).all()}
+
+    region_stats = []
+    for rid, info in region_lookup.items():
+        total = info["total_kols"]
+        whitelisted = whitelisted_map.get(rid, 0)
+        region_stats.append(
+            {
+                "region_code": info["code"],
+                "region_name": info["name"],
+                "total_kols": total,
+                "new_kols": new_kols_map.get(rid, 0),
+                "followups": followups_map.get(rid, 0),
+                "whitelisted": whitelisted,
+                "bd_count": bd_count_map.get(rid, 0),
+                "conversion_rate": round(whitelisted / total, 4) if total > 0 else 0,
+            }
+        )
+
+    # ------------------------------------------------------------------
+    # 2) bd_leaderboard
+    # ------------------------------------------------------------------
+
+    # Total KOLs per BD (via collaboration assigned_bd)
+    bd_totals_q = (
+        select(
+            User.id,
+            User.full_name,
+            func.count(func.distinct(Collaboration.kol_id)).label("total_kols"),
+        )
+        .select_from(User)
+        .join(Collaboration, Collaboration.assigned_bd == User.id)
+        .where(Collaboration.deleted_at.is_(None), User.deleted_at.is_(None))
+        .group_by(User.id, User.full_name)
+        .order_by(func.count(func.distinct(Collaboration.kol_id)).desc())
+    )
+    bd_rows = (await db.execute(bd_totals_q)).all()
+
+    bd_ids = [r.id for r in bd_rows]
+    bd_info = {r.id: {"name": r.full_name, "total_kols": r.total_kols} for r in bd_rows}
+
+    # Followups in period per BD
+    bd_followups_map: dict = {}
+    if bd_ids:
+        bd_followups_q = select(Collaboration.assigned_bd, func.count(Collaboration.id).label("followups")).where(
+            Collaboration.deleted_at.is_(None),
+            Collaboration.assigned_bd.in_(bd_ids),
+        )
+        if period_start is not None:
+            bd_followups_q = bd_followups_q.where(func.date(Collaboration.updated_at) >= period_start)
+        bd_followups_q = bd_followups_q.group_by(Collaboration.assigned_bd)
+        bd_followups_map = {r.assigned_bd: r.followups for r in (await db.execute(bd_followups_q)).all()}
+
+    # Whitelisted per BD
+    bd_whitelisted_map: dict = {}
+    if bd_ids:
+        bd_wl_q = (
+            select(Collaboration.assigned_bd, func.count(Collaboration.id).label("whitelisted"))
+            .where(
+                Collaboration.deleted_at.is_(None),
+                Collaboration.assigned_bd.in_(bd_ids),
+                Collaboration.status == CollaborationStatus.whitelisted,
+            )
+            .group_by(Collaboration.assigned_bd)
+        )
+        bd_whitelisted_map = {r.assigned_bd: r.whitelisted for r in (await db.execute(bd_wl_q)).all()}
+
+    bd_leaderboard = [
+        {
+            "name": info["name"],
+            "total_kols": info["total_kols"],
+            "followups": bd_followups_map.get(bid, 0),
+            "whitelisted": bd_whitelisted_map.get(bid, 0),
+        }
+        for bid, info in bd_info.items()
+    ]
+
+    # ------------------------------------------------------------------
+    # 3) status_funnel
+    # ------------------------------------------------------------------
+
+    funnel_q = (
+        select(Collaboration.status, func.count(Collaboration.id).label("cnt"))
+        .where(Collaboration.deleted_at.is_(None))
+        .group_by(Collaboration.status)
+    )
+    funnel_rows = (await db.execute(funnel_q)).all()
+    status_funnel = {s.value: 0 for s in CollaborationStatus}
+    for row in funnel_rows:
+        status_funnel[row.status.value] = row.cnt
+
+    return {
+        "region_stats": region_stats,
+        "bd_leaderboard": bd_leaderboard,
+        "status_funnel": status_funnel,
+    }

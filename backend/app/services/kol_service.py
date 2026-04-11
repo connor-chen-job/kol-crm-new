@@ -25,18 +25,20 @@ from app.utils.permissions import region_filter
 
 
 async def _attach_collab_status(db: AsyncSession, kols: list[KOL]) -> None:
-    """Batch-query the latest collaboration status for each KOL and set
-    ``latest_collab_status`` on the ORM objects (transient attribute)."""
+    """Batch-query the latest collaboration status and assigned BD name for
+    each KOL and set ``latest_collab_status`` and ``assigned_bd_name`` on the
+    ORM objects (transient attributes)."""
     if not kols:
         return
 
     kol_ids = [k.id for k in kols]
 
-    # For each kol_id, get the most recent non-deleted collaboration's status
+    # For each kol_id, get the most recent non-deleted collaboration's status + assigned_bd
     subq = (
         select(
             Collaboration.kol_id,
             Collaboration.status,
+            Collaboration.assigned_bd,
         )
         .where(
             Collaboration.deleted_at.is_(None),
@@ -47,8 +49,17 @@ async def _attach_collab_status(db: AsyncSession, kols: list[KOL]) -> None:
         .subquery()
     )
 
-    result = await db.execute(select(subq.c.kol_id, subq.c.status))
-    status_map: dict[uuid.UUID, str] = {row.kol_id: row.status for row in result.all()}
+    result = await db.execute(select(subq.c.kol_id, subq.c.status, subq.c.assigned_bd))
+    rows = result.all()
+    status_map: dict[uuid.UUID, str] = {row.kol_id: row.status for row in rows}
+    bd_map: dict[uuid.UUID, uuid.UUID | None] = {row.kol_id: row.assigned_bd for row in rows}
+
+    # Batch-fetch BD user names
+    bd_ids = {bid for bid in bd_map.values() if bid is not None}
+    bd_name_map: dict[uuid.UUID, str] = {}
+    if bd_ids:
+        bd_result = await db.execute(select(User.id, User.full_name).where(User.id.in_(bd_ids)))
+        bd_name_map = {row.id: row.full_name for row in bd_result.all()}
 
     for kol in kols:
         status_val = status_map.get(kol.id)
@@ -56,6 +67,9 @@ async def _attach_collab_status(db: AsyncSession, kols: list[KOL]) -> None:
             kol.latest_collab_status = status_val.value if hasattr(status_val, "value") else str(status_val)
         else:
             kol.latest_collab_status = None
+
+        assigned_bd_id = bd_map.get(kol.id)
+        kol.assigned_bd_name = bd_name_map.get(assigned_bd_id) if assigned_bd_id else None
 
 
 # ---------------------------------------------------------------------------
@@ -201,7 +215,16 @@ async def get_kol(db: AsyncSession, kol_id: uuid.UUID) -> KOL:
     return kol
 
 
-_KOL_UPDATABLE_FIELDS = {"name", "contact_person", "contact_info", "region_id", "tags", "pricing", "notes", "created_at"}
+_KOL_UPDATABLE_FIELDS = {
+    "name",
+    "contact_person",
+    "contact_info",
+    "region_id",
+    "tags",
+    "pricing",
+    "notes",
+    "created_at",
+}
 
 
 async def update_kol(db: AsyncSession, kol_id: uuid.UUID, data: KOLUpdate) -> KOL:

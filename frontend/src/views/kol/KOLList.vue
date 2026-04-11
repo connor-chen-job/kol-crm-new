@@ -23,8 +23,9 @@ const canDelete = computed(() => role.value === UserRole.ADMIN || role.value ===
 const canExport = computed(() => role.value === UserRole.ADMIN || role.value === UserRole.REGIONAL_MANAGER)
 const showRegionFilter = computed(() => role.value === UserRole.ADMIN)
 
-// Status filter from URL query (e.g. /kols?status=pending)
+// Status filter from URL query (e.g. /kols?status=pending or /kols?collab_status=contacted)
 const statusFromUrl = ref((route.query.status as string) || '')
+const collabStatusFromUrl = ref((route.query.collab_status as string) || '')
 
 function statusLabel(key: string): string {
   const map: Record<string, string> = {
@@ -37,6 +38,9 @@ function statusLabel(key: string): string {
 
 function clearStatusFilter() {
   statusFromUrl.value = ''
+  collabStatusFromUrl.value = ''
+  kolStore.resetFilters()
+  kolStore.fetchKOLs()
   router.replace({ query: {} })
 }
 
@@ -44,6 +48,9 @@ function clearStatusFilter() {
 const localFilters = ref<Record<string, any>>({})
 
 onMounted(() => {
+  if (collabStatusFromUrl.value) {
+    kolStore.setFilters({ collab_status: collabStatusFromUrl.value })
+  }
   kolStore.fetchKOLs()
 })
 
@@ -387,11 +394,11 @@ function goPage(p: number) {
     </div>
 
     <!-- Status filter banner (from dashboard click) -->
-    <div v-if="statusFromUrl" class="flex items-center gap-3 mb-4 px-4 py-3 bg-primary-fixed/40 rounded-xl">
+    <div v-if="statusFromUrl || collabStatusFromUrl" class="flex items-center gap-3 mb-4 px-4 py-3 bg-primary-fixed/40 rounded-xl">
       <span class="material-symbols-outlined text-primary text-lg">filter_alt</span>
       <span class="text-sm text-on-surface font-medium">
         {{ t('kols.filtering')
-        }}<span class="font-bold text-primary">{{ t('status.' + statusFromUrl) || statusFromUrl }}</span>
+        }}<span class="font-bold text-primary">{{ collabStatusFromUrl ? (t('status.' + collabStatusFromUrl) || collabStatusFromUrl) : (t('status.' + statusFromUrl) || statusFromUrl) }}</span>
       </span>
       <button
         class="ml-auto flex items-center gap-1 text-xs text-primary hover:text-primary-container transition cursor-pointer"
@@ -504,6 +511,9 @@ function goPage(p: number) {
                 {{ t('kols.col_status') }}
               </th>
               <th class="px-4 py-4 text-[10px] font-semibold uppercase tracking-wider text-outline">
+                {{ t('kols.col_bd') }}
+              </th>
+              <th class="px-4 py-4 text-[10px] font-semibold uppercase tracking-wider text-outline">
                 {{ t('kols.col_created_at') }}
               </th>
               <th class="px-4 py-4 text-[10px] font-semibold uppercase tracking-wider text-outline">
@@ -607,6 +617,11 @@ function goPage(p: number) {
               <td class="px-4 py-4">
                 <StatusBadge v-if="kol.latest_collab_status" :status="kol.latest_collab_status" />
                 <span v-else class="text-xs text-outline">-</span>
+              </td>
+
+              <!-- BD -->
+              <td class="px-4 py-4">
+                <span class="text-xs text-on-surface-variant">{{ kol.contact_person || '-' }}</span>
               </td>
 
               <!-- Added -->

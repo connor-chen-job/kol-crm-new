@@ -30,6 +30,7 @@ export interface KOL {
   created_at: string
   updated_at: string
   platforms: KOLPlatform[]
+  assigned_bd_name?: string
 }
 
 export interface KOLFilter {

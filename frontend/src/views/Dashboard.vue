@@ -15,6 +15,36 @@ const role = computed(() => authStore.user?.role)
 const isAdmin = computed(() => role.value === UserRole.ADMIN)
 const userName = computed(() => authStore.user?.full_name || 'User')
 
+const activeTab = ref('overview')
+
+// Admin overview data
+const adminOverview = ref<any>(null)
+const overviewPeriod = ref('week')
+
+async function fetchAdminOverview() {
+  try {
+    const { data } = await client.get(`/dashboard/admin-overview?period=${overviewPeriod.value}`)
+    adminOverview.value = data
+  } catch {
+    // endpoint may not exist yet
+  }
+}
+
+function setOverviewPeriod(p: string) {
+  overviewPeriod.value = p
+  fetchAdminOverview()
+}
+
+const totalStatusCount = computed(() => {
+  if (!adminOverview.value?.status_funnel) return 0
+  return Object.values(adminOverview.value.status_funnel as Record<string, number>).reduce((a: number, b: number) => a + b, 0)
+})
+
+function statusPercent(count: number): number {
+  if (!totalStatusCount.value) return 0
+  return Math.round((count / totalStatusCount.value) * 100)
+}
+
 // Stats from real API
 const myStats = ref({
   my_kols: 0,
@@ -102,8 +132,8 @@ const adminCards = computed(() => [
 
 onMounted(async () => {
   loading.value = true
-  try {
-    const { data } = await client.get('/dashboard/stats')
+
+  const statsPromise = client.get('/dashboard/stats').then(({ data }) => {
     myStats.value = {
       my_kols: data.my_kols ?? data.total_kols ?? 0,
       pending: data.pending ?? 0,
@@ -122,28 +152,21 @@ onMounted(async () => {
         avg_futures_rate: 0,
       },
     }
-  } catch {
-    // API may not exist yet
-  }
+  }).catch(() => {})
 
-  try {
-    const { data } = await client.get('/dashboard/my-followups')
+  const followupsPromise = client.get('/dashboard/my-followups').then(({ data }) => {
     myFollowUps.value = data
-  } catch {
-    // Endpoint may not exist
-  }
+  }).catch(() => {})
 
-  try {
-    const { data } = await client.get('/dashboard/weekly-region-stats')
+  const regionPromise = client.get('/dashboard/weekly-region-stats').then(({ data }) => {
     weeklyRegionStats.value = data
-  } catch {
-    // Endpoint may not exist
-  }
+  }).catch(() => {})
+
+  const promises: Promise<any>[] = [statsPromise, followupsPromise, regionPromise]
 
   // Fetch team members from admin API (only for admin/manager)
   if (isAdmin.value) {
-    try {
-      const { data } = await client.get('/admin/users')
+    const teamPromise = client.get('/admin/users').then(({ data }) => {
       teamMembers.value = (data.items || []).map((u: any) => ({
         name: u.full_name,
         email: u.email,
@@ -151,11 +174,13 @@ onMounted(async () => {
         region: u.region_id || '-',
         is_active: u.is_active,
       }))
-    } catch {
-      // May not have permission
-    }
+    }).catch(() => {})
+    promises.push(teamPromise)
+
+    promises.push(fetchAdminOverview())
   }
 
+  await Promise.all(promises)
   loading.value = false
 })
 </script>
@@ -174,6 +199,35 @@ onMounted(async () => {
         {{ t('dash.greeting', { name: userName }) }} &mdash; {{ t('dash.subtitle') }}
       </p>
     </div>
+
+    <!-- Tabs (admin only) -->
+    <div v-if="isAdmin" class="flex items-center gap-2 mb-6">
+      <button
+        :class="[
+          'px-5 py-2 rounded-full text-sm font-semibold transition cursor-pointer',
+          activeTab === 'overview'
+            ? 'bg-primary text-white shadow-md shadow-primary/20'
+            : 'bg-surface-low text-on-surface-variant hover:bg-surface-high',
+        ]"
+        @click="activeTab = 'overview'"
+      >
+        {{ t('dash.tab_overview') }}
+      </button>
+      <button
+        :class="[
+          'px-5 py-2 rounded-full text-sm font-semibold transition cursor-pointer',
+          activeTab === 'region'
+            ? 'bg-primary text-white shadow-md shadow-primary/20'
+            : 'bg-surface-low text-on-surface-variant hover:bg-surface-high',
+        ]"
+        @click="activeTab = 'region'; fetchAdminOverview()"
+      >
+        {{ t('dash.tab_region') }}
+      </button>
+    </div>
+
+    <!-- Overview Tab -->
+    <div v-if="activeTab === 'overview'">
 
     <!-- Stat Cards -->
     <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5 mb-6">
@@ -282,11 +336,12 @@ onMounted(async () => {
         <div
           v-for="s in allStatuses"
           :key="s"
-          class="bg-surface-card rounded-xl p-4 shadow-[0_20px_40px_rgba(133,83,0,0.04)]"
+          class="bg-surface-card rounded-xl p-4 shadow-[0_20px_40px_rgba(133,83,0,0.04)] hover:shadow-[0_20px_40px_rgba(133,83,0,0.08)] hover:scale-[1.02] transition cursor-pointer"
+          @click="router.push(`/kols?collab_status=${s}`)"
         >
           <span
             :class="[
-              'inline-block text-xs font-medium px-2 py-0.5 rounded-full mb-2 cursor-default',
+              'inline-block text-xs font-medium px-2 py-0.5 rounded-full mb-2',
               statusColor[s] || 'bg-stone-100 text-stone-600',
             ]"
             :title="statusFullLabel(s)"
@@ -486,6 +541,163 @@ onMounted(async () => {
       <div class="px-6 py-12 text-center">
         <span class="material-symbols-outlined text-4xl text-outline-variant mb-2">inbox</span>
         <p class="text-sm text-outline">{{ t('dash.no_followups') }}</p>
+      </div>
+    </div>
+
+    </div><!-- end overview tab -->
+
+    <!-- Region Board Tab (admin only) -->
+    <div v-if="activeTab === 'region' && isAdmin">
+      <!-- Period Selector -->
+      <div class="flex items-center gap-2 mb-6">
+        <button
+          v-for="p in [{ key: 'week', label: t('dash.period_week') }, { key: 'month', label: t('dash.period_month') }, { key: 'all', label: t('dash.period_all') }]"
+          :key="p.key"
+          :class="[
+            'px-4 py-2 rounded-full text-sm font-medium transition cursor-pointer',
+            overviewPeriod === p.key
+              ? 'bg-primary text-white shadow-md shadow-primary/20'
+              : 'bg-surface-low text-on-surface-variant hover:bg-surface-high',
+          ]"
+          @click="setOverviewPeriod(p.key)"
+        >
+          {{ p.label }}
+        </button>
+      </div>
+
+      <!-- Region Stats Table -->
+      <div v-if="adminOverview" class="mb-6">
+        <div class="bg-surface-card rounded-xl shadow-[0_20px_40px_rgba(133,83,0,0.04)] overflow-hidden">
+          <div class="px-6 py-4">
+            <h2 class="font-headline font-bold text-on-surface">{{ t('dash.region_table_title') }}</h2>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full">
+              <thead>
+                <tr class="text-left">
+                  <th class="px-6 py-3 text-[10px] font-bold uppercase tracking-wider text-outline">{{ t('dash.col_region') }}</th>
+                  <th class="px-4 py-3 text-[10px] font-bold uppercase tracking-wider text-outline">{{ t('dash.col_total_kols') }}</th>
+                  <th class="px-4 py-3 text-[10px] font-bold uppercase tracking-wider text-outline">{{ t('dash.col_new_kols') }}</th>
+                  <th class="px-4 py-3 text-[10px] font-bold uppercase tracking-wider text-outline">{{ t('dash.col_followups') }}</th>
+                  <th class="px-4 py-3 text-[10px] font-bold uppercase tracking-wider text-outline">{{ t('dash.col_whitelisted') }}</th>
+                  <th class="px-4 py-3 text-[10px] font-bold uppercase tracking-wider text-outline">{{ t('dash.col_bd_count') }}</th>
+                  <th class="px-4 py-3 text-[10px] font-bold uppercase tracking-wider text-outline">{{ t('dash.col_conversion') }}</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr
+                  v-for="row in (adminOverview.region_stats || [])"
+                  :key="row.region_code"
+                  class="hover:bg-surface-low transition"
+                >
+                  <td class="px-6 py-3">
+                    <div class="flex items-center gap-2">
+                      <div class="w-8 h-8 rounded-lg bg-primary-fixed flex items-center justify-center">
+                        <span class="text-primary font-extrabold text-[10px]">{{ row.region_code }}</span>
+                      </div>
+                      <span class="text-sm font-medium text-on-surface">{{ row.region_name }}</span>
+                    </div>
+                  </td>
+                  <td class="px-4 py-3 text-sm font-bold text-on-surface">{{ row.total_kols ?? 0 }}</td>
+                  <td class="px-4 py-3 text-sm text-on-surface-variant">{{ row.new_kols ?? 0 }}</td>
+                  <td class="px-4 py-3 text-sm text-on-surface-variant">{{ row.followups ?? 0 }}</td>
+                  <td class="px-4 py-3 text-sm text-on-surface-variant">{{ row.whitelisted ?? 0 }}</td>
+                  <td class="px-4 py-3 text-sm text-on-surface-variant">{{ row.bd_count ?? 0 }}</td>
+                  <td class="px-4 py-3 text-sm text-on-surface-variant">{{ row.conversion_rate ? (row.conversion_rate * 100).toFixed(1) + '%' : '-' }}</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <div v-if="!adminOverview.region_stats?.length" class="px-6 py-8 text-center">
+            <span class="material-symbols-outlined text-3xl text-outline-variant">public</span>
+            <p class="text-sm text-outline mt-2">{{ t('dash.no_weekly_data') }}</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- BD Leaderboard -->
+      <div v-if="adminOverview?.bd_leaderboard?.length" class="mb-6">
+        <div class="bg-surface-card rounded-xl shadow-[0_20px_40px_rgba(133,83,0,0.04)] overflow-hidden">
+          <div class="px-6 py-4">
+            <h2 class="font-headline font-bold text-on-surface">{{ t('dash.bd_leaderboard') }}</h2>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full">
+              <thead>
+                <tr class="text-left">
+                  <th class="px-6 py-3 text-[10px] font-bold uppercase tracking-wider text-outline">#</th>
+                  <th class="px-4 py-3 text-[10px] font-bold uppercase tracking-wider text-outline">{{ t('dash.col_bd_name') }}</th>
+                  <th class="px-4 py-3 text-[10px] font-bold uppercase tracking-wider text-outline">{{ t('dash.col_bd_kols') }}</th>
+                  <th class="px-4 py-3 text-[10px] font-bold uppercase tracking-wider text-outline">{{ t('dash.col_bd_followups') }}</th>
+                  <th class="px-4 py-3 text-[10px] font-bold uppercase tracking-wider text-outline">{{ t('dash.col_bd_whitelisted') }}</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr
+                  v-for="(bd, idx) in adminOverview.bd_leaderboard"
+                  :key="bd.name"
+                  class="hover:bg-surface-low transition"
+                >
+                  <td class="px-6 py-3">
+                    <span
+                      :class="[
+                        'inline-flex items-center justify-center w-6 h-6 rounded-full text-xs font-bold',
+                        idx === 0 ? 'bg-amber-100 text-amber-800' : idx === 1 ? 'bg-stone-100 text-stone-600' : idx === 2 ? 'bg-orange-100 text-orange-700' : 'text-outline',
+                      ]"
+                    >{{ idx + 1 }}</span>
+                  </td>
+                  <td class="px-4 py-3">
+                    <span class="text-sm font-medium text-on-surface">{{ bd.name }}</span>
+                  </td>
+                  <td class="px-4 py-3 text-sm font-bold text-on-surface">{{ bd.total_kols ?? 0 }}</td>
+                  <td class="px-4 py-3 text-sm text-on-surface-variant">{{ bd.followups ?? 0 }}</td>
+                  <td class="px-4 py-3 text-sm text-on-surface-variant">{{ bd.whitelisted ?? 0 }}</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- Status Funnel -->
+      <div v-if="adminOverview?.status_funnel" class="mb-6">
+        <div class="bg-surface-card rounded-xl shadow-[0_20px_40px_rgba(133,83,0,0.04)] p-6">
+          <h2 class="font-headline font-bold text-on-surface mb-4">{{ t('dash.status_funnel') }}</h2>
+          <div class="space-y-3">
+            <div
+              v-for="s in allStatuses"
+              :key="'funnel-' + s"
+              class="flex items-center gap-3 cursor-pointer hover:bg-surface-low rounded-lg px-2 py-1.5 transition"
+              @click="router.push(`/kols?collab_status=${s}`)"
+            >
+              <span
+                :class="[
+                  'inline-block text-xs font-medium px-2.5 py-0.5 rounded-full min-w-[72px] text-center',
+                  statusColor[s] || 'bg-stone-100 text-stone-600',
+                ]"
+              >
+                {{ statusLabel(s) }}
+              </span>
+              <div class="flex-1 h-5 bg-surface-low rounded-full overflow-hidden">
+                <div
+                  :class="[
+                    'h-full rounded-full transition-all duration-500',
+                    s === 'whitelisted' ? 'bg-emerald-400' : s === 'rejected' ? 'bg-red-300' : 'bg-primary/60',
+                  ]"
+                  :style="{ width: statusPercent(adminOverview.status_funnel[s] || 0) + '%' }"
+                ></div>
+              </div>
+              <span class="text-sm font-bold text-on-surface min-w-[40px] text-right">{{ adminOverview.status_funnel[s] || 0 }}</span>
+              <span class="text-xs text-outline min-w-[40px]">{{ statusPercent(adminOverview.status_funnel[s] || 0) }}%</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Empty state when no admin overview data -->
+      <div v-if="!adminOverview" class="bg-surface-card rounded-xl shadow-[0_20px_40px_rgba(133,83,0,0.04)] p-8 text-center">
+        <span class="material-symbols-outlined text-4xl text-outline-variant mb-2">analytics</span>
+        <p class="text-sm text-outline">{{ t('dash.no_weekly_data') }}</p>
       </div>
     </div>
   </div>
