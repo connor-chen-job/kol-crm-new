@@ -34,6 +34,7 @@ router = APIRouter()
 
 class FollowUpStatusUpdate(BaseModel):
     status: str
+    assigned_bd: uuid.UUID | None = None
 
 
 @router.get("", response_model=PaginatedResponse[KOLResponse])
@@ -243,17 +244,24 @@ async def set_follow_up_status(
     )
     collab = result.scalar_one_or_none()
 
+    # Determine assigned BD: explicit from request, or fallback to current user
+    bd_id = data.assigned_bd if data.assigned_bd else (
+        current_user.id if target != CollaborationStatus.yet_assigned_bd else None
+    )
+
     if collab is None:
         # Create a placeholder collaboration (no campaign)
         collab = Collaboration(
             kol_id=kol_id,
             campaign_id=None,
-            assigned_bd=current_user.id if target != CollaborationStatus.yet_assigned_bd else None,
+            assigned_bd=bd_id,
             status=target,
         )
         db.add(collab)
     else:
         collab.status = target
+        if data.assigned_bd:
+            collab.assigned_bd = data.assigned_bd
 
     await db.flush()
     await db.commit()

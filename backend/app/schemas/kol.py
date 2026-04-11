@@ -78,6 +78,7 @@ class KOLUpdate(BaseModel):
     tags: list[str] | None = None
     pricing: dict | None = None
     notes: str | None = None
+    created_at: datetime | None = None
 
 
 # ---------------------------------------------------------------------------

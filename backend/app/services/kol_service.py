@@ -201,7 +201,7 @@ async def get_kol(db: AsyncSession, kol_id: uuid.UUID) -> KOL:
     return kol
 
 
-_KOL_UPDATABLE_FIELDS = {"name", "contact_person", "contact_info", "region_id", "tags", "pricing", "notes"}
+_KOL_UPDATABLE_FIELDS = {"name", "contact_person", "contact_info", "region_id", "tags", "pricing", "notes", "created_at"}
 
 
 async def update_kol(db: AsyncSession, kol_id: uuid.UUID, data: KOLUpdate) -> KOL:
