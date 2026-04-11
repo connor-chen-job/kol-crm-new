@@ -766,29 +766,6 @@ function goPage(p: number) {
       </div>
     </div>
 
-    <!-- Global Reach Map Placeholder (hidden on mobile) -->
-    <div
-      class="hidden md:block mt-8 bg-surface-card rounded-3xl shadow-[0_20px_40px_rgba(77,65,223,0.04)] overflow-hidden"
-    >
-      <div class="px-6 py-5">
-        <h2 class="font-headline text-lg font-bold text-on-surface">{{ t('kols.map_title') }}</h2>
-        <p class="text-xs text-on-surface-variant mt-0.5">{{ t('kols.map_subtitle') }}</p>
-      </div>
-      <div class="relative h-52 bg-slate-50 mx-6 mb-6 rounded-2xl flex items-center justify-center overflow-hidden">
-        <!-- Stylized placeholder dots -->
-        <div class="absolute inset-0">
-          <div class="absolute w-3 h-3 rounded-full bg-primary/40 top-[30%] left-[20%]"></div>
-          <div class="absolute w-4 h-4 rounded-full bg-primary/60 top-[25%] left-[48%]"></div>
-          <div class="absolute w-2.5 h-2.5 rounded-full bg-secondary/50 top-[40%] left-[72%]"></div>
-          <div class="absolute w-3.5 h-3.5 rounded-full bg-tertiary/50 top-[50%] left-[55%]"></div>
-          <div class="absolute w-2 h-2 rounded-full bg-primary/30 top-[60%] left-[30%]"></div>
-          <div class="absolute w-3 h-3 rounded-full bg-secondary/40 top-[35%] left-[82%]"></div>
-          <div class="absolute w-2.5 h-2.5 rounded-full bg-primary/50 top-[55%] left-[15%]"></div>
-        </div>
-        <span class="text-outline text-sm z-10">{{ t('kols.map_coming_soon') }}</span>
-      </div>
-    </div>
-
     <!-- Import Dialog -->
     <el-dialog v-model="showImportDialog" :title="t('kols.import_title')" width="800px" destroy-on-close @close="resetImportDialog">
       <div class="space-y-5 font-body">
