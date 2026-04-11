@@ -46,6 +46,12 @@ const routes: RouteRecordRaw[] = [
         meta: { title: 'Edit KOL' },
       },
       {
+        path: 'region-board',
+        name: 'RegionBoard',
+        component: () => import('@/views/admin/RegionBoard.vue'),
+        meta: { title: 'Region Board', requiresAdmin: true },
+      },
+      {
         path: 'crawler',
         name: 'CrawlerDashboard',
         component: () => import('@/views/crawler/CrawlerDashboard.vue'),

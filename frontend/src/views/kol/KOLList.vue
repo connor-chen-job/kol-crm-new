@@ -9,6 +9,7 @@ import type { KOL, KOLFilter } from '@/types/kol'
 import { UserRole } from '@/types/user'
 import { ElMessage, ElMessageBox } from 'element-plus'
 import { useI18n } from '@/i18n'
+import client from '@/api/client'
 
 const { t, locale } = useI18n()
 const router = useRouter()
@@ -145,15 +146,20 @@ const showImportDialog = ref(false)
 const importFile = ref<File | null>(null)
 const importResults = ref<{ total: number; imported: number; skipped: string[] } | null>(null)
 const importing = ref(false)
+const importStep = ref<'upload' | 'preview' | 'done'>('upload')
+const previewRows = ref<Record<string, string>[]>([])
+const previewHeaders = ref<string[]>([])
 
 function downloadTemplate() {
-  // Generate CSV template (works as Excel)
-  const headers = 'name,platform,handle,platform_url,region,tags,bd_contact,notes'
-  const example1 = 'CryptoAlpha,twitter,CryptoAlpha,https://x.com/CryptoAlpha,US,"DeFi,Trading",Alex,Top DeFi KOL'
-  const example2 = 'DeFi Daily,twitter,DeFiDaily,https://x.com/DeFiDaily,CN,"DeFi,Analysis",Kevin,Chinese DeFi analyst'
-  const example3 =
-    'Coin Bureau,youtube,CoinBureau,https://youtube.com/@CoinBureau,US,"Education,Trading",,YouTube crypto education'
-  const csv = [headers, example1, example2, example3].join('\n')
+  const headers =
+    'name,platform,handle,platform_url,region,tags,bd_contact,bd_type,notes,current_status'
+  const desc =
+    '# name: KOL名称(必填)\n# platform: 平台 twitter/youtube/telegram/instagram/tiktok\n# handle: 平台账号(必填)\n# platform_url: 平台链接\n# region: 区域代码 CN/US/EU/JP/SA/IDN/VN/CIS/TR/PK/AF/ZA/FR/DE/OC/AR/BR/Other\n# tags: 标签(逗号分隔) Swap/Meme/RWA/Card/Future/Earn/DeFi/NFT/Trading/AI/Gaming\n# bd_contact: BD负责人名字(必填)\n# bd_type: BD类型 payfi_bd/trading_bd\n# notes: 备注\n# current_status: 跟进状态 yet_assigned_bd/assigned_bd/contacted/responded/confirmed/whitelisted/rejected\n'
+  const example1 =
+    'CryptoAlpha,twitter,CryptoAlpha,https://x.com/CryptoAlpha,CN,"Swap,DeFi",Alex,payfi_bd,Top DeFi KOL,contacted'
+  const example2 =
+    '币圈老王,telegram,wangcrypto,,CN,"Meme,Trading",张三,payfi_bd,活跃社区,responded'
+  const csv = [desc, headers, example1, example2].join('\n')
   const blob = new Blob(['\uFEFF' + csv], { type: 'text/csv;charset=utf-8' })
   const url = URL.createObjectURL(blob)
   const a = document.createElement('a')
@@ -163,9 +169,50 @@ function downloadTemplate() {
   URL.revokeObjectURL(url)
 }
 
+function resetImportDialog() {
+  importStep.value = 'upload'
+  importFile.value = null
+  importResults.value = null
+  previewRows.value = []
+  previewHeaders.value = []
+}
+
 function onFileChange(e: Event) {
   const input = e.target as HTMLInputElement
   importFile.value = input.files?.[0] || null
+  if (importFile.value) {
+    parsePreview()
+  }
+}
+
+async function parsePreview() {
+  if (!importFile.value) return
+  try {
+    const text = await importFile.value.text()
+    const lines = text
+      .split('\n')
+      .map((l) => l.trim())
+      .filter((l) => l && !l.startsWith('#'))
+    if (lines.length < 2) {
+      ElMessage.error(t('kols.import_empty_file'))
+      return
+    }
+    const hdrs = lines[0].split(',').map((h) => h.trim().toLowerCase().replace(/^\uFEFF/, ''))
+    previewHeaders.value = hdrs
+    const rows: Record<string, string>[] = []
+    for (let i = 1; i < lines.length && i <= 50; i++) {
+      const fields = parseCSVLine(lines[i])
+      const row: Record<string, string> = {}
+      hdrs.forEach((h, idx) => {
+        row[h] = fields[idx]?.trim() || ''
+      })
+      if (row.name) rows.push(row)
+    }
+    previewRows.value = rows
+    importStep.value = 'preview'
+  } catch {
+    ElMessage.error(t('kols.import_parse_failed'))
+  }
 }
 
 async function handleImport() {
@@ -178,13 +225,13 @@ async function handleImport() {
     const lines = text
       .split('\n')
       .map((l) => l.trim())
-      .filter((l) => l)
+      .filter((l) => l && !l.startsWith('#'))
     if (lines.length < 2) {
       ElMessage.error(t('kols.import_empty_file'))
       return
     }
 
-    const headers = lines[0].split(',').map((h) => h.trim().toLowerCase())
+    const headers = lines[0].split(',').map((h) => h.trim().toLowerCase().replace(/^\uFEFF/, ''))
     const nameIdx = headers.indexOf('name')
     const platformIdx = headers.indexOf('platform')
     const handleIdx = headers.indexOf('handle')
@@ -193,67 +240,80 @@ async function handleImport() {
     const tagsIdx = headers.indexOf('tags')
     const bdIdx = headers.indexOf('bd_contact')
     const notesIdx = headers.indexOf('notes')
+    const statusIdx = headers.indexOf('current_status')
 
-    if (nameIdx < 0 || handleIdx < 0) {
+    if (nameIdx < 0) {
       ElMessage.error(t('kols.import_missing_cols'))
       return
     }
 
-    // Build existing handles set for dedup
-    const existingHandles = new Set<string>()
-    for (const kol of kolStore.kols) {
-      for (const p of kol.platforms || []) {
-        if (p.handle) existingHandles.add(p.handle.toLowerCase())
+    // Load regions for code→ID mapping
+    let regionMap: Record<string, string> = {}
+    try {
+      const { data } = await client.get('/regions')
+      if (Array.isArray(data)) {
+        for (const r of data) {
+          regionMap[r.code.toUpperCase()] = r.id
+        }
       }
+    } catch {
+      // continue without region mapping
     }
 
     let imported = 0
     const skipped: string[] = []
 
     for (let i = 1; i < lines.length; i++) {
-      // Parse CSV line (handle quoted fields with commas)
       const fields = parseCSVLine(lines[i])
       const name = fields[nameIdx]?.trim()
-      const handle = fields[handleIdx]?.trim().replace(/^@/, '')
-      if (!name || !handle) continue
+      if (!name) continue
 
-      // Strict dedup: exact handle match
-      if (existingHandles.has(handle.toLowerCase())) {
-        skipped.push(`@${handle} (${name})`)
-        continue
-      }
-
-      const platform = fields[platformIdx]?.trim().toLowerCase() || 'twitter'
-      const platformUrl = (urlIdx >= 0 ? fields[urlIdx]?.trim() : '') || ''
-      const region = fields[regionIdx]?.trim() || ''
+      const handle = handleIdx >= 0 ? fields[handleIdx]?.trim().replace(/^@/, '') : ''
+      const platform = platformIdx >= 0 ? fields[platformIdx]?.trim().toLowerCase() || 'twitter' : 'twitter'
+      const platformUrl = urlIdx >= 0 ? fields[urlIdx]?.trim() || '' : ''
+      const regionCode = regionIdx >= 0 ? fields[regionIdx]?.trim().toUpperCase() || '' : ''
+      const regionId = regionMap[regionCode] || ''
       const tags =
-        fields[tagsIdx]
-          ?.replace(/"/g, '')
-          .split(',')
-          .map((t) => t.trim())
-          .filter(Boolean) || []
-      const bd = fields[bdIdx]?.trim() || ''
-      const notes = fields[notesIdx]?.trim() || ''
+        tagsIdx >= 0
+          ? fields[tagsIdx]
+              ?.replace(/"/g, '')
+              .split(',')
+              .map((t) => t.trim())
+              .filter(Boolean) || []
+          : []
+      const bd = bdIdx >= 0 ? fields[bdIdx]?.trim() || '' : ''
+      const notes = notesIdx >= 0 ? fields[notesIdx]?.trim() || '' : ''
+      const status = statusIdx >= 0 ? fields[statusIdx]?.trim() || '' : ''
 
       try {
         const newKol = await kolStore.createKOL({
           name,
           contact_person: bd,
-          region_id: region || undefined,
+          region_id: regionId || undefined,
           tags,
           contact_info: {},
           pricing: {},
           notes,
         })
-        await kolStore.addPlatform(newKol.id, { platform, handle, url: platformUrl })
-        existingHandles.add(handle.toLowerCase())
+        if (handle) {
+          await kolStore.addPlatform(newKol.id, { platform, handle, url: platformUrl })
+        }
+        // Set follow-up status if provided
+        if (status && newKol.id) {
+          try {
+            await client.post(`/kols/${newKol.id}/follow-up-status`, { status })
+          } catch {
+            // status setting is best-effort
+          }
+        }
         imported++
       } catch {
-        skipped.push(`@${handle} (${name}) - error`)
+        skipped.push(`${name} ${handle ? '@' + handle : ''} - error`)
       }
     }
 
     importResults.value = { total: lines.length - 1, imported, skipped }
+    importStep.value = 'done'
     if (imported > 0) {
       ElMessage.success(t('kols.import_success', { n: imported }))
       kolStore.fetchKOLs()
@@ -730,55 +790,116 @@ function goPage(p: number) {
     </div>
 
     <!-- Import Dialog -->
-    <el-dialog v-model="showImportDialog" :title="t('kols.import_title')" width="560px" destroy-on-close>
+    <el-dialog v-model="showImportDialog" :title="t('kols.import_title')" width="800px" destroy-on-close @close="resetImportDialog">
       <div class="space-y-5 font-body">
-        <!-- Step 1: Download template -->
-        <div class="bg-surface-low rounded-xl p-4">
-          <div class="flex items-center justify-between">
-            <div>
-              <div class="text-sm font-semibold text-on-surface">{{ t('kols.import_step1') }}</div>
-              <div class="text-xs text-outline mt-0.5">{{ t('kols.import_step1_desc') }}</div>
+        <!-- Step indicator -->
+        <div class="flex items-center gap-3 mb-2">
+          <div :class="['flex items-center gap-1.5 text-sm font-medium', importStep === 'upload' ? 'text-primary' : 'text-outline']">
+            <span class="w-6 h-6 rounded-full bg-primary text-white text-xs flex items-center justify-center font-bold">1</span>
+            {{ t('kols.import_step_upload') }}
+          </div>
+          <span class="material-symbols-outlined text-outline text-sm">chevron_right</span>
+          <div :class="['flex items-center gap-1.5 text-sm font-medium', importStep === 'preview' ? 'text-primary' : 'text-outline']">
+            <span :class="['w-6 h-6 rounded-full text-xs flex items-center justify-center font-bold', importStep === 'preview' || importStep === 'done' ? 'bg-primary text-white' : 'bg-surface-low text-outline']">2</span>
+            {{ t('kols.import_step_preview') }}
+          </div>
+          <span class="material-symbols-outlined text-outline text-sm">chevron_right</span>
+          <div :class="['flex items-center gap-1.5 text-sm font-medium', importStep === 'done' ? 'text-primary' : 'text-outline']">
+            <span :class="['w-6 h-6 rounded-full text-xs flex items-center justify-center font-bold', importStep === 'done' ? 'bg-primary text-white' : 'bg-surface-low text-outline']">3</span>
+            {{ t('kols.import_step_result') }}
+          </div>
+        </div>
+
+        <!-- Step 1: Upload -->
+        <div v-if="importStep === 'upload'">
+          <div class="bg-surface-low rounded-xl p-4 mb-4">
+            <div class="flex items-center justify-between">
+              <div>
+                <div class="text-sm font-semibold text-on-surface">{{ t('kols.import_step1') }}</div>
+                <div class="text-xs text-outline mt-0.5">{{ t('kols.import_template_desc') }}</div>
+              </div>
+              <button
+                class="flex items-center gap-1.5 px-4 py-2 rounded-lg bg-primary text-white text-sm font-medium cursor-pointer"
+                @click="downloadTemplate"
+              >
+                <span class="material-symbols-outlined text-lg">download</span>
+                {{ t('kols.import_download') }}
+              </button>
             </div>
-            <button
-              class="flex items-center gap-1.5 px-4 py-2 rounded-lg bg-primary text-white text-sm font-medium cursor-pointer"
-              @click="downloadTemplate"
-            >
-              <span class="material-symbols-outlined text-lg">download</span>
-              {{ t('kols.import_download') }}
+          </div>
+          <!-- Template field description -->
+          <div class="bg-stone-50 rounded-xl p-4 mb-4 text-xs text-on-surface-variant space-y-1">
+            <div class="font-semibold text-on-surface text-sm mb-2">{{ t('kols.import_fields') }}</div>
+            <div><strong>name</strong> — {{ t('kols.import_field_name') }} <span class="text-error">*</span></div>
+            <div><strong>platform</strong> — twitter / youtube / telegram / instagram / tiktok</div>
+            <div><strong>handle</strong> — {{ t('kols.import_field_handle') }}</div>
+            <div><strong>region</strong> — {{ t('kols.import_field_region') }} <span class="text-error">*</span></div>
+            <div><strong>bd_contact</strong> — {{ t('kols.import_field_bd') }} <span class="text-error">*</span></div>
+            <div><strong>bd_type</strong> — payfi_bd / trading_bd</div>
+            <div><strong>tags</strong> — {{ t('kols.import_field_tags') }}</div>
+            <div><strong>current_status</strong> — {{ t('kols.import_field_status') }}</div>
+            <div><strong>notes</strong> — {{ t('kols.import_field_notes') }}</div>
+          </div>
+          <div class="bg-surface-low rounded-xl p-4">
+            <div class="text-sm font-semibold text-on-surface mb-2">{{ t('kols.import_step2') }}</div>
+            <input
+              type="file"
+              accept=".csv,.xlsx,.xls"
+              class="block w-full text-sm text-on-surface-variant file:mr-4 file:py-2 file:px-4 file:rounded-lg file:border-0 file:text-sm file:font-medium file:bg-primary file:text-white hover:file:bg-primary-container file:cursor-pointer"
+              @change="onFileChange"
+            />
+          </div>
+        </div>
+
+        <!-- Step 2: Preview -->
+        <div v-if="importStep === 'preview'">
+          <div class="flex items-center justify-between mb-3">
+            <div class="text-sm text-on-surface">
+              {{ t('kols.import_preview_count', { n: previewRows.length }) }}
+            </div>
+            <button class="text-xs text-primary cursor-pointer" @click="importStep = 'upload'">
+              {{ t('kols.import_reupload') }}
             </button>
           </div>
+          <div class="overflow-x-auto max-h-[400px] overflow-y-auto rounded-xl border border-outline-variant/20">
+            <table class="w-full text-xs">
+              <thead class="sticky top-0 bg-surface-low">
+                <tr>
+                  <th class="px-3 py-2 text-left font-bold text-outline uppercase tracking-wider">#</th>
+                  <th v-for="h in previewHeaders.slice(0, 8)" :key="h" class="px-3 py-2 text-left font-bold text-outline uppercase tracking-wider whitespace-nowrap">
+                    {{ h }}
+                  </th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr v-for="(row, idx) in previewRows" :key="idx" class="border-t border-outline-variant/10 hover:bg-surface-low">
+                  <td class="px-3 py-2 text-outline">{{ idx + 1 }}</td>
+                  <td v-for="h in previewHeaders.slice(0, 8)" :key="h" class="px-3 py-2 text-on-surface-variant max-w-[150px] truncate">
+                    {{ row[h] || '-' }}
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
         </div>
 
-        <!-- Step 2: Upload file -->
-        <div class="bg-surface-low rounded-xl p-4">
-          <div class="text-sm font-semibold text-on-surface mb-2">{{ t('kols.import_step2') }}</div>
-          <div class="text-xs text-outline mb-3">{{ t('kols.import_step2_desc') }}</div>
-          <input
-            type="file"
-            accept=".csv,.xlsx,.xls"
-            class="block w-full text-sm text-on-surface-variant file:mr-4 file:py-2 file:px-4 file:rounded-lg file:border-0 file:text-sm file:font-medium file:bg-primary file:text-white hover:file:bg-primary-container file:cursor-pointer"
-            @change="onFileChange"
-          />
-        </div>
-
-        <!-- Results -->
-        <div v-if="importResults" class="bg-surface-low rounded-xl p-4">
-          <div class="text-sm font-semibold text-on-surface mb-2">{{ t('kols.import_results') }}</div>
-          <div class="grid grid-cols-3 gap-3 text-center mb-3">
-            <div>
-              <div class="text-lg font-bold text-on-surface">{{ importResults.total }}</div>
-              <div class="text-[10px] text-outline uppercase">{{ t('kols.import_total') }}</div>
+        <!-- Step 3: Results -->
+        <div v-if="importStep === 'done' && importResults">
+          <div class="grid grid-cols-3 gap-4 text-center mb-4">
+            <div class="bg-surface-low rounded-xl p-4">
+              <div class="text-2xl font-bold text-on-surface">{{ importResults.total }}</div>
+              <div class="text-xs text-outline uppercase mt-1">{{ t('kols.import_total') }}</div>
             </div>
-            <div>
-              <div class="text-lg font-bold text-emerald-600">{{ importResults.imported }}</div>
-              <div class="text-[10px] text-outline uppercase">{{ t('kols.import_imported') }}</div>
+            <div class="bg-emerald-50 rounded-xl p-4">
+              <div class="text-2xl font-bold text-emerald-600">{{ importResults.imported }}</div>
+              <div class="text-xs text-outline uppercase mt-1">{{ t('kols.import_imported') }}</div>
             </div>
-            <div>
-              <div class="text-lg font-bold text-amber-600">{{ importResults.skipped.length }}</div>
-              <div class="text-[10px] text-outline uppercase">{{ t('kols.import_skipped') }}</div>
+            <div class="bg-amber-50 rounded-xl p-4">
+              <div class="text-2xl font-bold text-amber-600">{{ importResults.skipped.length }}</div>
+              <div class="text-xs text-outline uppercase mt-1">{{ t('kols.import_skipped') }}</div>
             </div>
           </div>
-          <div v-if="importResults.skipped.length" class="max-h-32 overflow-y-auto">
+          <div v-if="importResults.skipped.length" class="bg-surface-low rounded-xl p-4 max-h-32 overflow-y-auto">
             <div v-for="s in importResults.skipped" :key="s" class="text-xs text-amber-600 py-0.5">{{ s }}</div>
           </div>
         </div>
@@ -790,14 +911,15 @@ function goPage(p: number) {
             class="px-5 py-2 rounded-lg bg-surface-low text-sm text-on-surface-variant font-medium hover:bg-surface-high transition cursor-pointer"
             @click="showImportDialog = false"
           >
-            {{ t('kols.import_close') }}
+            {{ importStep === 'done' ? t('kols.import_close') : t('form.cancel') }}
           </button>
           <button
-            :disabled="!importFile || importing"
+            v-if="importStep === 'preview'"
+            :disabled="importing || previewRows.length === 0"
             class="px-5 py-2 rounded-lg bg-primary text-white text-sm font-semibold hover:bg-primary-container transition cursor-pointer disabled:opacity-50"
             @click="handleImport"
           >
-            {{ importing ? t('kols.import_importing') : t('kols.import_start') }}
+            {{ importing ? t('kols.import_importing') : t('kols.import_confirm', { n: previewRows.length }) }}
           </button>
         </div>
       </template>

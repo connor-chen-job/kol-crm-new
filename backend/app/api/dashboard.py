@@ -210,7 +210,7 @@ async def my_followups(
 async def admin_overview(
     db: Annotated[AsyncSession, Depends(get_db)],
     current_user: Annotated[User, Depends(get_current_active_user)],
-    period: str = Query("week", pattern="^(week|month|all)$"),
+    period: str = Query("week", pattern="^(week|last_week|month|quarter|all)$"),
 ) -> dict:
     """Admin-only overview: region stats, BD leaderboard, and status funnel."""
     from datetime import date, timedelta
@@ -218,14 +218,22 @@ async def admin_overview(
     if current_user.role != UserRole.admin:
         raise HTTPException(status_code=403, detail="Admin access required")
 
-    # Determine period start date
+    # Determine period start/end date
     today = date.today()
+    period_end = None  # None means up to now
     if period == "week":
-        period_start = today - timedelta(days=today.weekday())  # Monday
+        period_start = today - timedelta(days=today.weekday())
+    elif period == "last_week":
+        this_monday = today - timedelta(days=today.weekday())
+        period_start = this_monday - timedelta(days=7)
+        period_end = this_monday
     elif period == "month":
         period_start = today.replace(day=1)
+    elif period == "quarter":
+        quarter_month = ((today.month - 1) // 3) * 3 + 1
+        period_start = today.replace(month=quarter_month, day=1)
     else:
-        period_start = None  # "all" — no date filter
+        period_start = None
 
     # ------------------------------------------------------------------
     # 1) region_stats
@@ -249,6 +257,8 @@ async def admin_overview(
             .where(KOL.deleted_at.is_(None), func.date(KOL.created_at) >= period_start)
             .group_by(KOL.region_id)
         )
+        if period_end is not None:
+            new_kols_q = new_kols_q.where(func.date(KOL.created_at) < period_end)
         new_kols_map = {r.region_id: r.new_kols for r in (await db.execute(new_kols_q)).all()}
     else:
         # "all" — new_kols equals total_kols
@@ -264,6 +274,8 @@ async def admin_overview(
     )
     if period_start is not None:
         followups_q = followups_q.where(func.date(Collaboration.updated_at) >= period_start)
+        if period_end is not None:
+            followups_q = followups_q.where(func.date(Collaboration.updated_at) < period_end)
     followups_q = followups_q.group_by(KOL.region_id)
     followups_map = {r.region_id: r.followups for r in (await db.execute(followups_q)).all()}
 
@@ -336,6 +348,8 @@ async def admin_overview(
         )
         if period_start is not None:
             bd_followups_q = bd_followups_q.where(func.date(Collaboration.updated_at) >= period_start)
+            if period_end is not None:
+                bd_followups_q = bd_followups_q.where(func.date(Collaboration.updated_at) < period_end)
         bd_followups_q = bd_followups_q.group_by(Collaboration.assigned_bd)
         bd_followups_map = {r.assigned_bd: r.followups for r in (await db.execute(bd_followups_q)).all()}
 

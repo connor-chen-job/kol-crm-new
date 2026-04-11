@@ -12,6 +12,7 @@ const { t } = useI18n()
 const activeMenu = computed(() => {
   const path = route.path
   if (path.startsWith('/kols')) return '/kols'
+  if (path.startsWith('/region-board')) return '/region-board'
   if (path.startsWith('/crawler')) return '/crawler'
   if (path.startsWith('/admin')) return '/admin/users'
   return path
@@ -23,6 +24,7 @@ const navItems = computed(() => {
     { path: '/kols', labelKey: 'nav.kols', icon: 'group' },
   ]
   if (authStore.isAdmin) {
+    items.push({ path: '/region-board', labelKey: 'nav.region_board', icon: 'public' })
     items.push({ path: '/crawler', labelKey: 'nav.crawler', icon: 'bug_report' })
     items.push({ path: '/admin/users', labelKey: 'nav.admin', icon: 'settings' })
   }
