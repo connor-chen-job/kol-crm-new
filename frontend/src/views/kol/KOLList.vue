@@ -407,7 +407,7 @@ function goPage(p: number) {
 
     <!-- Result count -->
     <div class="flex items-center justify-between mb-3">
-      <span class="text-xs text-outline">{{ t('kols.total', { n: filteredKols.length }) }}</span>
+      <span class="text-xs text-outline">{{ t('kols.total', { n: kolStore.total }) }}</span>
     </div>
 
     <!-- Mobile Card View (< md) -->
@@ -655,7 +655,7 @@ function goPage(p: number) {
 
       <!-- Pagination -->
       <div
-        v-if="filteredKols.length > 20"
+        v-if="kolStore.total > kolStore.pageSize"
         class="flex items-center justify-between px-6 py-4 border-t border-outline-variant/20"
       >
         <div class="text-xs text-outline">{{ kolStore.total }} {{ t('kols.records') }}</div>
