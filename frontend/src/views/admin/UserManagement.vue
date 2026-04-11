@@ -9,6 +9,9 @@ import { ElMessage, ElMessageBox } from 'element-plus'
 const { t, locale } = useI18n()
 const loading = ref(false)
 const users = ref<User[]>([])
+const total = ref(0)
+const page = ref(1)
+const pageSize = 20
 const dialogVisible = ref(false)
 const isEditing = ref(false)
 const editingId = ref<string | null>(null)
@@ -133,12 +136,29 @@ function togglePermission(key: string) {
 async function fetchUsers() {
   loading.value = true
   try {
-    const { data } = await client.get('/admin/users')
+    const { data } = await client.get(`/admin/users?page=${page.value}&page_size=${pageSize}`)
     users.value = data.items || data || []
+    total.value = data.total || users.value.length
   } catch {
     users.value = []
   } finally {
     loading.value = false
+  }
+}
+
+const totalPages = computed(() => Math.ceil(total.value / pageSize) || 1)
+const pageNumbers = computed(() => {
+  const pages: number[] = []
+  const start = Math.max(1, page.value - 2)
+  const end = Math.min(totalPages.value, page.value + 2)
+  for (let i = start; i <= end; i++) pages.push(i)
+  return pages
+})
+
+function goPage(p: number) {
+  if (p >= 1 && p <= totalPages.value) {
+    page.value = p
+    fetchUsers()
   }
 }
 
@@ -327,6 +347,43 @@ onMounted(() => {
           </tr>
         </tbody>
       </table>
+
+      <!-- Pagination -->
+      <div
+        v-if="total > pageSize"
+        class="flex items-center justify-between px-6 py-4 border-t border-outline-variant/20"
+      >
+        <div class="text-xs text-outline">{{ total }} {{ t('admin.users_total') }}</div>
+        <div class="flex items-center gap-1">
+          <button
+            :disabled="page <= 1"
+            class="w-8 h-8 rounded-lg flex items-center justify-center text-sm hover:bg-surface-low disabled:opacity-30 transition cursor-pointer disabled:cursor-default"
+            @click="goPage(page - 1)"
+          >
+            <span class="material-symbols-outlined text-lg">chevron_left</span>
+          </button>
+          <button
+            v-for="p in pageNumbers"
+            :key="p"
+            :class="[
+              'w-8 h-8 rounded-lg flex items-center justify-center text-sm font-medium transition cursor-pointer',
+              p === page
+                ? 'bg-primary text-white shadow-md shadow-primary/20'
+                : 'text-on-surface-variant hover:bg-surface-low',
+            ]"
+            @click="goPage(p)"
+          >
+            {{ p }}
+          </button>
+          <button
+            :disabled="page >= totalPages"
+            class="w-8 h-8 rounded-lg flex items-center justify-center text-sm hover:bg-surface-low disabled:opacity-30 transition cursor-pointer disabled:cursor-default"
+            @click="goPage(page + 1)"
+          >
+            <span class="material-symbols-outlined text-lg">chevron_right</span>
+          </button>
+        </div>
+      </div>
     </div>
 
     <!-- Create/Edit Dialog -->
