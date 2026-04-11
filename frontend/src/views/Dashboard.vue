@@ -1,10 +1,16 @@
 <script setup lang="ts">
-import { ref, computed, onMounted } from 'vue'
+import { ref, computed, onMounted, watch, nextTick } from 'vue'
 import { useRouter } from 'vue-router'
 import { useAuthStore } from '@/stores/auth'
 import { UserRole } from '@/types/user'
 import { useI18n } from '@/i18n'
 import client from '@/api/client'
+import * as echarts from 'echarts/core'
+import { MapChart, EffectScatterChart } from 'echarts/charts'
+import { TooltipComponent, GeoComponent, VisualMapComponent } from 'echarts/components'
+import { CanvasRenderer } from 'echarts/renderers'
+
+echarts.use([MapChart, EffectScatterChart, TooltipComponent, GeoComponent, VisualMapComponent, CanvasRenderer])
 
 const router = useRouter()
 const authStore = useAuthStore()
@@ -34,6 +40,118 @@ function setOverviewPeriod(p: string) {
   overviewPeriod.value = p
   fetchAdminOverview()
 }
+
+// Region → map coordinates (lon, lat)
+const regionCoords: Record<string, [number, number]> = {
+  CN: [104, 35],
+  OC: [134, -25],
+  JP: [139, 36],
+  SA: [78, 22],
+  IDN: [118, -2],
+  VN: [108, 16],
+  CIS: [68, 55],
+  TR: [35, 39],
+  PK: [70, 30],
+  AF: [25, 0],
+  ZA: [25, -30],
+  FR: [2, 47],
+  DE: [10, 51],
+  EU: [15, 50],
+  US: [-98, 39],
+  AR: [-64, -34],
+  BR: [-51, -14],
+  Other: [0, 0],
+}
+
+const mapRef = ref<HTMLDivElement | null>(null)
+let mapChart: echarts.ECharts | null = null
+let mapRegistered = false
+
+async function initMap() {
+  if (!mapRef.value || !adminOverview.value?.region_stats) return
+
+  if (!mapRegistered) {
+    try {
+      const resp = await fetch('/world.json')
+      const worldJson = await resp.json()
+      echarts.registerMap('world', worldJson)
+      mapRegistered = true
+    } catch {
+      return
+    }
+  }
+
+  if (mapChart) {
+    mapChart.dispose()
+  }
+  mapChart = echarts.init(mapRef.value)
+
+  const scatterData = (adminOverview.value.region_stats as any[])
+    .filter((r: any) => regionCoords[r.region_code] && r.total_kols > 0)
+    .map((r: any) => ({
+      name: `${r.region_code} — ${r.region_name}`,
+      value: [...regionCoords[r.region_code], r.total_kols],
+      total: r.total_kols,
+      newKols: r.new_kols,
+      whitelisted: r.whitelisted,
+      followups: r.followups,
+    }))
+
+  const maxVal = Math.max(...scatterData.map((d: any) => d.total), 1)
+
+  mapChart.setOption({
+    backgroundColor: 'transparent',
+    tooltip: {
+      trigger: 'item',
+      backgroundColor: 'rgba(255,255,255,0.96)',
+      borderColor: '#e7e5e4',
+      borderWidth: 1,
+      textStyle: { color: '#44403c', fontSize: 12 },
+      formatter: (params: any) => {
+        const d = params.data
+        if (!d) return ''
+        return `<strong>${d.name}</strong><br/>
+          KOL: <strong>${d.total}</strong><br/>
+          ${t('dash.col_new_kols')}: ${d.newKols}<br/>
+          ${t('dash.col_whitelisted')}: ${d.whitelisted}<br/>
+          ${t('dash.col_followups')}: ${d.followups}`
+      },
+    },
+    geo: {
+      map: 'world',
+      roam: false,
+      silent: true,
+      itemStyle: { areaColor: '#f5f5f4', borderColor: '#d6d3d1', borderWidth: 0.5 },
+      emphasis: { disabled: true },
+      top: 20, bottom: 20, left: 20, right: 20,
+    },
+    series: [
+      {
+        type: 'effectScatter',
+        coordinateSystem: 'geo',
+        data: scatterData,
+        symbolSize: (val: number[]) => Math.max(8, Math.min(40, (val[2] / maxVal) * 40)),
+        showEffectOn: 'render',
+        rippleEffect: { brushType: 'stroke', scale: 3, period: 4 },
+        itemStyle: { color: '#855300', shadowBlur: 10, shadowColor: 'rgba(133,83,0,0.3)' },
+        label: {
+          show: true,
+          position: 'top',
+          formatter: (params: any) => params.data.name.split(' — ')[0],
+          fontSize: 10,
+          fontWeight: 'bold',
+          color: '#855300',
+        },
+      },
+    ],
+  })
+}
+
+watch(adminOverview, () => {
+  if (activeTab.value === 'region' && adminOverview.value) {
+    nextTick(() => initMap())
+  }
+})
 
 const totalStatusCount = computed(() => {
   if (!adminOverview.value?.status_funnel) return 0
@@ -563,6 +681,17 @@ onMounted(async () => {
         >
           {{ p.label }}
         </button>
+      </div>
+
+      <!-- World Map -->
+      <div v-if="adminOverview" class="mb-6">
+        <div class="bg-surface-card rounded-xl shadow-[0_20px_40px_rgba(133,83,0,0.04)] overflow-hidden">
+          <div class="px-6 py-4">
+            <h2 class="font-headline font-bold text-on-surface">{{ t('dash.region_map') }}</h2>
+            <p class="text-xs text-on-surface-variant mt-0.5">{{ t('dash.region_map_desc') }}</p>
+          </div>
+          <div ref="mapRef" class="w-full" style="height: 420px"></div>
+        </div>
       </div>
 
       <!-- Region Stats Table -->
