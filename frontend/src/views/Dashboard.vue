@@ -296,48 +296,58 @@ onMounted(async () => {
       </div>
     </div>
 
-    <!-- Weekly Region Stats -->
+    <!-- Weekly Region Stats — Bento Cards -->
     <div class="mb-6">
-      <h2 class="font-headline text-lg font-bold text-on-surface mb-4">{{ t('dash.weekly_region') }}</h2>
-      <p class="text-sm text-on-surface-variant mb-4">{{ t('dash.weekly_region_desc') }}</p>
-      <div
-        v-if="weeklyRegionStats.length"
-        class="bg-surface-card rounded-xl shadow-[0_20px_40px_rgba(133,83,0,0.04)] overflow-hidden"
-      >
-        <div class="overflow-x-auto">
-          <table class="w-full">
-            <thead>
-              <tr class="text-left">
-                <th class="px-6 py-3 text-[10px] font-bold uppercase tracking-wider text-outline">
-                  {{ t('dash.col_region_name') }}
-                </th>
-                <th class="px-4 py-3 text-[10px] font-bold uppercase tracking-wider text-outline">
-                  {{ t('dash.col_kols_added') }}
-                </th>
-                <th class="px-4 py-3 text-[10px] font-bold uppercase tracking-wider text-outline">
-                  {{ t('dash.col_followups_week') }}
-                </th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr v-for="row in weeklyRegionStats" :key="row.region_code" class="hover:bg-surface-low transition">
-                <td class="px-6 py-3">
-                  <span class="text-sm font-medium text-on-surface"
-                    >{{ row.region_code }} &mdash; {{ row.region_name }}</span
-                  >
-                </td>
-                <td class="px-4 py-3">
-                  <span class="text-sm font-bold text-on-surface">{{ row.kols_added_this_week }}</span>
-                </td>
-                <td class="px-4 py-3">
-                  <span class="text-sm font-bold text-on-surface">{{ row.followups_this_week }}</span>
-                </td>
-              </tr>
-            </tbody>
-          </table>
+      <div class="flex items-center justify-between mb-4">
+        <div>
+          <h2 class="font-headline text-lg font-bold text-on-surface">{{ t('dash.weekly_region') }}</h2>
+          <p class="text-xs text-on-surface-variant mt-0.5">{{ t('dash.weekly_region_desc') }}</p>
+        </div>
+        <span class="text-xs font-bold text-outline uppercase tracking-wider">{{ t('dash.this_week') }}</span>
+      </div>
+      <div v-if="weeklyRegionStats.length" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-6 gap-3">
+        <div
+          v-for="row in weeklyRegionStats"
+          :key="row.region_code"
+          class="bg-surface-card rounded-xl p-4 shadow-[0_20px_40px_rgba(133,83,0,0.04)] hover:shadow-[0_20px_40px_rgba(133,83,0,0.08)] hover:scale-[1.02] transition group cursor-default"
+        >
+          <!-- Region header -->
+          <div class="flex items-center gap-2 mb-3">
+            <div class="w-8 h-8 rounded-lg bg-primary-fixed flex items-center justify-center">
+              <span class="text-primary font-extrabold text-[10px]">{{ row.region_code }}</span>
+            </div>
+            <span class="text-xs font-medium text-on-surface-variant truncate">{{ row.region_name }}</span>
+          </div>
+          <!-- Stats row -->
+          <div class="flex items-end justify-between">
+            <div>
+              <div class="text-[10px] text-outline uppercase tracking-wider font-medium">
+                {{ t('dash.col_kols_added') }}
+              </div>
+              <div class="text-2xl font-extrabold font-headline text-on-surface leading-none mt-0.5">
+                {{ row.kols_added_this_week }}
+              </div>
+            </div>
+            <div class="text-right">
+              <div class="text-[10px] text-outline uppercase tracking-wider font-medium">
+                {{ t('dash.col_followups_week') }}
+              </div>
+              <div
+                :class="[
+                  'text-2xl font-extrabold font-headline leading-none mt-0.5',
+                  row.followups_this_week > 0 ? 'text-primary' : 'text-on-surface-variant',
+                ]"
+              >
+                {{ row.followups_this_week }}
+              </div>
+            </div>
+          </div>
         </div>
       </div>
-      <div v-else class="text-center py-8 text-sm text-outline">{{ t('dash.no_weekly_data') }}</div>
+      <div v-else class="bg-surface-card rounded-xl p-8 shadow-[0_20px_40px_rgba(133,83,0,0.04)] text-center">
+        <span class="material-symbols-outlined text-3xl text-outline-variant">public</span>
+        <p class="text-sm text-outline mt-2">{{ t('dash.no_weekly_data') }}</p>
+      </div>
     </div>
 
     <!-- Team Members (Admin only, from real API) -->

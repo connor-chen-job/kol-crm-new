@@ -160,6 +160,7 @@ const messages: Record<Locale, Record<string, string>> = {
     'dash.col_kols_added': '新增 KOL',
     'dash.col_followups_week': '本周跟进',
     'dash.no_weekly_data': '本周暂无数据',
+    'dash.this_week': '本周',
 
     'login.bgw_workspace': 'BGW 工作台',
     'login.workspace_desc': '在一个统一的管理工作台中管理你的达人、推广活动和合作。',
@@ -638,6 +639,7 @@ const messages: Record<Locale, Record<string, string>> = {
     'dash.col_kols_added': 'KOLs Added',
     'dash.col_followups_week': 'Follow-ups',
     'dash.no_weekly_data': 'No data this week',
+    'dash.this_week': 'This Week',
 
     'login.bgw_workspace': 'The BGW Workspace',
     'login.workspace_desc':
