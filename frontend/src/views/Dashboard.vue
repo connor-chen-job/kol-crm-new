@@ -47,6 +47,9 @@ const weeklyRegionStats = ref<
 const teamMembers = ref<any[]>([])
 
 function statusLabel(key: string): string {
+  return t('status.short.' + key)
+}
+function statusFullLabel(key: string): string {
   return t('status.' + key)
 }
 
@@ -283,9 +286,10 @@ onMounted(async () => {
         >
           <span
             :class="[
-              'inline-block text-xs font-medium px-2 py-0.5 rounded-full mb-2',
+              'inline-block text-xs font-medium px-2 py-0.5 rounded-full mb-2 cursor-default',
               statusColor[s] || 'bg-stone-100 text-stone-600',
             ]"
+            :title="statusFullLabel(s)"
           >
             {{ statusLabel(s) }}
           </span>
