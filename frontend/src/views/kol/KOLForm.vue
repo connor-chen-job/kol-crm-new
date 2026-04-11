@@ -30,6 +30,7 @@ const form = reactive({
 })
 
 const platformEntries = ref<{ platform: string; handle: string; url: string }[]>([])
+const existingPlatforms = ref<{ id: string; platform: string; handle: string; url: string }[]>([])
 
 // Strict dedup: exact handle match
 const dupWarning = ref('')
@@ -127,6 +128,13 @@ onMounted(async () => {
         form.referral_code = kol.contact_info?.referral_code || ''
         form.contact_info_telegram = kol.contact_info?.telegram || ''
         form.contact_info_email = kol.contact_info?.email || ''
+        // Load existing platforms
+        existingPlatforms.value = (kol.platforms || []).map((p: any) => ({
+          id: p.id,
+          platform: p.platform,
+          handle: p.handle || '',
+          url: p.url || '',
+        }))
       }
     } finally {
       loading.value = false
@@ -139,6 +147,15 @@ function addPlatformEntry() {
 }
 function removePlatformEntry(i: number) {
   platformEntries.value.splice(i, 1)
+}
+async function removeExistingPlatform(platformId: string) {
+  try {
+    await client.delete(`/kols/${kolId.value}/platforms/${platformId}`)
+    existingPlatforms.value = existingPlatforms.value.filter((p) => p.id !== platformId)
+    ElMessage.success(t('form.platform_removed'))
+  } catch {
+    ElMessage.error(t('form.operation_failed'))
+  }
 }
 
 function toggleTag(tag: string) {
@@ -192,6 +209,27 @@ async function handleSubmit() {
   try {
     if (isEdit.value) {
       await kolStore.updateKOL(kolId.value, payload)
+      // Add new platforms in edit mode
+      for (const p of platformEntries.value) {
+        if (p.platform && p.handle.trim()) {
+          try {
+            await kolStore.addPlatform(kolId.value, {
+              platform: p.platform,
+              handle: p.handle.trim().replace(/^@/, ''),
+              url: p.url || undefined,
+            })
+          } catch (e: any) {
+            const detail = e?.response?.data?.detail
+            const errMsg =
+              typeof detail === 'string'
+                ? detail
+                : Array.isArray(detail)
+                  ? detail.map((d: any) => d.msg).join(', ')
+                  : 'Unknown error'
+            ElMessage.warning({ message: `Platform @${p.handle}: ${errMsg}`, duration: 5000 })
+          }
+        }
+      }
       ElMessage.success(t('form.updated'))
       router.push(`/kols/${kolId.value}`)
     } else {
@@ -389,10 +427,10 @@ async function handleSubmit() {
       </div>
 
       <!-- Platforms -->
-      <div v-if="!isEdit" class="bg-surface-card rounded-xl p-4 md:p-6 shadow-[0_20px_40px_rgba(77,65,223,0.04)]">
+      <div class="bg-surface-card rounded-xl p-4 md:p-6 shadow-[0_20px_40px_rgba(77,65,223,0.04)]">
         <div class="flex items-center justify-between mb-4">
           <h3 class="font-headline font-bold text-on-surface">
-            {{ t('form.social_platforms') }} <span class="text-error">*</span>
+            {{ t('form.social_platforms') }} <span v-if="!isEdit" class="text-error">*</span>
           </h3>
           <button
             type="button"
@@ -401,6 +439,32 @@ async function handleSubmit() {
           >
             <span class="material-symbols-outlined text-sm">add</span> {{ t('form.add') }}
           </button>
+        </div>
+
+        <!-- Existing platforms (edit mode) -->
+        <div v-if="isEdit && existingPlatforms.length" class="mb-4">
+          <div class="text-xs text-outline uppercase tracking-wider font-medium mb-2">{{ t('form.existing_platforms') }}</div>
+          <div
+            v-for="ep in existingPlatforms"
+            :key="ep.id"
+            class="flex items-center gap-2 mb-2 px-3 py-2 rounded-lg bg-surface-low"
+          >
+            <span class="px-2 py-0.5 rounded-full bg-primary-fixed/60 text-primary text-xs font-medium">{{ ep.platform }}</span>
+            <span class="text-sm text-on-surface font-medium">@{{ ep.handle }}</span>
+            <span v-if="ep.url" class="text-xs text-outline truncate flex-1">{{ ep.url }}</span>
+            <button
+              type="button"
+              class="p-1 cursor-pointer"
+              @click.prevent="removeExistingPlatform(ep.id)"
+            >
+              <span class="material-symbols-outlined text-error text-lg">close</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- New platforms -->
+        <div v-if="platformEntries.length" class="mb-2">
+          <div v-if="isEdit && existingPlatforms.length" class="text-xs text-outline uppercase tracking-wider font-medium mb-2">{{ t('form.new_platforms') }}</div>
         </div>
         <div
           v-for="(entry, i) in platformEntries"
@@ -432,7 +496,7 @@ async function handleSubmit() {
             <span class="material-symbols-outlined text-error text-lg">close</span>
           </button>
         </div>
-        <p v-if="!platformEntries.length" class="text-xs text-outline">{{ t('form.add_social_hint') }}</p>
+        <p v-if="!platformEntries.length && !existingPlatforms.length" class="text-xs text-outline">{{ t('form.add_social_hint') }}</p>
 
         <!-- Dedup warning -->
         <div v-if="dupWarning" class="mt-3 p-3 bg-red-50 rounded-lg">
