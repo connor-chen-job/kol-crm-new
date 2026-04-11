@@ -144,7 +144,7 @@ const filteredKols = computed(() => {
 // === Excel Import ===
 const showImportDialog = ref(false)
 const importFile = ref<File | null>(null)
-const importResults = ref<{ total: number; imported: number; skipped: string[] } | null>(null)
+const importResults = ref<{ total: number; created: number; updated: number; skipped: string[] } | null>(null)
 const importing = ref(false)
 const importStep = ref<'upload' | 'preview' | 'done'>('upload')
 const previewRows = ref<Record<string, string>[]>([])
@@ -260,7 +260,25 @@ async function handleImport() {
       // continue without region mapping
     }
 
-    let imported = 0
+    // Build existing KOL name→id map for upsert
+    const existingKolMap: Record<string, { id: string; platforms: string[] }> = {}
+    try {
+      let page = 1
+      while (true) {
+        const { data } = await client.get(`/kols?page=${page}&page_size=100`)
+        for (const k of data.items || []) {
+          const handles = (k.platforms || []).map((p: any) => (p.handle || '').toLowerCase())
+          existingKolMap[k.name] = { id: k.id, platforms: handles }
+        }
+        if (page * 100 >= (data.total || 0)) break
+        page++
+      }
+    } catch {
+      // continue — will create all as new
+    }
+
+    let created = 0
+    let updated = 0
     const skipped: string[] = []
 
     for (let i = 1; i < lines.length; i++) {
@@ -285,37 +303,63 @@ async function handleImport() {
       const notes = notesIdx >= 0 ? fields[notesIdx]?.trim() || '' : ''
       const status = statusIdx >= 0 ? fields[statusIdx]?.trim() || '' : ''
 
+      const existing = existingKolMap[name]
+
       try {
-        const newKol = await kolStore.createKOL({
-          name,
-          contact_person: bd,
-          region_id: regionId || undefined,
-          tags,
-          contact_info: {},
-          pricing: {},
-          notes,
-        })
-        if (handle) {
-          await kolStore.addPlatform(newKol.id, { platform, handle, url: platformUrl })
-        }
-        // Set follow-up status if provided
-        if (status && newKol.id) {
-          try {
-            await client.post(`/kols/${newKol.id}/follow-up-status`, { status })
-          } catch {
-            // status setting is best-effort
+        if (existing) {
+          // --- UPDATE existing KOL ---
+          const updatePayload: Record<string, any> = {}
+          if (bd) updatePayload.contact_person = bd
+          if (regionId) updatePayload.region_id = regionId
+          if (tags.length) updatePayload.tags = tags
+          if (notes) updatePayload.notes = notes
+          if (Object.keys(updatePayload).length) {
+            await client.patch(`/kols/${existing.id}`, updatePayload)
           }
+          // Add platform if handle provided and not already present
+          if (handle && !existing.platforms.includes(handle.toLowerCase())) {
+            await kolStore.addPlatform(existing.id, { platform, handle, url: platformUrl })
+            existing.platforms.push(handle.toLowerCase())
+          }
+          // Update status if provided
+          if (status) {
+            try {
+              await client.post(`/kols/${existing.id}/follow-up-status`, { status })
+            } catch { /* best-effort */ }
+          }
+          updated++
+        } else {
+          // --- CREATE new KOL ---
+          const newKol = await kolStore.createKOL({
+            name,
+            contact_person: bd,
+            region_id: regionId || undefined,
+            tags,
+            contact_info: {},
+            pricing: {},
+            notes,
+          })
+          if (handle) {
+            await kolStore.addPlatform(newKol.id, { platform, handle, url: platformUrl })
+          }
+          if (status && newKol.id) {
+            try {
+              await client.post(`/kols/${newKol.id}/follow-up-status`, { status })
+            } catch { /* best-effort */ }
+          }
+          // Add to map so subsequent rows with same name also match
+          existingKolMap[name] = { id: newKol.id, platforms: handle ? [handle.toLowerCase()] : [] }
+          created++
         }
-        imported++
       } catch {
         skipped.push(`${name} ${handle ? '@' + handle : ''} - error`)
       }
     }
 
-    importResults.value = { total: lines.length - 1, imported, skipped }
+    importResults.value = { total: lines.length - 1, created, updated, skipped }
     importStep.value = 'done'
-    if (imported > 0) {
-      ElMessage.success(t('kols.import_success', { n: imported }))
+    if (created > 0 || updated > 0) {
+      ElMessage.success(t('kols.import_upsert_success', { created, updated }))
       kolStore.fetchKOLs()
     }
   } catch (err) {
@@ -862,14 +906,18 @@ function goPage(p: number) {
 
         <!-- Step 3: Results -->
         <div v-if="importStep === 'done' && importResults">
-          <div class="grid grid-cols-3 gap-4 text-center mb-4">
+          <div class="grid grid-cols-4 gap-3 text-center mb-4">
             <div class="bg-surface-low rounded-xl p-4">
               <div class="text-2xl font-bold text-on-surface">{{ importResults.total }}</div>
               <div class="text-xs text-outline uppercase mt-1">{{ t('kols.import_total') }}</div>
             </div>
             <div class="bg-emerald-50 rounded-xl p-4">
-              <div class="text-2xl font-bold text-emerald-600">{{ importResults.imported }}</div>
-              <div class="text-xs text-outline uppercase mt-1">{{ t('kols.import_imported') }}</div>
+              <div class="text-2xl font-bold text-emerald-600">{{ importResults.created }}</div>
+              <div class="text-xs text-outline uppercase mt-1">{{ t('kols.import_created') }}</div>
+            </div>
+            <div class="bg-blue-50 rounded-xl p-4">
+              <div class="text-2xl font-bold text-blue-600">{{ importResults.updated }}</div>
+              <div class="text-xs text-outline uppercase mt-1">{{ t('kols.import_updated') }}</div>
             </div>
             <div class="bg-amber-50 rounded-xl p-4">
               <div class="text-2xl font-bold text-amber-600">{{ importResults.skipped.length }}</div>
