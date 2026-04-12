@@ -157,6 +157,22 @@ async def update_user(
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="User not found")
 
     update_data = data.model_dump(exclude_unset=True)
+
+    # Handle email change — check for duplicates
+    if "email" in update_data and update_data["email"] is not None and update_data["email"] != user.email:
+        dup = await db.execute(select(User).where(User.email == update_data["email"]))
+        if dup.scalar_one_or_none() is not None:
+            raise HTTPException(
+                status_code=status.HTTP_409_CONFLICT,
+                detail="A user with this email already exists",
+            )
+
+    # Handle password change — hash it
+    if "password" in update_data and update_data["password"] is not None:
+        update_data["hashed_password"] = get_password_hash(update_data.pop("password"))
+    else:
+        update_data.pop("password", None)
+
     if "role" in update_data and update_data["role"] is not None:
         try:
             update_data["role"] = UserRole(update_data["role"].value)

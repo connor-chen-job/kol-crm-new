@@ -167,10 +167,10 @@ async function handleSubmit() {
     ElMessage.warning(t('admin.fill_required'))
     return
   }
-  // Client-side password validation (matches backend: min 8, upper+lower+digit)
+  // Client-side password validation (min 8, upper+lower+digit+special)
   const pw = form.password
-  if (pw && (pw.length < 8 || !/[A-Z]/.test(pw) || !/[a-z]/.test(pw) || !/\d/.test(pw))) {
-    ElMessage.warning(t('admin.password_placeholder'))
+  if (pw && (pw.length < 8 || !/[A-Z]/.test(pw) || !/[a-z]/.test(pw) || !/\d/.test(pw) || !/[!@#$%^&*()_+\-=\[\]{}|;:,.<>?]/.test(pw))) {
+    ElMessage.warning(t('admin.password_rules'))
     return
   }
   // Region required for non-admin roles
@@ -181,14 +181,16 @@ async function handleSubmit() {
   submitting.value = true
   try {
     if (editingId.value) {
-      await client.put(`/admin/users/${editingId.value}`, {
+      const updatePayload: Record<string, any> = {
+        email: form.email,
         full_name: form.full_name,
         role: form.role,
         is_active: form.is_active,
         region_id: form.region_id || null,
         can_view_all_kols: form.can_view_all_kols,
-        ...(form.password ? { password: form.password } : {}),
-      })
+      }
+      if (form.password) updatePayload.password = form.password
+      await client.put(`/admin/users/${editingId.value}`, updatePayload)
       ElMessage.success(t('admin.user_updated'))
     } else {
       await client.post('/admin/users', {
@@ -402,10 +404,9 @@ onMounted(() => {
             }}</label>
             <input
               v-model="form.email"
-              :disabled="isEditing"
               type="email"
               placeholder="user@company.com"
-              class="w-full px-3 py-2.5 rounded-lg bg-surface-low text-sm text-on-surface border-none focus:outline-none focus:ring-2 focus:ring-primary/20 disabled:opacity-50"
+              class="w-full px-3 py-2.5 rounded-lg bg-surface-low text-sm text-on-surface border-none focus:outline-none focus:ring-2 focus:ring-primary/20"
             />
           </div>
           <div>
@@ -431,6 +432,7 @@ onMounted(() => {
             :placeholder="isEditing ? '••••••••' : t('admin.password_placeholder')"
             class="w-full px-3 py-2.5 rounded-lg bg-surface-low text-sm text-on-surface border-none focus:outline-none focus:ring-2 focus:ring-primary/20"
           />
+          <p class="text-[10px] text-outline mt-1">{{ t('admin.password_rules') }}</p>
         </div>
 
         <!-- Role selector -->
