@@ -73,6 +73,6 @@ function navigate(path: string) {
       </button>
     </nav>
 
-    <div class="px-6 py-4 text-xs text-outline">v1.0</div>
+    <div class="px-6 py-4 text-xs text-outline">v2.6</div>
   </aside>
 </template>

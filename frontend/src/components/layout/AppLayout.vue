@@ -5,6 +5,7 @@ import { useAuthStore } from '@/stores/auth'
 import { useI18n } from '@/i18n'
 import Sidebar from './Sidebar.vue'
 import HeaderBar from './Header.vue'
+import OnboardingGuide from '../OnboardingGuide.vue'
 
 const route = useRoute()
 const router = useRouter()
@@ -43,6 +44,9 @@ function navigate(path: string) {
         <RouterView :key="layoutKey" />
       </main>
     </div>
+
+    <!-- Onboarding Guide (first login) -->
+    <OnboardingGuide />
 
     <!-- Mobile Bottom Navigation -->
     <nav
