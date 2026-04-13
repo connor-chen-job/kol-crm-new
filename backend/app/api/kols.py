@@ -160,37 +160,37 @@ async def get_kol(
     await check_data_access(db, KOL, kol_id, current_user)
     kol = await kol_service.get_kol(db, kol_id)
 
-    # Capture values before any db operations that might expire ORM objects
+    # Snapshot before any DB writes
     can_see_contact = current_user.role in (UserRole.admin, UserRole.regional_manager)
-    original_contact = dict(kol.contact_info) if kol.contact_info else {}
+    response = KOLResponse.model_validate(kol)
 
-    # Audit log
-    has_contact = bool(original_contact)
-    log = AuditLog(
-        user_id=current_user.id,
-        user_name=current_user.full_name,
-        action="view_kol_detail" if not has_contact else "view_kol_contact",
-        target_type="kol",
-        target_id=kol_id,
-        target_name=kol.name,
-        details=f"Viewed KOL detail. Has contact info: {has_contact}. Can see: {can_see_contact}",
-        ip_address=request.client.host if request.client else None,
+    # Audit log (use flush, not commit, to avoid expiring ORM objects)
+    has_contact = bool(response.contact_info)
+    db.add(
+        AuditLog(
+            user_id=current_user.id,
+            user_name=current_user.full_name,
+            action="view_kol_detail" if not has_contact else "view_kol_contact",
+            target_type="kol",
+            target_id=kol_id,
+            target_name=response.name,
+            details=f"Has contact: {has_contact}. Can see: {can_see_contact}",
+            ip_address=request.client.host if request.client else None,
+        )
     )
-    db.add(log)
-    await db.flush()
+    await db.commit()
 
-    # Mask sensitive contact info for non-admin users
-    if not can_see_contact and original_contact:
+    # Mask sensitive contact info for non-admin — on the Pydantic model, NOT the ORM object
+    if not can_see_contact and response.contact_info:
         masked = {}
-        for key, val in original_contact.items():
+        for key, val in response.contact_info.items():
             if key in ("telegram", "email") and val:
                 masked[key] = "******"
             else:
                 masked[key] = val
-        kol.contact_info = masked
+        response.contact_info = masked
 
-    await db.commit()
-    return kol
+    return response
 
 
 @router.patch("/{kol_id}", response_model=KOLResponse)
