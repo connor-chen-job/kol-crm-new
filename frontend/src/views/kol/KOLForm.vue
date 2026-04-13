@@ -2,6 +2,8 @@
 import { reactive, ref, computed, onMounted, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { useKOLStore } from '@/stores/kol'
+import { useAuthStore } from '@/stores/auth'
+import { UserRole } from '@/types/user'
 import client from '@/api/client'
 import { useI18n } from '@/i18n'
 import type { FormInstance } from 'element-plus'
@@ -11,6 +13,10 @@ const { t, locale } = useI18n()
 const route = useRoute()
 const router = useRouter()
 const kolStore = useKOLStore()
+const authStore = useAuthStore()
+const canSeeContact = computed(() =>
+  authStore.user?.role === UserRole.ADMIN || authStore.user?.role === UserRole.REGIONAL_MANAGER,
+)
 const formRef = ref<HTMLFormElement>()
 const loading = ref(false)
 const submitting = ref(false)
@@ -129,7 +135,8 @@ onMounted(async () => {
         form.referral_code = kol.contact_info?.referral_code || ''
         const tg = kol.contact_info?.telegram || ''
         const em = kol.contact_info?.email || ''
-        contactMasked.value = tg === '******' || em === '******'
+        // Only mask for non-admin users when API returns masked data
+        contactMasked.value = !canSeeContact.value && (tg === '******' || em === '******')
         form.contact_info_telegram = tg === '******' ? '' : tg
         form.contact_info_email = em === '******' ? '' : em
         // Load existing platforms
