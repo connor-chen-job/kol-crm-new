@@ -31,6 +31,7 @@ const form = reactive({
 
 const platformEntries = ref<{ platform: string; handle: string; url: string }[]>([])
 const existingPlatforms = ref<{ id: string; platform: string; handle: string; url: string }[]>([])
+const contactMasked = ref(false)
 
 // Strict dedup: exact handle match
 const dupWarning = ref('')
@@ -126,8 +127,11 @@ onMounted(async () => {
         form.tags = [...(kol.tags || [])]
         form.notes = kol.notes || ''
         form.referral_code = kol.contact_info?.referral_code || ''
-        form.contact_info_telegram = kol.contact_info?.telegram || ''
-        form.contact_info_email = kol.contact_info?.email || ''
+        const tg = kol.contact_info?.telegram || ''
+        const em = kol.contact_info?.email || ''
+        contactMasked.value = tg === '******' || em === '******'
+        form.contact_info_telegram = tg === '******' ? '' : tg
+        form.contact_info_email = em === '******' ? '' : em
         // Load existing platforms
         existingPlatforms.value = (kol.platforms || []).map((p: any) => ({
           id: p.id,
@@ -192,23 +196,26 @@ async function handleSubmit() {
 
   const contactInfo: Record<string, string> = {}
   if (form.referral_code) contactInfo.referral_code = form.referral_code
+  // Only send telegram/email if user can see them (not masked) or if newly entered
   if (form.contact_info_telegram) contactInfo.telegram = form.contact_info_telegram
   if (form.contact_info_email) contactInfo.email = form.contact_info_email
-
-  const payload = {
-    name: form.name.trim(),
-    contact_person: form.contact_person || '',
-    region_id: form.region_id,
-    tags: form.tags,
-    contact_info: contactInfo,
-    pricing: {},
-    notes: form.notes || '',
-  }
 
   submitting.value = true
   try {
     if (isEdit.value) {
-      await kolStore.updateKOL(kolId.value, payload)
+      const updatePayload: Record<string, any> = {
+        name: form.name.trim(),
+        contact_person: form.contact_person || '',
+        region_id: form.region_id,
+        tags: form.tags,
+        pricing: {},
+        notes: form.notes || '',
+      }
+      // If contact fields are masked, don't send contact_info (preserve existing data)
+      if (!contactMasked.value || Object.keys(contactInfo).length > 0) {
+        updatePayload.contact_info = contactInfo
+      }
+      await kolStore.updateKOL(kolId.value, updatePayload)
       // Add new platforms in edit mode
       for (const p of platformEntries.value) {
         if (p.platform && p.handle.trim()) {
@@ -233,7 +240,15 @@ async function handleSubmit() {
       ElMessage.success(t('form.updated'))
       router.push(`/kols/${kolId.value}`)
     } else {
-      const newKol = await kolStore.createKOL(payload)
+      const newKol = await kolStore.createKOL({
+        name: form.name.trim(),
+        contact_person: form.contact_person || '',
+        region_id: form.region_id,
+        tags: form.tags,
+        contact_info: contactInfo,
+        pricing: {},
+        notes: form.notes || '',
+      })
       // Add platforms one by one
       for (const p of platformEntries.value) {
         if (p.platform && p.handle.trim()) {
@@ -350,26 +365,40 @@ async function handleSubmit() {
         </div>
 
         <!-- Contact Info -->
+        <div v-if="contactMasked && isEdit" class="mt-3 px-4 py-3 bg-amber-50 rounded-lg flex items-center gap-2">
+          <span class="material-symbols-outlined text-amber-600 text-lg">lock</span>
+          <span class="text-sm text-amber-800">{{ t('form.contact_admin_only') }}</span>
+        </div>
         <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mt-3">
           <div>
-            <label class="text-xs text-outline uppercase tracking-wider font-medium mb-1.5 block">{{
-              t('form.contact_telegram')
-            }}</label>
+            <label class="text-xs text-outline uppercase tracking-wider font-medium mb-1.5 block">
+              {{ t('form.contact_telegram') }}
+              <span v-if="contactMasked && isEdit" class="material-symbols-outlined text-xs text-amber-500 align-middle">lock</span>
+            </label>
             <input
+              v-if="!contactMasked || !isEdit"
               v-model="form.contact_info_telegram"
               :placeholder="t('form.contact_telegram_placeholder')"
               class="w-full px-3 py-2.5 rounded-lg bg-surface-low text-sm text-on-surface border-none focus:outline-none focus:ring-2 focus:ring-primary/20 min-h-[44px]"
             />
+            <div v-else class="w-full px-3 py-2.5 rounded-lg bg-stone-100 text-sm text-stone-400 min-h-[44px] flex items-center">
+              ******
+            </div>
           </div>
           <div>
-            <label class="text-xs text-outline uppercase tracking-wider font-medium mb-1.5 block">{{
-              t('form.contact_email')
-            }}</label>
+            <label class="text-xs text-outline uppercase tracking-wider font-medium mb-1.5 block">
+              {{ t('form.contact_email') }}
+              <span v-if="contactMasked && isEdit" class="material-symbols-outlined text-xs text-amber-500 align-middle">lock</span>
+            </label>
             <input
+              v-if="!contactMasked || !isEdit"
               v-model="form.contact_info_email"
               :placeholder="t('form.contact_email_placeholder')"
               class="w-full px-3 py-2.5 rounded-lg bg-surface-low text-sm text-on-surface border-none focus:outline-none focus:ring-2 focus:ring-primary/20 min-h-[44px]"
             />
+            <div v-else class="w-full px-3 py-2.5 rounded-lg bg-stone-100 text-sm text-stone-400 min-h-[44px] flex items-center">
+              ******
+            </div>
           </div>
         </div>
 

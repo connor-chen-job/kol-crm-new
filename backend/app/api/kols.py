@@ -16,7 +16,7 @@ from app.deps import get_current_active_user, require_role
 from app.models.audit_log import AuditLog
 from app.models.collaboration import Collaboration, CollaborationStatus
 from app.models.kol import KOL
-from app.models.user import User
+from app.models.user import User, UserRole
 from app.schemas.common import PaginatedResponse
 from app.schemas.kol import (
     KOLCreate,
@@ -160,7 +160,9 @@ async def get_kol(
     await check_data_access(db, KOL, kol_id, current_user)
     kol = await kol_service.get_kol(db, kol_id)
 
-    # Audit log: record who viewed this KOL's contact info
+    is_admin = current_user.role in (UserRole.admin, UserRole.regional_manager)
+
+    # Audit log
     has_contact = bool(kol.contact_info)
     log = AuditLog(
         user_id=current_user.id,
@@ -169,11 +171,22 @@ async def get_kol(
         target_type="kol",
         target_id=kol_id,
         target_name=kol.name,
-        details=f"Viewed KOL detail. Has contact info: {has_contact}",
+        details=f"Viewed KOL detail. Has contact info: {has_contact}. Admin: {is_admin}",
         ip_address=request.client.host if request.client else None,
     )
     db.add(log)
     await db.commit()
+
+    # Mask sensitive contact info for non-admin users
+    if not is_admin and kol.contact_info:
+        masked = {}
+        for key, val in kol.contact_info.items():
+            if key in ("telegram", "email") and val:
+                # Show that data exists but mask the value
+                masked[key] = "******"
+            else:
+                masked[key] = val
+        kol.contact_info = masked
 
     return kol
 
