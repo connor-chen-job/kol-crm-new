@@ -1,6 +1,7 @@
 """SQLAlchemy ORM models for the KOL CRM system."""
 
 from app.models.affiliate import Affiliate
+from app.models.audit_log import AuditLog
 from app.models.campaign import Campaign, CampaignLink, CampaignStatus, LinkMetrics
 from app.models.collaboration import Collaboration, CollaborationStatus, RebateType
 from app.models.crawl_job import CrawlJob, CrawlJobStatus
@@ -29,6 +30,8 @@ __all__ = [
     "RebateType",
     # Affiliate
     "Affiliate",
+    # Audit
+    "AuditLog",
     # Crawler
     "CrawlJob",
     "CrawlJobStatus",

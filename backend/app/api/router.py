@@ -3,6 +3,7 @@
 from fastapi import APIRouter
 
 from app.api.affiliates import router as affiliates_router
+from app.api.audit import router as audit_router
 from app.api.auth import router as auth_router
 from app.api.campaigns import router as campaigns_router
 from app.api.collaborations import router as collaborations_router
@@ -26,3 +27,4 @@ router.include_router(crawler_router, prefix="/crawler", tags=["crawler"])
 router.include_router(dashboard_router, prefix="/dashboard", tags=["dashboard"])
 router.include_router(regions_router, prefix="/regions", tags=["regions"])
 router.include_router(reports_router, prefix="/reports", tags=["reports"])
+router.include_router(audit_router, prefix="/audit-logs", tags=["audit"])

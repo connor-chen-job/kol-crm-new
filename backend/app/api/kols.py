@@ -5,7 +5,7 @@ from __future__ import annotations
 import uuid
 from typing import Annotated
 
-from fastapi import APIRouter, Depends, HTTPException, Query
+from fastapi import APIRouter, Depends, HTTPException, Query, Request
 from fastapi.responses import StreamingResponse
 from pydantic import BaseModel
 from sqlalchemy import select, text
@@ -13,6 +13,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.database import get_db
 from app.deps import get_current_active_user, require_role
+from app.models.audit_log import AuditLog
 from app.models.collaboration import Collaboration, CollaborationStatus
 from app.models.kol import KOL
 from app.models.user import User
@@ -151,24 +152,59 @@ async def cleanup_all_kols(
 @router.get("/{kol_id}", response_model=KOLResponse)
 async def get_kol(
     kol_id: uuid.UUID,
+    request: Request,
     db: Annotated[AsyncSession, Depends(get_db)],
     current_user: Annotated[User, Depends(get_current_active_user)],
 ) -> KOLResponse:
     """Get KOL detail with platform information."""
     await check_data_access(db, KOL, kol_id, current_user)
-    return await kol_service.get_kol(db, kol_id)
+    kol = await kol_service.get_kol(db, kol_id)
+
+    # Audit log: record who viewed this KOL's contact info
+    has_contact = bool(kol.contact_info)
+    log = AuditLog(
+        user_id=current_user.id,
+        user_name=current_user.full_name,
+        action="view_kol_detail" if not has_contact else "view_kol_contact",
+        target_type="kol",
+        target_id=kol_id,
+        target_name=kol.name,
+        details=f"Viewed KOL detail. Has contact info: {has_contact}",
+        ip_address=request.client.host if request.client else None,
+    )
+    db.add(log)
+    await db.commit()
+
+    return kol
 
 
 @router.patch("/{kol_id}", response_model=KOLResponse)
 async def update_kol(
     kol_id: uuid.UUID,
     data: KOLUpdate,
+    request: Request,
     db: Annotated[AsyncSession, Depends(get_db)],
     current_user: Annotated[User, Depends(require_role("admin", "regional_manager", "payfi_bd", "trading_bd"))],
 ) -> KOLResponse:
     """Update a KOL."""
     await check_data_access(db, KOL, kol_id, current_user)
-    return await kol_service.update_kol(db, kol_id, data)
+    result = await kol_service.update_kol(db, kol_id, data)
+
+    changed = [k for k, v in data.model_dump(exclude_unset=True).items() if v is not None]
+    log = AuditLog(
+        user_id=current_user.id,
+        user_name=current_user.full_name,
+        action="edit_kol",
+        target_type="kol",
+        target_id=kol_id,
+        target_name=result.name,
+        details=f"Updated fields: {', '.join(changed)}",
+        ip_address=request.client.host if request.client else None,
+    )
+    db.add(log)
+    await db.commit()
+
+    return result
 
 
 @router.delete("/{kol_id}", status_code=204)
