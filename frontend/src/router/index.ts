@@ -49,7 +49,7 @@ const routes: RouteRecordRaw[] = [
         path: 'region-board',
         name: 'RegionBoard',
         component: () => import('@/views/admin/RegionBoard.vue'),
-        meta: { title: 'Region Board', requiresAdmin: true },
+        meta: { title: 'Region Board', requiresManager: true },
       },
       {
         path: 'crawler',
@@ -94,6 +94,17 @@ router.beforeEach((to, _from, next) => {
     if (userStr) {
       const user = JSON.parse(userStr)
       if (user.role !== 'admin') {
+        next({ path: '/dashboard' })
+        return
+      }
+    }
+  }
+
+  if (to.meta.requiresManager) {
+    const userStr = localStorage.getItem('user')
+    if (userStr) {
+      const user = JSON.parse(userStr)
+      if (user.role !== 'admin' && user.role !== 'regional_manager') {
         next({ path: '/dashboard' })
         return
       }

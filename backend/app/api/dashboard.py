@@ -215,8 +215,11 @@ async def admin_overview(
     """Admin-only overview: region stats, BD leaderboard, and status funnel."""
     from datetime import date, timedelta
 
-    if current_user.role != UserRole.admin:
-        raise HTTPException(status_code=403, detail="Admin access required")
+    if current_user.role not in (UserRole.admin, UserRole.regional_manager):
+        raise HTTPException(status_code=403, detail="Admin or regional manager access required")
+
+    is_regional_manager = current_user.role == UserRole.regional_manager
+    user_region_id = current_user.region_id if is_regional_manager else None
 
     # Determine period start/end date
     today = date.today()
@@ -246,6 +249,8 @@ async def admin_overview(
         .group_by(Region.id, Region.code, Region.name)
         .order_by(Region.code)
     )
+    if user_region_id:
+        total_kols_q = total_kols_q.where(Region.id == user_region_id)
     total_kols_rows = (await db.execute(total_kols_q)).all()
     region_lookup = {r.id: {"code": r.code, "name": r.name, "total_kols": r.total_kols} for r in total_kols_rows}
 
@@ -334,6 +339,8 @@ async def admin_overview(
         .group_by(User.id, User.full_name)
         .order_by(func.count(func.distinct(Collaboration.kol_id)).desc())
     )
+    if user_region_id:
+        bd_totals_q = bd_totals_q.where(User.region_id == user_region_id)
     bd_rows = (await db.execute(bd_totals_q)).all()
 
     bd_ids = [r.id for r in bd_rows]
@@ -381,11 +388,12 @@ async def admin_overview(
     # 3) status_funnel
     # ------------------------------------------------------------------
 
-    funnel_q = (
-        select(Collaboration.status, func.count(Collaboration.id).label("cnt"))
-        .where(Collaboration.deleted_at.is_(None))
-        .group_by(Collaboration.status)
+    funnel_q = select(Collaboration.status, func.count(Collaboration.id).label("cnt")).where(
+        Collaboration.deleted_at.is_(None)
     )
+    if user_region_id:
+        funnel_q = funnel_q.join(KOL, Collaboration.kol_id == KOL.id).where(KOL.region_id == user_region_id)
+    funnel_q = funnel_q.group_by(Collaboration.status)
     funnel_rows = (await db.execute(funnel_q)).all()
     status_funnel = {s.value: 0 for s in CollaborationStatus}
     for row in funnel_rows:

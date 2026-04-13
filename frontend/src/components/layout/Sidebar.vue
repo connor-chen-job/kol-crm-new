@@ -23,8 +23,10 @@ const navItems = computed(() => {
     { path: '/dashboard', labelKey: 'nav.dashboard', icon: 'dashboard' },
     { path: '/kols', labelKey: 'nav.kols', icon: 'group' },
   ]
-  if (authStore.isAdmin) {
+  if (authStore.isManager) {
     items.push({ path: '/region-board', labelKey: 'nav.region_board', icon: 'public' })
+  }
+  if (authStore.isAdmin) {
     items.push({ path: '/crawler', labelKey: 'nav.crawler', icon: 'bug_report' })
     items.push({ path: '/admin/users', labelKey: 'nav.admin', icon: 'settings' })
   }

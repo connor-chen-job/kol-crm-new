@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { ref, computed, onMounted, watch, nextTick, onUnmounted } from 'vue'
 import { useRouter } from 'vue-router'
+import { useAuthStore } from '@/stores/auth'
 import { useI18n } from '@/i18n'
 import client from '@/api/client'
 import * as echarts from 'echarts/core'
@@ -11,7 +12,9 @@ import { CanvasRenderer } from 'echarts/renderers'
 echarts.use([MapChart, EffectScatterChart, TooltipComponent, GeoComponent, CanvasRenderer])
 
 const router = useRouter()
+const authStore = useAuthStore()
 const { t } = useI18n()
+const isAdmin = computed(() => authStore.isAdmin)
 
 const adminOverview = ref<any>(null)
 const overviewPeriod = ref('week')
@@ -186,8 +189,8 @@ onUnmounted(() => {
       </button>
     </div>
 
-    <!-- World Map -->
-    <div v-if="adminOverview" class="mb-6">
+    <!-- World Map (admin only) -->
+    <div v-if="isAdmin && adminOverview" class="mb-6">
       <div class="bg-surface-card rounded-xl shadow-[0_20px_40px_rgba(133,83,0,0.04)] overflow-hidden">
         <div ref="mapRef" class="w-full" style="height: 420px"></div>
       </div>

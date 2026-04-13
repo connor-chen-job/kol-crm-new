@@ -69,36 +69,40 @@ function roleLabel(key: string): string {
   return t('role.' + key)
 }
 
-const statCards = computed(() => [
-  {
-    key: 'my_kols',
-    labelKey: 'dash.my_kols',
-    icon: 'group',
-    value: myStats.value.my_kols,
-    iconBg: 'bg-primary-fixed',
-    iconColor: 'text-primary',
-    link: '/kols',
-  },
-])
-
-const adminCards = computed(() => [
-  {
-    key: 'total_kols',
-    labelKey: 'dash.total_kols',
-    icon: 'public',
-    value: myStats.value.total_kols,
-    iconBg: 'bg-stone-100',
-    iconColor: 'text-stone-600',
-  },
-  {
-    key: 'crawl_jobs',
-    labelKey: 'dash.crawl_jobs',
-    icon: 'bug_report',
-    value: myStats.value.crawl_jobs,
-    iconBg: 'bg-stone-100',
-    iconColor: 'text-stone-600',
-  },
-])
+const statCards = computed(() => {
+  const cards: { key: string; labelKey: string; icon: string; value: number; iconBg: string; iconColor: string; link?: string }[] = [
+    {
+      key: 'my_kols',
+      labelKey: 'dash.my_kols',
+      icon: 'group',
+      value: myStats.value.my_kols,
+      iconBg: 'bg-primary-fixed',
+      iconColor: 'text-primary',
+      link: '/kols',
+    },
+  ]
+  if (isAdmin.value) {
+    cards.push(
+      {
+        key: 'total_kols',
+        labelKey: 'dash.total_kols',
+        icon: 'public',
+        value: myStats.value.total_kols,
+        iconBg: 'bg-stone-100',
+        iconColor: 'text-stone-600',
+      },
+      {
+        key: 'crawl_jobs',
+        labelKey: 'dash.crawl_jobs',
+        icon: 'bug_report',
+        value: myStats.value.crawl_jobs,
+        iconBg: 'bg-stone-100',
+        iconColor: 'text-stone-600',
+      },
+    )
+  }
+  return cards
+})
 
 onMounted(async () => {
   loading.value = true
@@ -175,7 +179,7 @@ onMounted(async () => {
         v-for="card in statCards"
         :key="card.key"
         class="bg-surface-card rounded-xl p-5 shadow-[0_20px_40px_rgba(133,83,0,0.04)] transition hover:shadow-[0_20px_40px_rgba(133,83,0,0.08)] hover:scale-[1.01] cursor-pointer group"
-        @click="router.push(card.link)"
+        @click="card.link && router.push(card.link)"
       >
         <div class="flex items-start justify-between mb-4">
           <div :class="['w-10 h-10 rounded-xl flex items-center justify-center', card.iconBg]">
@@ -185,23 +189,6 @@ onMounted(async () => {
             class="material-symbols-outlined text-lg text-outline-variant opacity-0 group-hover:opacity-100 transition"
             >arrow_forward</span
           >
-        </div>
-        <div class="text-xs text-on-surface-variant font-medium uppercase tracking-wider">{{ t(card.labelKey) }}</div>
-        <div class="text-3xl font-extrabold font-headline text-on-surface mt-1">{{ card.value }}</div>
-      </div>
-    </div>
-
-    <!-- Admin extra row -->
-    <div v-if="isAdmin" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5 mb-8">
-      <div
-        v-for="card in adminCards"
-        :key="card.key"
-        class="bg-surface-card rounded-xl p-5 shadow-[0_20px_40px_rgba(133,83,0,0.04)]"
-      >
-        <div class="flex items-start justify-between mb-4">
-          <div :class="['w-10 h-10 rounded-xl flex items-center justify-center', card.iconBg]">
-            <span :class="['material-symbols-outlined text-xl', card.iconColor]">{{ card.icon }}</span>
-          </div>
         </div>
         <div class="text-xs text-on-surface-variant font-medium uppercase tracking-wider">{{ t(card.labelKey) }}</div>
         <div class="text-3xl font-extrabold font-headline text-on-surface mt-1">{{ card.value }}</div>
