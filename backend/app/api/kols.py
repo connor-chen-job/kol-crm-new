@@ -160,10 +160,12 @@ async def get_kol(
     await check_data_access(db, KOL, kol_id, current_user)
     kol = await kol_service.get_kol(db, kol_id)
 
-    is_admin = current_user.role in (UserRole.admin, UserRole.regional_manager)
+    # Capture values before any db operations that might expire ORM objects
+    can_see_contact = current_user.role in (UserRole.admin, UserRole.regional_manager)
+    original_contact = dict(kol.contact_info) if kol.contact_info else {}
 
     # Audit log
-    has_contact = bool(kol.contact_info)
+    has_contact = bool(original_contact)
     log = AuditLog(
         user_id=current_user.id,
         user_name=current_user.full_name,
@@ -171,23 +173,23 @@ async def get_kol(
         target_type="kol",
         target_id=kol_id,
         target_name=kol.name,
-        details=f"Viewed KOL detail. Has contact info: {has_contact}. Admin: {is_admin}",
+        details=f"Viewed KOL detail. Has contact info: {has_contact}. Can see: {can_see_contact}",
         ip_address=request.client.host if request.client else None,
     )
     db.add(log)
-    await db.commit()
+    await db.flush()
 
     # Mask sensitive contact info for non-admin users
-    if not is_admin and kol.contact_info:
+    if not can_see_contact and original_contact:
         masked = {}
-        for key, val in kol.contact_info.items():
+        for key, val in original_contact.items():
             if key in ("telegram", "email") and val:
-                # Show that data exists but mask the value
                 masked[key] = "******"
             else:
                 masked[key] = val
         kol.contact_info = masked
 
+    await db.commit()
     return kol
 
 
